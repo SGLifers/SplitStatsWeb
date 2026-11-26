@@ -1,0 +1,277 @@
+import {
+  metricLabel,
+  number,
+  knownTotal,
+  recentMatches,
+  serviceRoot,
+} from "./model.js";
+const $ = (id) => document.getElementById(id);
+const state = { root: null, metrics: [], cursor: null, rows: [], request: 0 };
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function status(text, error = false) {
+  $("status").textContent = text;
+  $("status").classList.toggle("error", error);
+}
+async function api(path) {
+  const response = await fetch(new URL("v1/stats/" + path, state.root), {
+    credentials: "omit",
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok)
+    throw new Error(
+      response.status === 404
+        ? "No published stats for this selection yet."
+        : response.status === 503
+          ? "Community stats are temporarily paused."
+          : "Stats could not be loaded. Please try again.",
+    );
+  return response.json();
+}
+function playerButton(row) {
+  const button = el("button", row.displayName);
+  button.type = "button";
+  button.addEventListener("click", () => openPlayer(row.playerId));
+  return button;
+}
+function renderRankings() {
+  $("rankings").replaceChildren();
+  $("chart").replaceChildren();
+  if (!state.rows.length) {
+    const tr = el("tr"),
+      td = el("td", "No published stats for this selection yet.", "empty");
+    td.colSpan = 4;
+    tr.append(td);
+    $("rankings").append(tr);
+    $("chart").append(el("p", "No ranking data yet.", "empty"));
+    return;
+  }
+  for (const row of state.rows) {
+    const tr = el("tr");
+    tr.append(el("td", String(row.rank)));
+    const td = el("td");
+    td.append(playerButton(row));
+    tr.append(
+      td,
+      el("td", number(row.value)),
+      el("td", `${row.coveredMatches}/${row.eligibleMatches} matches`),
+    );
+    $("rankings").append(tr);
+  }
+  const maximum = Math.max(...state.rows.map((r) => r.value), 1);
+  for (const row of state.rows.slice(0, 5)) {
+    const wrap = el("div"),
+      name = el("div", undefined, "bar-name");
+    name.append(playerButton(row), el("span", number(row.value)));
+    const track = el("div", undefined, "track");
+    track.setAttribute("role", "img");
+    track.setAttribute(
+      "aria-label",
+      `${row.displayName}: ${number(row.value)} ${metricLabel($("metric").value)}`,
+    );
+    const mark = el("div", undefined, "mark");
+    mark.style.width = `${Math.max(0, Math.min(100, (100 * row.value) / maximum))}%`;
+    track.append(mark);
+    wrap.append(name, track);
+    $("chart").append(wrap);
+  }
+}
+function renderMatches(target, values) {
+  target.replaceChildren();
+  if (!values.length) {
+    target.append(el("p", "No recent matches.", "empty"));
+    return;
+  }
+  for (const match of recentMatches(values)) {
+    const details = el("details"),
+      summary = el(
+        "summary",
+        `${match.mode} · ${match.map || "Unknown map"} · ${match.clockStatus === "verified" && match.endedAt ? new Date(match.endedAt).toLocaleString() : "Game timestamp unverified"}`,
+      );
+    details.append(
+      summary,
+      el(
+        "p",
+        `${match.completion} · Sources: ${(match.sources || []).join(", ")} · ${match.rulesScope || "Unknown rules"}`,
+      ),
+    );
+    if (match.metrics) {
+      const list = el("ul");
+      for (const [key, value] of Object.entries(match.metrics))
+        list.append(el("li", `${metricLabel(key)}: ${number(value)}`));
+      details.append(list);
+    }
+    for (const player of match.players || []) {
+      const p = el("p", player.displayName);
+      const list = el("ul");
+      for (const [key, value] of Object.entries(player.metrics || {}))
+        list.append(el("li", `${metricLabel(key)}: ${number(value)}`));
+      details.append(p, list);
+    }
+    target.append(details);
+  }
+}
+async function refresh(append = false) {
+  if (!state.root) return;
+  const request = ++state.request;
+  const mode = $("mode").value,
+    metric = $("metric").value;
+  $("refresh").disabled = true;
+  status("Loading stats…");
+  try {
+    const params = new URLSearchParams({ mode, metric });
+    if (append && state.cursor) params.set("cursor", state.cursor);
+    const result = await api("leaderboards?" + params);
+    if (request !== state.request) return;
+    state.rows = append ? state.rows.concat(result.rows) : result.rows;
+    state.cursor = result.nextCursor;
+    renderRankings();
+    $("more").hidden = !state.cursor;
+    $("value-heading").textContent = metricLabel(metric);
+    $("ranking-title").textContent =
+      metricLabel(metric) + " · all collected matches";
+    $("updated").textContent =
+      "Updated " + new Date(result.computedAt).toLocaleString();
+    status("Coverage shows how many recorded matches supplied each statistic.");
+    if (mode !== "all") {
+      const recent = await api(
+        "modes/" + encodeURIComponent(mode) + "/matches",
+      );
+      if (request !== state.request) return;
+      renderMatches($("mode-matches"), recent.matches);
+      $("mode-panel").hidden = false;
+    } else $("mode-panel").hidden = true;
+  } catch (error) {
+    if (request === state.request) {
+      status(error.message, true);
+      if (!append) {
+        state.rows = [];
+        renderRankings();
+        $("mode-panel").hidden = true;
+      }
+    }
+  } finally {
+    if (request === state.request) $("refresh").disabled = false;
+  }
+}
+async function openPlayer(id) {
+  if (!state.root) return;
+  try {
+    const [profile, recent] = await Promise.all([
+      api("players/" + encodeURIComponent(id)),
+      api("players/" + encodeURIComponent(id) + "/matches"),
+    ]);
+    $("player-name").textContent = profile.displayName;
+    $("player-totals").replaceChildren();
+    for (const key of [
+      "matches",
+      "medals.total",
+      "combat.kills",
+      "combat.deaths",
+      "combat.damage",
+    ]) {
+      const item = el("div");
+      item.append(
+        el("div", metricLabel(key), "total-label"),
+        el("div", number(knownTotal(profile, key)), "total-value"),
+        el(
+          "div",
+          profile.totals.coverage?.[key] > 0
+            ? `${profile.totals.coverage[key]} covered matches`
+            : "Not collected yet",
+          "total-coverage",
+        ),
+      );
+      $("player-totals").append(item);
+    }
+    renderMatches($("player-matches"), recent.matches);
+    $("player-coverage").textContent =
+      "Totals include all eligible collected history. Only the latest ten matches are shown.";
+    $("player-panel").hidden = false;
+    $("player-panel").scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+      block: "start",
+    });
+  } catch (error) {
+    status(error.message, true);
+  }
+}
+let searchTimer;
+$("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    document.querySelector(".search-results")?.remove();
+    if (!state.root || !$("search").value.trim()) return;
+    try {
+      const result = await api(
+        "players?" + new URLSearchParams({ prefix: $("search").value.trim() }),
+      );
+      const list = el("div", undefined, "search-results");
+      list.setAttribute("aria-live", "polite");
+      for (const player of result.players) list.append(playerButton(player));
+      if (!result.players.length)
+        list.append(el("span", "No matching linked players."));
+      document.querySelector(".filters").after(list);
+    } catch (error) {
+      status(error.message, true);
+    }
+  }, 300);
+});
+$("refresh").addEventListener("click", () => refresh());
+$("mode").addEventListener("change", () => refresh());
+$("metric").addEventListener("change", () => refresh());
+$("more").addEventListener("click", () => refresh(true));
+$("close-player").addEventListener("click", () => {
+  $("player-panel").hidden = true;
+});
+async function initialize() {
+  try {
+    const response = await fetch("site-config.json", {
+      cache: "no-store",
+      credentials: "omit",
+    });
+    if (!response.ok)
+      throw new Error("Dashboard configuration could not be loaded.");
+    state.root = serviceRoot((await response.json()).apiUrl);
+    if (!state.root) {
+      status(
+        "Community stats are not connected yet. Explore the tournament archive below.",
+      );
+      $("refresh").disabled = true;
+      return;
+    }
+    const [metrics, modes] = await Promise.all([api("metrics"), api("modes")]);
+    state.metrics = metrics.metrics;
+    $("metric").replaceChildren();
+    for (const metric of metrics.metrics) {
+      const option = el(
+        "option",
+        metric.label + (metric.available ? "" : " · not collected"),
+      );
+      option.value = metric.key;
+      option.disabled = !metric.available;
+      $("metric").append(option);
+    }
+    $("metric").value = metrics.metrics.some(
+      (x) => x.key === "medals.total" && x.available,
+    )
+      ? "medals.total"
+      : metrics.metrics.find((x) => x.available)?.key || "medals.total";
+    for (const mode of modes.modes) {
+      const option = el("option", mode.mode + " · " + mode.rulesScope);
+      option.value = mode.id;
+      $("mode").append(option);
+    }
+    await refresh();
+  } catch (error) {
+    status(error.message, true);
+  }
+}
+initialize();

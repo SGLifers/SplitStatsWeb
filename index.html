@@ -1,173 +1,134 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10152b">
-    <title>SGL Super Sweats KOTH Tournament 10/04/2026</title>
-  <style>
-    :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #f5f7ff; background: #10152b; --panel:#171a37; --panel2:#222546; --line:#4f4a72; --muted:#b9b7d6; --gold:#f3be4f; --cyan:#75e6ed; --green:#7be4bd; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; background: radial-gradient(circle at 50% -10%, #493583 0, #10152b 52rem); }
-    button, select { font: inherit; }
-    button { cursor: pointer; }
-    .shell { width: min(94vw, 1040px); margin: 0 auto; padding: 42px 0 70px; }
-    .eyebrow { color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
-    h1 { margin: .25rem 0; font-size: clamp(3.2rem, 12vw, 6.6rem); line-height: .92; letter-spacing: -.08em; text-align:center; }
-    .intro { max-width: 700px; margin: 1.1rem auto 2.2rem; text-align: center; color: #d7d8e8; line-height: 1.6; }
-    .intro strong { color: var(--cyan); }
-    .intro a { color: var(--cyan); }
-    .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.2rem; }
-    select { min-width: 160px; padding: .72rem .85rem; border: 1px solid #69618e; border-radius: .6rem; color: #f5f7ff; background: var(--panel); }
-    select:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    .section { margin-top: 1.5rem; }
-    .section-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; margin-bottom: .8rem; }
-    h2 { margin: 0; font-size: 1.25rem; }
-    .section-head span { color: var(--muted); font-size: .82rem; }
-    .matches { display: grid; gap: .65rem; }
-    .match-header, .medal-header { display:grid; align-items:center; gap:1rem; padding:.25rem 1.1rem .45rem; color:var(--muted); font-size:.68rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
-    .match-header { grid-template-columns:72px 1.15fr 1.5fr .9fr .9fr .8fr 65px; }
-    .match-item { display: grid; gap: .35rem; }
-    .match-with-video { display: grid; grid-template-columns: minmax(0, 1fr) 65px; align-items: center; padding-right: 1.1rem; border: 1px solid var(--line); border-radius: .75rem; background: rgb(15 18 43 / .62); }
-    .match-with-video:hover, .match-with-video:focus-within { border-color: var(--gold); background: var(--panel2); }
-    .match-video { color: var(--cyan); font-size: .8rem; padding: .75rem 0; white-space: nowrap; }
-    .match-video:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    .match-row { display: grid; grid-template-columns: 72px 1.15fr 1.5fr .9fr .9fr .8fr; gap: 1rem; align-items: center; width: 100%; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: .75rem; color: #f5f7ff; background: rgb(15 18 43 / .62); text-align: left; transition: transform .15s, border-color .15s, background .15s; }
-    .match-row:hover, .match-row.active { transform: translateY(-1px); border-color: var(--gold); background: var(--panel2); }
-    .match-with-video .match-row { border: 0; background: transparent; }
-    .match-with-video .match-row:hover, .match-with-video .match-row.active { transform: none; }
-    .match-number { color: var(--muted); font-size: .78rem; font-weight: 800; text-transform: uppercase; }
-    .match-map { font-size: 1.05rem; font-weight: 800; }
-    .matchup { display:block; margin-top: .18rem; color: var(--muted); font-size: .78rem; }
-    .score { font-size: 1.3rem; font-weight: 800; letter-spacing: -.04em; }
-    .winner { color: var(--green); font-size: .8rem; font-weight: 800; }
-    .row-meta { color: var(--muted); font-size: .8rem; }
-    .detail { display: none; padding: 1.1rem 1.35rem 1.35rem; border: 1px solid #69618e; border-top: 0; border-radius: 0 0 .85rem .85rem; background: rgb(15 18 43 / .74); }
-    .detail.open { display: block; margin-top: -.7rem; }
-    .detail-top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
-    .detail h3 { margin: .25rem 0; font-size: 1.75rem; }
-    .detail-score { color: var(--gold); font-size: 2rem; font-weight: 850; }
-    .detail-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.75rem; margin-top:1rem; }
-    .team-box { padding: .9rem; border-radius: .65rem; background: var(--panel2); }
-    .team-box h4 { margin:0; color:var(--cyan); font-size:1rem; }
-    .team-box p { margin:.35rem 0 .65rem; color:var(--muted); font-size:.8rem; }
-    .roster { display:flex; flex-wrap:wrap; gap:.4rem; }
-    .roster span { padding:.32rem .5rem; border-radius:.4rem; background:#2b2e55; color:#e9e8f4; font-size:.74rem; }
-    .scoreboard { display:grid; gap:.9rem; }
-    .scoreboard-team { overflow-x:auto; border:1px solid #3a3962; border-radius:.7rem; background:#191c3d; }
-    .scoreboard-team h4 { margin:0; padding:.8rem .75rem .3rem; color:var(--cyan); font-size:.9rem; }
-    .scoreboard-head, .scoreboard-row { display:grid; grid-template-columns:2fr repeat(5,.8fr); gap:.7rem; align-items:center; min-width:650px; padding:.6rem .75rem; }
-    .scoreboard-head { color:var(--muted); font-size:.66rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
-    .scoreboard-row { border-top:1px solid #302f55; color:#e9e8f4; font-size:.78rem; }
-    .scoreboard-row strong { color:#f5f7ff; }
-    .scoreboard-head span:not(:first-child), .scoreboard-row span:not(:first-child) { text-align:right; }
-    .medal-list { display:grid; gap:.65rem; }
-    .medal-header { grid-template-columns:1.6fr 1.2fr .6fr; }
-    .medal-item { display:grid; gap:.35rem; }
-    .medal-row { display:grid; grid-template-columns:1.6fr 1.2fr .6fr; gap:1rem; align-items:center; width:100%; padding:1rem 1.1rem; border:1px solid var(--line); border-radius:.75rem; color:#f5f7ff; background:rgb(15 18 43 / .62); text-align:left; }
-    .medal-row:hover, .medal-row.active { border-color:var(--gold); background:var(--panel2); }
-    .medal-row .medal-name { color:#f5f7ff; font-weight:800; }
-    .medal-row .medal-leader { color:var(--muted); font-size:.82rem; }
-    .medal-row .medal-count { color:#f5f7ff; font-size:1.15rem; font-weight:800; text-align:right; }
-    .medal-header span:last-child { text-align:right; }
-    .medal-detail { display:none; padding:1rem 1.1rem; border:1px solid #69618e; border-top:0; border-radius:0 0 .75rem .75rem; background:rgb(15 18 43 / .74); }
-    .medal-detail.open { display:block; margin-top:-.65rem; }
-    .medal-players { display:grid; grid-template-columns:1fr; gap:.45rem; }
-    .medal-player { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; border-bottom:1px solid #302f55; color:#e9e8f4; font-size:.82rem; }
-    .medal-player b { color:#f5f7ff; }
-    .breakdown-toggle { display:flex; gap:.45rem; margin-bottom:.8rem; }
-    .breakdown-toggle button { padding:.55rem .85rem; border:1px solid var(--line); border-radius:.55rem; color:var(--muted); background:var(--panel); font-weight:800; font-size:.78rem; }
-    .breakdown-toggle button.active, .breakdown-toggle button:hover { border-color:var(--gold); color:#f5f7ff; background:var(--panel2); }
-    table { width:100%; border-collapse:collapse; font-size:.8rem; }
-    th { position:sticky; top:0; padding:.75rem; color:var(--muted); background:#222546; cursor:pointer; font-size:.68rem; letter-spacing:.08em; text-align:left; text-transform:uppercase; }
-    td { padding:.68rem .75rem; border-top:1px solid #302f55; white-space:nowrap; }
-    tbody tr:hover { background:#222546; }
-    .medal { color:var(--gold); font-weight:800; }
-    .empty { padding:2rem; color:var(--muted); text-align:center; }
-    footer { margin-top: 2rem; color: var(--muted); font-size:.76rem; text-align:center; }
-    @media (max-width: 720px) { .shell { padding-top: 28px; } .match-header { grid-template-columns:58px 1fr auto; } .match-header span:nth-child(n+4), .match-row .winner, .match-row .loser, .match-row .row-meta { display:none; } .match-row { grid-template-columns:58px 1fr auto; gap:.65rem; } .medal-header { grid-template-columns:1.2fr 1fr .5fr; } }
-    @media (max-width: 500px) { .detail-grid { grid-template-columns:1fr; } .match-row { padding:.85rem; } h1 { font-size: 3.5rem; } }
-    @media (max-width: 720px) { .match-header { grid-template-columns:58px 1fr auto 65px; } .match-header .video-header { display:block; } }
-  </style>
-</head>
-<body>
-  <main class="shell">
-    <h1>Super Sweats KOTH</h1>
-    <p class="intro">Super Sweats King of the Hill Tournament hosted by <a href="https://discord.gg/sglifers">SplitGate Lifers</a> on October 4, 2026.</p>
-    <section class="section">
-      <div class="section-head"><h2>Matches</h2><span>Click a row to inspect</span></div>
-      <div class="match-header" aria-hidden="true"><span>Match</span><span>Map</span><span>Score</span><span>Winner</span><span>Loser</span><span>Ended</span><span class="video-header">Video</span></div>
-      <div class="matches" id="matches"></div>
-    </section>
-    <section class="section">
-      <div class="section-head"><h2>Medals</h2><span>Click a row to inspect</span></div>
-      <div class="breakdown-toggle" aria-label="Medal breakdown"><button id="breakdownPlayers" class="active" type="button">Players</button><button id="breakdownTeams" type="button">Teams</button><button id="breakdownMatches" type="button">Matches</button></div>
-      <div class="medal-header" aria-hidden="true"><span>Medal</span><span id="medalLeaderHeader">Top player</span><span>Count</span></div>
-      <div id="medals"></div>
-    </section>
-  </main>
-  <script src="data.js?v=20261006-scoreboard-groups"></script>
-  <script>
-    (() => {
-      const D = window.SPLITSTATS_DATA;
-      const MATCH_VIDEOS = Object.fromEntries([27, 603, 1294, 1982, 2584, 3716].map((seconds, index) => [String(index + 1), `https://youtu.be/Qm6CxRWx9nQ?t=${seconds}`]));
-      const state = { selectedMatch: null, selectedMedal: null, medalBreakdown: "player" };
-      const q = (id) => document.getElementById(id);
-      const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;", "'":"&#039;"}[c]));
-      const int = (value) => new Intl.NumberFormat("en-US").format(Number(value || 0));
-      const duration = (seconds) => { const s = Math.round(Number(seconds || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
-      const matchId = (row) => String(row.Match);
-      const namedTeams = (match) => [...new Set(D.teams.filter((row) => matchId(row) === matchId(match)).map((row) => row.Team))];
-      const matchRows = () => D.matches;
-      const winnerName = (match) => { const teams = namedTeams(match); return match.Winner === "Team_0" ? teams[0] : match.Winner === "Team_1" ? teams[1] : match.Winner; };
-      const loserName = (match) => namedTeams(match).find((team) => team !== winnerName(match)) || "";
-      const finishName = (match) => ({ ScoreLimitReached: "Score Limit", "Timeout.Normal": "Timeout", "Timeout.SuddenDeath": "Sudden Death Timeout" }[match["Finish reason"]] || match["Finish reason"] || "");
-      const MEDAL_ORDER = ["First Blood","5x Multikill","4x Multikill","3x Multikill","2x Multikill","15 Killstreak","10 Killstreak","5 Killstreak","Ended Killstreak","Avenger","Revenge","Comeback Kill","Low Health Kill","Long Distance Kill","Portal Flank Kill","Through Portal Kill","Saved Ally","Grave Kill","Suicide Kill"];
-      const matchup = (match) => namedTeams(match).join(" – ");
-      function fillFilters() {
-        return;
-      }
-      function renderMatches(matches) {
-q("matches").innerHTML = matches.length ? matches.map((m) => `<div class="match-item"><div class="match-with-video"><button class="match-row${state.selectedMatch === matchId(m) ? " active" : ""}" data-match="${esc(matchId(m))}"><span class="match-number">Match ${esc(m.Match)}</span><span><span class="match-map">${esc(m.Map)}</span></span><span class="score">${int(m["Team 0"])} – ${int(m["Team 1"])}</span><span class="winner">${esc(winnerName(m))}</span><span class="loser">${esc(loserName(m))}</span><span class="row-meta">${esc(finishName(m))}</span></button><a class="match-video" href="${esc(MATCH_VIDEOS[matchId(m)])}" target="_blank" rel="noopener noreferrer" aria-label="Watch Match ${esc(m.Match)} video">Watch ↗</a></div>${state.selectedMatch === matchId(m) ? renderDetail(m) : ""}</div>`).join("") : `<div class="empty">No matches match these filters.</div>`;
-        q("matches").querySelectorAll("[data-match]").forEach((row) => row.addEventListener("click", () => { state.selectedMatch = state.selectedMatch === row.dataset.match ? null : row.dataset.match; render(); }));
-      }
-      function renderDetail(match) {
-        const teamRows = D.teams.filter((row) => matchId(row) === matchId(match));
-        const scoreboard = (D.scoreboards || []).filter((row) => matchId(row) === matchId(match));
-        if (scoreboard.length) {
-          const groups = teamRows.map((team) => ({ team: team.Team, rows: scoreboard.filter((row) => row.Team === team.Team) }));
-          const scoreboardHtml = groups.map((group) => `<section class="scoreboard-team"><h4>${esc(group.team)}</h4><div class="scoreboard-head"><span>Player</span><span>XP</span><span>Kills</span><span>Damage</span><span>Deaths</span><span>Hill time</span></div>${group.rows.map((row) => `<div class="scoreboard-row"><strong>${esc(row.Player)}</strong><span>${int(row.XP)}</span><span>${int(row.Kills)}</span><span>${int(row.Damage)}</span><span>${int(row.Deaths)}</span><span>${int(row["Hill Time"])}</span></div>`).join("")}</section>`).join("");
-          return `<div class="detail open"><div class="scoreboard">${scoreboardHtml}</div></div>`;
-        }
-        return `<div class="detail open"><div class="detail-grid">${teamRows.map((row) => `<div class="team-box"><h4>${esc(row.Team)}</h4><div class="roster"><span>${esc(row.Captain)}</span><span>${esc(row["Player 2"])}</span><span>${esc(row["Player 3"])}</span><span>${esc(row["Player 4"])}</span></div></div>`).join("")}</div></div>`;
-      }
-      function renderMedals() {
-        const allowedMatches = new Set(matchRows().map(matchId));
-        const players = D.players.filter((row) => allowedMatches.has(matchId(row)));
-        const medalNames = [...new Set(D.players.flatMap((row) => Object.keys(row).filter((key) => !["Match","Map","Team","Player","Total medals","null"].includes(key))))].sort((a,b) => (MEDAL_ORDER.indexOf(a) < 0 ? 999 : MEDAL_ORDER.indexOf(a)) - (MEDAL_ORDER.indexOf(b) < 0 ? 999 : MEDAL_ORDER.indexOf(b)) || a.localeCompare(b));
-        const grouped = [...players.reduce((map, row) => { const key = state.medalBreakdown === "match" ? matchId(row) : state.medalBreakdown === "team" ? row.Team : (row.Player.toLowerCase().startsWith("wgrid93") ? "wgrid93" : row.Player); const item = map.get(key) || { player: state.medalBreakdown === "match" ? `Match ${row.Match} · ${row.Map}` : state.medalBreakdown === "team" ? row.Team : row.Player, team: row.Team, medals: {} }; medalNames.forEach((name) => { item.medals[name] = (item.medals[name] || 0) + Number(row[name] || 0); }); map.set(key, item); return map; }, new Map()).values()];
-        const visibleMedals = medalNames;
-        const rows = visibleMedals.map((medal) => { const contenders = grouped.filter((row) => row.medals[medal] > 0); const top = contenders.slice().sort((a,b) => b.medals[medal] - a.medals[medal] || a.player.localeCompare(b.player))[0]; const total = contenders.reduce((sum, row) => sum + row.medals[medal], 0); return top ? { medal, leader: top.player, count: total } : null; }).filter(Boolean);
-        q("medalLeaderHeader").textContent = state.medalBreakdown === "match" ? "Top match" : state.medalBreakdown === "team" ? "Top team" : "Top player";
-        q("medals").innerHTML = rows.length ? `<div class="medal-list">${rows.map((row) => { const detailRows = grouped.filter((player) => player.medals[row.medal] > 0).sort((a,b) => b.medals[row.medal] - a.medals[row.medal] || a.player.localeCompare(b.player)); return `<div class="medal-item"><button class="medal-row${state.selectedMedal === row.medal ? " active" : ""}" data-medal="${esc(row.medal)}"><span class="medal-name">${esc(row.medal)}</span><span class="medal-leader">${esc(row.leader)}</span><span class="medal-count">${int(row.count)}</span></button>${state.selectedMedal === row.medal ? `<div class="medal-detail open"><div class="medal-players">${detailRows.map((player) => `<div class="medal-player"><span>${esc(player.player)}${state.medalBreakdown === "player" ? ` · ${esc(player.team)}` : ""}</span><b>${int(player.medals[row.medal])}</b></div>`).join("")}</div></div>` : ""}</div>`; }).join("")}</div>` : `<div class="empty">No medal counts match these filters.</div>`;
-        q("medals").querySelectorAll("[data-medal]").forEach((row) => row.addEventListener("click", () => { state.selectedMedal = state.selectedMedal === row.dataset.medal ? null : row.dataset.medal; renderMedals(); }));
-      }
-      function render() { const matches = matchRows(); renderMatches(matches); renderMedals(); }
-      [["breakdownPlayers", "player"], ["breakdownTeams", "team"], ["breakdownMatches", "match"]].forEach(([id, breakdown]) => {
-        q(id).addEventListener("click", () => {
-          state.medalBreakdown = breakdown;
-          state.selectedMedal = null;
-          ["breakdownPlayers", "breakdownTeams", "breakdownMatches"].forEach((tabId) => {
-            const active = tabId === id;
-            q(tabId).classList.toggle("active", active);
-            q(tabId).setAttribute("aria-pressed", String(active));
-          });
-          renderMedals();
-        });
-        q(id).setAttribute("aria-pressed", String(state.medalBreakdown === breakdown));
-      });
-      fillFilters(); render();
-    })();
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#10152b" />
+    <meta
+      name="description"
+      content="SplitGate Lifers community leaderboards, player statistics and tournament results."
+    />
+    <title>SplitStats · SplitGate Lifers</title>
+    <link rel="stylesheet" href="assets/stats.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="masthead">
+        <a class="brand" href="./">SGL<span>SplitStats</span></a>
+        <nav aria-label="Main navigation">
+          <a href="./" aria-current="page">Community</a
+          ><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a
+          ><a href="https://discord.gg/sglifers">Discord</a>
+        </nav>
+      </header>
+      <main>
+        <section class="intro">
+          <p class="eyebrow">SPLITGATE LIFERS</p>
+          <h1>Community leaderboards</h1>
+          <p>
+            Find your players, explore each mode, and catch up on the latest
+            matches.
+          </p>
+        </section>
+        <p id="status" class="notice" role="status" aria-live="polite">
+          Loading community stats…
+        </p>
+        <section aria-label="Leaderboard filters" class="filters">
+          <label
+            >Gamemode<select id="mode">
+              <option value="all">All modes</option>
+            </select></label
+          >
+          <label
+            >Statistic<select id="metric">
+              <option value="medals.total">Medals</option>
+            </select></label
+          >
+          <label class="search-label"
+            >Find a player<input
+              id="search"
+              type="search"
+              maxlength="128"
+              placeholder="Player name"
+              autocomplete="off"
+          /></label>
+          <button id="refresh" type="button">Refresh</button>
+        </section>
+        <div class="section-title">
+          <h2 id="ranking-title">Medals · all collected matches</h2>
+          <span id="updated">Awaiting data</span>
+        </div>
+        <section class="rankings" aria-labelledby="ranking-title">
+          <figure>
+            <figcaption>Top players</figcaption>
+            <div id="chart" class="bars">
+              <p class="empty">Rankings will appear here.</p>
+            </div>
+          </figure>
+          <div class="table-wrap">
+            <table>
+              <caption class="sr-only">
+                Community player rankings and statistics coverage
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Player</th>
+                  <th scope="col" id="value-heading">Medals</th>
+                  <th scope="col">Coverage</th>
+                </tr>
+              </thead>
+              <tbody id="rankings">
+                <tr>
+                  <td colspan="4" class="empty">No published stats yet.</td>
+                </tr>
+              </tbody>
+            </table>
+            <button id="more" type="button" hidden>More ranked players</button>
+          </div>
+        </section>
+        <section
+          id="player-panel"
+          class="player-panel"
+          hidden
+          aria-labelledby="player-name"
+        >
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">PLAYER PROFILE</p>
+              <h2 id="player-name"></h2>
+            </div>
+            <button id="close-player" type="button">Close profile</button>
+          </div>
+          <div id="player-totals" class="totals"></div>
+          <h3>Latest 10 matches</h3>
+          <p id="player-coverage" class="subtle"></p>
+          <div id="player-matches"></div>
+        </section>
+        <section id="mode-panel" hidden>
+          <div class="section-title">
+            <h2>Latest 10 matches in this mode</h2>
+          </div>
+          <div id="mode-matches"></div>
+        </section>
+        <section class="archive">
+          <div>
+            <p class="eyebrow">TOURNAMENT ARCHIVE</p>
+            <h2>Super Sweats KOTH</h2>
+            <p>
+              October 4, 2026 · Match results, medals, scoreboards and videos.
+            </p>
+          </div>
+          <a href="tournaments/super-sweats-koth-2026-10-04/"
+            >View tournament</a
+          >
+        </section>
+      </main>
+      <footer>
+        SplitGate Lifers · Stats cover recorded community play. Missing values
+        are shown as —.
+      </footer>
+    </div>
+    <script type="module" src="assets/stats.js"></script>
+  </body>
 </html>

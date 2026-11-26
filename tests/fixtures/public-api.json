@@ -1,0 +1,185 @@
+{
+  "metrics": {
+    "metrics": [
+      {
+        "key": "matches",
+        "label": "Recorded matches",
+        "unit": "count",
+        "available": true
+      },
+      {
+        "key": "medals.total",
+        "label": "Medals",
+        "unit": "count",
+        "available": true
+      },
+      {
+        "key": "combat.kills",
+        "label": "Kills",
+        "unit": "count",
+        "available": false
+      },
+      {
+        "key": "combat.deaths",
+        "label": "Deaths",
+        "unit": "count",
+        "available": false
+      },
+      {
+        "key": "combat.damage",
+        "label": "Damage",
+        "unit": "points",
+        "available": false
+      },
+      {
+        "key": "experience.xp",
+        "label": "XP",
+        "unit": "points",
+        "available": false
+      },
+      {
+        "key": "objective.captures",
+        "label": "Captures",
+        "unit": "count",
+        "available": false
+      },
+      {
+        "key": "objective.hill_time",
+        "label": "Hill time",
+        "unit": "unverified",
+        "available": false
+      },
+      {
+        "key": "scoreboard.score",
+        "label": "Score",
+        "unit": "points",
+        "available": false
+      }
+    ]
+  },
+  "modes": {
+    "modes": [
+      {
+        "id": "community~domination~unknown",
+        "mode": "domination",
+        "rulesScope": "unknown"
+      }
+    ]
+  },
+  "leaderboards": {
+    "rows": [
+      {
+        "coveredMatches": 1,
+        "displayName": "Rénée",
+        "eligibleMatches": 1,
+        "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+        "rank": 1,
+        "value": 1
+      }
+    ],
+    "nextCursor": null,
+    "available": true,
+    "metric": "medals.total",
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "af0df99b9da2ccbf2113"
+  },
+  "players": {
+    "players": [
+      {
+        "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+        "displayName": "Rénée"
+      }
+    ]
+  },
+  "players/3f9075b95c2926f38913352a3cd9caf5": {
+    "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+    "displayName": "Rénée",
+    "totals": {
+      "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+      "totals": {
+        "matches": 1,
+        "medals.total": 1
+      },
+      "coverage": {
+        "matches": 1,
+        "medals.total": 1
+      },
+      "medals": {
+        "MD_Defender": 1
+      },
+      "pairKills": 0,
+      "pairDeaths": 0,
+      "pairMatches": 0,
+      "computedAt": "2026-11-26T12:00:00+00:00",
+      "displayName": "Rénée"
+    },
+    "dataRevision": "af0df99b9da2ccbf2113",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "players/3f9075b95c2926f38913352a3cd9caf5/matches": {
+    "matches": [
+      {
+        "id": "099e3c16e8319580022e1b11f858f066",
+        "mode": "domination",
+        "rulesScope": "unknown",
+        "map": "/Game/Maps/Abyss",
+        "endedAt": null,
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "sources": [
+          "game_log"
+        ],
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "scope": "community",
+        "metrics": {
+          "matches": 1,
+          "medals.total": 1
+        },
+        "medals": {
+          "MD_Defender": 1
+        },
+        "metricStatus": {},
+        "displayName": "Rénée",
+        "pair": null
+      }
+    ],
+    "dataRevision": "af0df99b9da2ccbf2113",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "modes/community~domination~unknown/matches": {
+    "matches": [
+      {
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "endedAt": null,
+        "id": "099e3c16e8319580022e1b11f858f066",
+        "map": "/Game/Maps/Abyss",
+        "mode": "domination",
+        "players": [
+          {
+            "displayName": "Rénée",
+            "medals": {
+              "MD_Defender": 1
+            },
+            "metricStatus": {},
+            "metrics": {},
+            "team": null
+          }
+        ],
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "rulesScope": "unknown",
+        "scope": "community",
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "sources": [
+          "game_log"
+        ]
+      }
+    ],
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "af0df99b9da2ccbf2113"
+  },
+  "site-config.json": {
+    "apiUrl": "https://stats.example.test"
+  }
+}

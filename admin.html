@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.execute-api.us-west-2.amazonaws.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.execute-api.us-west-2.amazonaws.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'"
+    />
     <title>Player links · SplitStats</title>
     <link rel="stylesheet" href="assets/stats.css" />
     <link rel="stylesheet" href="assets/admin.css" />
@@ -13,19 +16,36 @@
     <div class="shell admin-shell">
       <header class="masthead">
         <a class="brand" href="./">SGL<span>SplitStats</span></a>
-        <nav aria-label="Main navigation"><a href="./">Community</a><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a><a href="admin.html" aria-current="page">Admin</a></nav>
+        <nav aria-label="Main navigation">
+          <a href="./">Community</a
+          ><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a
+          ><a href="admin.html" aria-current="page">Admin</a>
+        </nav>
       </header>
       <main>
-        <section class="intro"><p class="eyebrow">ADMINISTRATION</p><h1>Player links</h1><p>Link recorded game names to Discord members. Full Steam names also match their first 20 characters in game logs.</p></section>
+        <section class="intro">
+          <p class="eyebrow">ADMINISTRATION</p>
+          <h1>Player links</h1>
+          <p>
+            Link recorded game names to Discord members. Full Steam names also
+            match their first 20 characters in game logs.
+          </p>
+        </section>
         <div class="admin-toolbar">
           <button id="sign-in" type="button">Sign in with Discord</button>
           <button id="cancel-login" type="button" hidden>Cancel sign-in</button>
-          <span id="account"></span><button id="sign-out" type="button" hidden>Sign out</button>
+          <span id="account"></span
+          ><button id="sign-out" type="button" hidden>Sign out</button>
         </div>
-        <p id="admin-status" class="notice" role="status" aria-live="polite">Sign in with a server administrator account to review player links.</p>
+        <p id="admin-status" class="notice" role="status" aria-live="polite">
+          Sign in with a server administrator account to review player links.
+        </p>
         <section id="admin-panel" hidden>
           <div class="admin-toolbar">
-            <label class="check-label"><input id="include-linked" type="checkbox" /> Show linked names</label>
+            <label class="check-label"
+              ><input id="include-linked" type="checkbox" /> Show linked
+              names</label
+            >
             <button id="refresh-names" type="button">Refresh names</button>
             <span id="selection-count">0 links selected</span>
             <button id="preview" type="button" disabled>Preview links</button>
@@ -33,29 +53,72 @@
           <div class="admin-layout">
             <section aria-labelledby="names-heading">
               <h2 id="names-heading">Observed game names</h2>
-              <p class="subtle">Edit the name to enter the original Steam username, then choose a Discord member. Only reviewed rows are saved. Known bots are excluded.</p>
+              <p class="subtle">
+                Edit the name to enter the original Steam username, then choose
+                a Discord member. Only reviewed rows are saved. Known bots are
+                excluded.
+              </p>
               <datalist id="member-options"></datalist>
-              <div class="table-wrap"><table class="link-table"><thead><tr><th scope="col">Game name / log name</th><th scope="col">Discord member</th></tr></thead><tbody id="names"></tbody></table></div>
-              <button id="more-names" type="button" hidden>Load more game names</button>
+              <div class="table-wrap">
+                <table class="link-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Game name / log name</th>
+                      <th scope="col">Discord member</th>
+                    </tr>
+                  </thead>
+                  <tbody id="names"></tbody>
+                </table>
+              </div>
+              <button id="more-names" type="button" hidden>
+                Load more game names
+              </button>
             </section>
             <aside class="member-directory" aria-labelledby="members-heading">
               <h2 id="members-heading">Discord members</h2>
               <label for="member-search">Find a member</label>
-              <div class="directory-search"><input id="member-search" type="search" autocomplete="off" placeholder="Username or server nickname" /><button id="search-members" type="button">Search</button></div>
+              <div class="directory-search">
+                <input
+                  id="member-search"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Username or server nickname"
+                /><button id="search-members" type="button">Search</button>
+              </div>
               <p id="member-status" class="subtle"></p>
               <div id="members" class="member-list"></div>
-              <button id="more-members" type="button" hidden>Load more members</button>
+              <button id="more-members" type="button" hidden>
+                Load more members
+              </button>
             </aside>
           </div>
-          <section id="review" class="bulk-review" hidden aria-labelledby="review-heading">
+          <section
+            id="review"
+            class="bulk-review"
+            hidden
+            aria-labelledby="review-heading"
+          >
             <h2 id="review-heading">Review changes</h2>
-            <p>Saving links backfills matching retained results. Shared 20-character prefixes are conflicts, not automatic identity merges.</p>
+            <p>
+              Saving links backfills matching retained results. Shared
+              20-character prefixes are conflicts, not automatic identity
+              merges.
+            </p>
             <div id="preview-rows"></div>
-            <div class="admin-toolbar"><button id="apply" type="button" disabled>Save reviewed links</button><button id="batch-status" type="button" hidden>Refresh job status</button></div>
+            <div class="admin-toolbar">
+              <button id="apply" type="button" disabled>
+                Save reviewed links</button
+              ><button id="batch-status" type="button" hidden>
+                Refresh job status
+              </button>
+            </div>
           </section>
         </section>
       </main>
-      <footer>SplitGate Lifers · Administrator access is verified by the service. Sign-in credentials stay in this page’s memory.</footer>
+      <footer>
+        SplitGate Lifers · Administrator access is verified by the service.
+        Sign-in credentials stay in this page’s memory.
+      </footer>
     </div>
     <script type="module" src="assets/admin.js"></script>
   </body>

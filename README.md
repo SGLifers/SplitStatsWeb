@@ -2,7 +2,7 @@
 
 Frontend-only public SplitGate Lifers dashboard. Community leaderboards, player totals and the latest ten player/gamemode matches come from SplitStatsInfra's public API. The existing Super Sweats KOTH tournament archive remains available independently at `tournaments/super-sweats-koth-2026-10-04/`.
 
-No backend, cloud credentials, bot tokens or private match archives belong here. The API URL in `site-config.json` is public configuration. It is intentionally empty until the AWS service is deployed on the operator machine; the community page then explains that it is not connected, while the tournament still works.
+No backend, cloud credentials, bot tokens or private match archives belong here. The API URL in `site-config.json` is public configuration. It points to the deployed statistics API in us-west-2. A fresh service has no community results until hosts submit matches and administrators link the observed players; the tournament archive remains independently available.
 
 ## Local checks and build
 

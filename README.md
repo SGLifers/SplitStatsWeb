@@ -20,4 +20,4 @@ Set `site-config.json` to `{"apiUrl":"https://YOUR_API_ROOT"}` after verifying t
 
 The approved original `data.js` is retained byte-for-byte in the tournament directory and at its previous root location for reference. Its six matches, medal breakdowns and video links are preserved; scoreboard rows exist only for matches 1, 2, 3 and 5. The archive is separate from the community's latest-ten history APIs and default totals.
 
-`build_data.py` is legacy extraction tooling and depends on an external workbook; it is not required for the web build. Reproducible cloud import tooling belongs in [SplitStatsInfra](https://github.com/djcowchaser/SplitStatsInfra), initially hosted there before an organization transfer.
+`build_data.py` is legacy extraction tooling and depends on an external workbook; it is not required for the web build. Reproducible cloud import tooling belongs in [SplitStatsInfra](https://github.com/SGLifers/SplitStatsInfra).

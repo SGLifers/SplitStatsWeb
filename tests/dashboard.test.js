@@ -38,7 +38,7 @@ async function mount({ configured = true, xss = false } = {}) {
     };
   };
   const code = (await readFile("assets/stats.js", "utf8")).replace(
-    /^import[\s\S]*?;\n/,
+    /^import[\s\S]*?;\r?\n/,
     "",
   );
   w.eval(code);

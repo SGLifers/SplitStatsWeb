@@ -4,6 +4,8 @@ import {
   knownTotal,
   recentMatches,
   serviceRoot,
+  modeLabel,
+  mapLabel,
 } from "./model.js";
 const $ = (id) => document.getElementById(id);
 const state = { root: null, metrics: [], cursor: null, rows: [], request: 0 };
@@ -91,13 +93,13 @@ function renderMatches(target, values) {
     const details = el("details"),
       summary = el(
         "summary",
-        `${match.mode} · ${match.map || "Unknown map"} · ${match.clockStatus === "verified" && match.endedAt ? new Date(match.endedAt).toLocaleString() : "Game timestamp unverified"}`,
+        `${match.modeLabel || modeLabel(match.mode)} · ${mapLabel(match.map)} · ${match.clockStatus === "verified" && match.endedAt ? new Date(match.endedAt).toLocaleString() : "Game timestamp unverified"}`,
       );
     details.append(
       summary,
       el(
         "p",
-        `${match.completion} · Sources: ${(match.sources || []).join(", ")} · ${match.rulesScope || "Unknown rules"}`,
+        `${match.completion} · Sources: ${(match.sources || []).join(", ")} · ${!match.rulesScope || match.rulesScope === "unknown" ? "Rules variant not recorded" : match.rulesScope}`,
       ),
     );
     if (match.metrics) {
@@ -265,7 +267,7 @@ async function initialize() {
       ? "medals.total"
       : metrics.metrics.find((x) => x.available)?.key || "medals.total";
     for (const mode of modes.modes) {
-      const option = el("option", mode.mode + " · " + mode.rulesScope);
+      const option = el("option", (mode.modeLabel || modeLabel(mode.mode)) + (mode.rulesScope && mode.rulesScope !== "unknown" ? " · " + mode.rulesScope : ""));
       option.value = mode.id;
       $("mode").append(option);
     }

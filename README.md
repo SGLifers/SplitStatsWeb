@@ -21,3 +21,11 @@ Set `site-config.json` to `{"apiUrl":"https://YOUR_API_ROOT"}` after verifying t
 The approved original `data.js` is retained byte-for-byte in the tournament directory and at its previous root location for reference. Its six matches, medal breakdowns and video links are preserved; scoreboard rows exist only for matches 1, 2, 3 and 5. The archive is separate from the community's latest-ten history APIs and default totals.
 
 `build_data.py` is legacy extraction tooling and depends on an external workbook; it is not required for the web build. Reproducible cloud import tooling belongs in [SplitStatsInfra](https://github.com/SGLifers/SplitStatsInfra).
+
+## Administrator player links
+
+Open **Admin** (`admin.html`) and sign in with Discord. The backend verifies the current server administrator role or owner allowlist; visitors cannot fetch the private review data. The existing SGL PKCE login is reused, so no extra Discord redirect configuration is required. The browser keeps the session in page memory only and clears it on sign-out/reload.
+
+The page lists observed game names beside a searchable/paginated Discord member directory. Select a row and a member, optionally replace the observed spelling with the original Steam username, then choose **Preview links**. The preview shows the 20-character log spelling and any ownership conflicts. **Save reviewed links** submits up to 25 links and displays each background job's result. An uncertain save can be retried with the same request identity. Successful links backfill retained results; refresh names to see what remains unlinked. Known bots are excluded, and duplicate participant names can still require an explicit per-match resolution.
+
+The private directory requires the SGL Discord application's Server Members intent, enabled for the deployed application. Public community statistics remain readable without sign-in. No roster, bearer token or private API result belongs in a site build or test fixture.

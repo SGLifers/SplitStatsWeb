@@ -15,6 +15,7 @@ export function number(value) {
     ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(value)
     : "—";
 }
+export function gameLogName(value) { return Array.from(value).slice(0, 20).join(""); }
 export function knownTotal(profile, key) {
   return profile?.totals?.coverage?.[key] > 0
     ? profile.totals.totals[key]

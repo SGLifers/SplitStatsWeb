@@ -238,7 +238,7 @@ $("search").addEventListener("input", () => {
     }
   }, 300);
 });
-$("refresh").addEventListener("click", () => refresh());
+$("refresh").addEventListener("click", () => loadSeason(true));
 $("mode").addEventListener("change", () => refresh());
 $("season").addEventListener("change", () => loadSeason());
 $("metric").addEventListener("change", () => refresh());
@@ -276,8 +276,10 @@ async function initialize() {
     status(error.message, true);
   }
 }
-async function loadSeason() {
+async function loadSeason(preserveFilters = false) {
   const request = ++state.seasonRequest;
+  const previousMetric = preserveFilters ? $("metric").value : null;
+  const previousMode = preserveFilters ? $("mode").value : null;
   state.season = $("season").value;
   state.request++; state.playerRequest++;
   state.cursor = null;
@@ -299,7 +301,8 @@ async function loadSeason() {
       option.disabled = !metric.available;
       $("metric").append(option);
     }
-    $("metric").value = metrics.metrics.some(
+    $("metric").value = metrics.metrics.some(x => x.key === previousMetric && x.available)
+      ? previousMetric : metrics.metrics.some(
       (x) => x.key === "medals.total" && x.available,
     )
       ? "medals.total"
@@ -311,6 +314,8 @@ async function loadSeason() {
       option.value = mode.id;
       $("mode").append(option);
     }
+    if (previousMode === "all" || modes.modes.some(x => x.id === previousMode))
+      $("mode").value = previousMode;
     await refresh();
   } catch (error) {
     if (request === state.seasonRequest) status(error.message, true);

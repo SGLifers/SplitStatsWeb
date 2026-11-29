@@ -43,7 +43,7 @@ async function mount({ configured = true, xss = false, native = false } = {}) {
   );
   w.eval(code);
   await pause();
-  return { w, dom, calls };
+  return { w, dom, calls, fixtures };
 }
 test("dashboard renders real producer/backend fixture and opens a player", async () => {
   const { w, dom } = await mount();
@@ -106,5 +106,23 @@ test("native scoreboard stats render season requests, XP, real zero and recent m
   assert.match(d.getElementById("player-matches").textContent, /Scoreboard: 2 human rows/);
   const requests = calls.filter(c => c.includes("/v1/stats/") && !c.endsWith("/seasons"));
   assert.ok(requests.length > 3 && requests.every(c => new URL(c).searchParams.get("season") === "initial"));
+  dom.window.close();
+});
+
+test("refresh discovers new modes and metrics while preserving selected filters", async () => {
+  const { w, dom, fixtures } = await mount();
+  const d = w.document;
+  d.getElementById("mode").value = "community~domination~unknown";
+  d.getElementById("mode").dispatchEvent(new w.Event("change"));
+  await pause();
+  const selectedMetric = d.getElementById("metric").value;
+  fixtures.metrics.metrics.find(m => m.key === "combat.kills").available = true;
+  fixtures.modes.modes.push({id: "season#initial~tdm~unknown", mode: "tdm", rulesScope: "unknown"});
+  d.getElementById("refresh").click();
+  await pause();
+  assert.equal(d.getElementById("mode").value, "community~domination~unknown");
+  assert.equal(d.getElementById("metric").value, selectedMetric);
+  assert.ok([...d.getElementById("mode").options].some(o => o.value === "season#initial~tdm~unknown"));
+  assert.equal([...d.getElementById("metric").options].find(o => o.value === "combat.kills").disabled, false);
   dom.window.close();
 });

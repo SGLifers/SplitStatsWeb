@@ -19,6 +19,7 @@ export function gameLogName(value) { return Array.from(value).slice(0, 20).join(
 export const modeLabel = (value) => ({
   koth: "King of the Hill", domination: "Domination", takedown: "Takedown",
   arena_royale: "Arena Royale",
+  multiteam_hotzone: "Multi-team Hotzone",
   firecracker: "Firecracker", gungame: "Gun Game", hotzone: "Hotzone",
   teabag_confirmed: "Teabag Confirmed", splitball: "Splitball",
   deathmatch: "Deathmatch (variant unknown)", unknown: "Unknown mode",
@@ -28,6 +29,7 @@ export function mapLabel(value) {
   if (!value?.startsWith("/")) return value || "Unknown map";
   return value.split("?")[0].replace(/\/+$/, "").split("/").pop()
     .replace(/^UEDPIE_\d+_/, "").split(".")[0].replace(/^(MAP_|Map_)/, "")
+    .replace(/^MultiTeam_/, "")
     .replace(/_Main$/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/([A-Za-z])(?=\d)/g, "$1 ").replace(/\bV (\d)/g, "V$1")
     .replaceAll("_", " ").trim() || "Unknown map";

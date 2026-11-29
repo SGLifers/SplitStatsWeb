@@ -19,6 +19,8 @@ test("friendly map and mode names preserve variant uncertainty", () => {
   assert.equal(mapLabel("Custom_Map_Main"), "Custom_Map_Main");
   assert.equal(modeLabel("deathmatch"), "Deathmatch (variant unknown)");
   assert.equal(modeLabel("koth"), "King of the Hill");
+  assert.equal(modeLabel("multiteam_hotzone"), "Multi-team Hotzone");
+  assert.equal(mapLabel("/MAP_Fracture/MultiTeam_Fracture"), "Fracture");
 });
 test("unknown differs from a real zero", () => {
   assert.equal(number(null), "—");

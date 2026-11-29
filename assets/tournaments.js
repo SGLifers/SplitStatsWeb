@@ -1,4 +1,5 @@
-import { el } from './view.js?v=20261129-ranked-links';
+import { matchOnlyName } from './model.js?v=20261129-admin-views';
+import { el } from './view.js?v=20261129-admin-views';
 
 const MEDAL_ORDER = ['First Blood','5x Multikill','4x Multikill','3x Multikill','2x Multikill','15 Killstreak','10 Killstreak','5 Killstreak','Ended Killstreak','Avenger','Revenge','Comeback Kill','Low Health Kill','Long Distance Kill','Portal Flank Kill','Through Portal Kill','Saved Ally','Grave Kill','Suicide Kill'];
 const eventNumber = value => new Intl.NumberFormat('en-US').format(Number(value || 0));
@@ -88,6 +89,7 @@ export function renderTournament(target, event, data) {
     const grouped = new Map();
     const allowed = new Set(data.matches.map(row => String(row.Match)));
     for (const row of data.players.filter(row => allowed.has(String(row.Match)))) {
+      if(kind==='player' && matchOnlyName(row.Player))continue;
       const key = kind === 'match' ? String(row.Match) : kind === 'team' ? row.Team : row.Player.toLowerCase().startsWith('wgrid93') ? 'wgrid93' : row.Player;
       const entry = grouped.get(key) || {name:kind === 'match'?`Match ${row.Match} · ${row.Map}`:kind === 'team'?row.Team:row.Player,team:row.Team,medals:{}};
       for (const medal of medalNames) entry.medals[medal] = (entry.medals[medal] || 0) + Number(row[medal] || 0);

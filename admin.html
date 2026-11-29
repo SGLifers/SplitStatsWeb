@@ -9,8 +9,8 @@
       content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://*.execute-api.us-west-2.amazonaws.com http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'"
     />
     <title>Player links · SplitStats</title>
-    <link rel="stylesheet" href="assets/stats.css" />
-    <link rel="stylesheet" href="assets/admin.css" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261129-admin-views" />
+    <link rel="stylesheet" href="assets/admin.css?v=20261129-admin-views" />
   </head>
   <body>
     <div class="shell admin-shell">
@@ -18,7 +18,7 @@
         <a class="brand" href="./">SGL<span>SplitStats</span></a>
         <nav aria-label="Main navigation">
           <a href="./">Leaderboards</a
-          ><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a
+          ><a href="./?view=tournaments">Tournaments</a
           ><a href="admin.html" aria-current="page">Admin</a>
         </nav>
       </header>
@@ -42,29 +42,24 @@
         </p>
         <section id="admin-panel" hidden>
           <div class="admin-toolbar">
-            <label class="check-label"
-              ><input id="include-linked" type="checkbox" /> Show linked
-              names</label
-            >
-            <button id="refresh-names" type="button">Refresh names</button>
+            <label>View<select id="admin-view"><option value="discord">Discord users</option><option value="game">In-game players</option></select></label>
+            <label>Filter<select id="link-filter"><option value="all">All</option><option value="linked">Linked</option><option value="unlinked">Unlinked</option></select></label>
+            <button id="refresh-names" type="button">Refresh</button>
             <span id="selection-count">0 links selected</span>
             <button id="preview" type="button" disabled>Preview links</button>
           </div>
-          <div class="admin-layout">
+          <div class="admin-toolbar directory-search-bar"><label for="member-search">Find a Discord user</label><div class="directory-search"><input id="member-search" type="search" autocomplete="off" placeholder="Username or server nickname" /><button id="search-members" type="button">Search</button></div></div>
+          <div class="admin-layout" id="admin-layout">
             <section aria-labelledby="names-heading">
-              <h2 id="names-heading">Observed game names</h2>
-              <p class="subtle">
-                Edit the name to enter the original Steam username, then choose
-                a Discord member. Only reviewed rows are saved. Known bots are
-                excluded.
-              </p>
+              <h2 id="names-heading">Discord users</h2>
+              <p id="view-help" class="subtle">Enter an original Steam name to link a Discord user. Profile names omit trailing Discord invite suffixes.</p>
               <datalist id="member-options"></datalist>
               <div class="table-wrap">
                 <table class="link-table">
                   <thead>
                     <tr>
-                      <th scope="col">Game name / log name</th>
-                      <th scope="col">Discord member</th>
+                      <th scope="col" id="left-heading">Discord user</th>
+                      <th scope="col" id="right-heading">Steam name / profile</th>
                     </tr>
                   </thead>
                   <tbody id="names"></tbody>
@@ -74,17 +69,8 @@
                 Load more game names
               </button>
             </section>
-            <aside class="member-directory" aria-labelledby="members-heading">
+            <aside id="member-directory" class="member-directory" aria-labelledby="members-heading">
               <h2 id="members-heading">Discord members</h2>
-              <label for="member-search">Find a member</label>
-              <div class="directory-search">
-                <input
-                  id="member-search"
-                  type="search"
-                  autocomplete="off"
-                  placeholder="Username or server nickname"
-                /><button id="search-members" type="button">Search</button>
-              </div>
               <p id="member-status" class="subtle"></p>
               <div id="members" class="member-list"></div>
               <button id="more-members" type="button" hidden>
@@ -120,6 +106,6 @@
         Sign-in credentials stay in this page’s memory.
       </footer>
     </div>
-    <script type="module" src="assets/admin.js"></script>
+    <script type="module" src="assets/admin.js?v=20261129-admin-views"></script>
   </body>
 </html>

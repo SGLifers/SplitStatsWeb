@@ -110,3 +110,13 @@ test('new tournament data is an exact copy of the approved original, which stays
  const page=await readFile('tournaments/super-sweats-koth-2026-10-04/index.html','utf8');
  assert.match(page,/<title>SGL Super Sweats KOTH/);assert.match(page,/src="data.js/);
 });
+
+
+test('match-only names have no personal links or individual search/standings entries',async()=>{
+ const {matchOnlyName,steamDisplayName}=await import('../assets/model.js');
+ for(const value of ['Ace 0','ACE 9','Anonymous 1','Player 268','Unknown Player'])assert.equal(matchOnlyName(value),true);
+ for(const value of ['Ace','Ace 0x','PlayerOne','Unknown Player Two'])assert.equal(matchOnlyName(value),false);
+ assert.equal(steamDisplayName('Cass - Discord.gg/SGLifers'),'Cass');
+ assert.equal(steamDisplayName('cowchaser | DISCORD.GG/sglifers'),'cowchaser');
+ assert.equal(steamDisplayName('Jogabonito-Discord.gg/sglifers'),'Jogabonito');
+});

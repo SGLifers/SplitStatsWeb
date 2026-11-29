@@ -89,3 +89,11 @@ export function sortedMedals(rows) {
     return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || medalLabel(a.key).localeCompare(medalLabel(b.key));
   });
 }
+
+export function steamDisplayName(value) {
+  const name=String(value || '').trim();
+  return name.replace(/(?:\s*[-|–—]\s*|\s+)(?:https?:\/\/)?(?:www\.)?(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)\S+\s*$/i,'').trim() || name;
+}
+export function matchOnlyName(value) {
+  return /^(?:(?:ace|anonymous|player)\s+[0-9]+|unknown\s+player)$/i.test(steamDisplayName(value).normalize('NFKC'));
+}

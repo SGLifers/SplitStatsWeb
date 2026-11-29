@@ -1,4 +1,4 @@
-import { serviceRoot, gameLogName } from "./model.js";
+import { serviceRoot, gameLogName, steamDisplayName, matchOnlyName } from "./model.js?v=20261129-admin-views";
 
 const $ = (id) => document.getElementById(id);
 let root,
@@ -11,6 +11,7 @@ let rows = [],
   namesCursor = null,
   membersCursor = null,
   activeRow = null;
+let listRequest=0, pickerRequest=0, directoryCursor=null;
 let previewLinks = null,
   batch = null,
   submitting = false;
@@ -51,6 +52,7 @@ function report(error) {
 }
 function clearSession() {
   generation++;
+  listRequest++;pickerRequest++;
   requests.abort();
   requests = new AbortController();
   token = null;
@@ -59,6 +61,9 @@ function clearSession() {
   } catch {}
   popup = null;
   rows = [];
+  namesCursor=membersCursor=directoryCursor=null;
+  $('admin-view').value='discord';$('link-filter').value='all';$('member-search').value='';
+  $('more-names').hidden=true;$('more-members').hidden=true;
   members.clear();
   activeRow = null;
   previewLinks = null;
@@ -135,7 +140,7 @@ async function login() {
       status(
         "Choose links, preview the changes, then save. No names are assigned automatically.",
       );
-      await Promise.all([loadNames(), loadMembers()]);
+      await loadView();
       return;
     }
     throw new Error("Sign-in expired. Start again.");
@@ -154,7 +159,7 @@ function changed() {
   previewLinks = null;
   $("apply").disabled = true;
   $("review").hidden = true;
-  const count = rows.filter((r) => r.discordId && r.input.value.trim()).length;
+  const count = rows.filter((r) => !r.excluded && r.discordId && r.input.value.trim() && !matchOnlyName(r.input.value)).length;
   $("selection-count").textContent = `${count} links selected`;
   $("preview").disabled = submitting || count < 1 || count > 25;
 }
@@ -164,6 +169,7 @@ function activate(row) {
   row.tr.classList.add("active");
 }
 function showRows(values, append) {
+  if(append && !rows.length)$('names').replaceChildren();
   if (!append) {
     rows = [];
     activeRow = null;
@@ -182,6 +188,7 @@ function showRows(values, append) {
       "Original Steam name for " + value.gameName,
     );
     const log = node("small", "Log name: " + gameLogName(input.value));
+    const display = node('small','Profile name: '+steamDisplayName(input.value));
     const info = node(
       "small",
       value.linkedDiscordIds.length
@@ -209,9 +216,12 @@ function showRows(values, append) {
       memberInput,
       discordId: null,
       original: value.gameName,
+      excluded: value.profileEligible===false || matchOnlyName(value.gameName),
     };
+    if(row.excluded) {input.disabled=true;memberInput.disabled=true;info.textContent='Match-only participant · no personal profile';}
     input.addEventListener("input", () => {
       log.textContent = "Log name: " + gameLogName(input.value);
+      display.textContent = 'Profile name: '+steamDisplayName(input.value);
       changed();
     });
     memberInput.addEventListener("input", () => {
@@ -225,7 +235,7 @@ function showRows(values, append) {
     });
     for (const field of [input, memberInput])
       field.addEventListener("focus", () => activate(row));
-    left.append(input, log);
+    left.append(input, log, display);
     right.append(memberInput, info);
     tr.append(left, right);
     $("names").append(tr);
@@ -235,33 +245,74 @@ function showRows(values, append) {
     const tr = node("tr"),
       td = node(
         "td",
-        "No unlinked names on this page. Load more if available, or show linked names.",
+        "No players match this filter on this page. Load more if available.",
       );
     td.colSpan = 2;
     tr.append(td);
     $("names").replaceChildren(tr);
   }
-  if (!activeRow && rows.length) activate(rows[0]);
+  if (!activeRow && rows.some(row=>!row.excluded)) activate(rows.find(row=>!row.excluded));
   changed();
 }
+function resetRows(append) {
+  if(!append) {rows=[];activeRow=null;$('names').replaceChildren();}
+  else if(!rows.length)$('names').replaceChildren();
+}
+function showDiscordRows(values,append) {
+  resetRows(append);
+  for(const member of values) {
+    if(rows.some(row=>row.original===member.id))continue;
+    const tr=node('tr'),left=node('td'),right=node('td');
+    left.append(node('strong',member.displayName),node('small',`@${member.username} · ${member.id}`));
+    const profile=node('small');
+    if(member.linked && /^[a-f0-9]{32}$/.test(member.profileId || '')) {
+      const link=node('a',member.profileDisplayName);link.href='player.html?'+new URLSearchParams({id:member.profileId});profile.append('Linked profile: ',link);
+    } else profile.textContent=member.linked?'Linked':'Unlinked';
+    left.append(profile);
+    const input=node('input');input.maxLength=128;input.placeholder='Original Steam name';input.setAttribute('aria-label','Original Steam name for '+member.displayName);
+    const display=node('small','Profile name: —'),log=node('small','Log name: —');
+    input.addEventListener('input',()=>{display.textContent='Profile name: '+(steamDisplayName(input.value)||'—');log.textContent='Log name: '+(gameLogName(input.value)||'—');changed();});
+    right.append(input,display,log);
+    if(member.registeredNames?.length)right.append(node('small','Registered: '+member.registeredNames.join(' · ')));
+    tr.append(left,right);$('names').append(tr);rows.push({tr,input,memberInput:null,discordId:member.id,original:member.id});
+  }
+  if(!rows.length) {const tr=node('tr'),td=node('td','No users match this filter on this page. Load more if available.');td.colSpan=2;tr.append(td);$('names').append(tr);}
+  changed();
+}
+async function loadView(append=false) {
+  if(submitting)throw new Error('Wait for the current save before changing views.');
+  if(!append){resetRows(false);namesCursor=directoryCursor=null;$('more-names').hidden=true;changed();}
+  const discord=$('admin-view').value==='discord';
+  $('admin-layout').classList.toggle('discord-view',discord);$('member-directory').hidden=discord;
+  $('names-heading').textContent=discord?'Discord users':'In-game players';
+  $('left-heading').textContent=discord?'Discord user':'Game name / log name';
+  $('right-heading').textContent=discord?'Steam name / profile':'Discord member';
+  $('view-help').textContent=discord?'Enter an original Steam name to link a user or update their registered name.':'Choose a Discord member for a recorded game name. Match-only placeholders cannot receive personal profiles.';
+  $('more-names').textContent=discord?'Load more users':'Load more game names';
+  if(discord) {
+    const current=++listRequest,filter=$('link-filter').value,q=new URLSearchParams({status:filter});
+    const search=$('member-search').value.trim();if(search)q.set('search',search);else if(append&&directoryCursor)q.set('after',directoryCursor);
+    const result=await api('members?'+q);if(current!==listRequest||$('admin-view').value!=='discord')return;
+    directoryCursor=result.nextCursor;for(const member of result.members)members.set(member.id,member);
+    showDiscordRows(result.members,append);$('more-names').hidden=!directoryCursor;
+  } else await Promise.all([loadNames(append),...(append?[]:[loadMembers(false,$('member-search').value.trim())])]);
+}
 async function loadNames(append = false) {
-  if (submitting)
-    throw new Error("Wait for the current save before refreshing names.");
-  const q = new URLSearchParams({
-    includeLinked: $("include-linked").checked ? "1" : "0",
-  });
-  if (append && namesCursor) q.set("after", namesCursor);
-  const result = await api("names?" + q);
-  namesCursor = result.nextCursor;
-  showRows(result.names, append);
-  $("more-names").hidden = !namesCursor;
+  const current=++listRequest;
+  const q=new URLSearchParams({status:$('link-filter').value});
+  if(append && namesCursor)q.set('after',namesCursor);
+  const result=await api('names?'+q);
+  if(current!==listRequest||$('admin-view').value!=='game')return;
+  namesCursor=result.nextCursor;showRows(result.names,append);$('more-names').hidden=!namesCursor;
 }
 async function loadMembers(append = false, search = "") {
+  const current=++pickerRequest;
   const q = new URLSearchParams();
   if (search) q.set("search", search);
   else if (append && membersCursor) q.set("after", membersCursor);
   $("member-status").textContent = "Loading members…";
   const result = await api("members?" + q);
+  if(current!==pickerRequest || $('admin-view').value!=='game')return;
   membersCursor = result.nextCursor;
   for (const m of result.members) members.set(m.id, m);
   $("member-options").replaceChildren(
@@ -277,7 +328,7 @@ async function loadMembers(append = false, search = "") {
     button.type = "button";
     button.append(node("small", `@${m.username} · ${m.id}`));
     button.addEventListener("click", () => {
-      if (!activeRow || submitting) return;
+      if (!activeRow || activeRow.excluded || submitting) return;
       activeRow.discordId = m.id;
       activeRow.memberInput.value = memberLabel(m);
       changed();
@@ -292,7 +343,7 @@ async function loadMembers(append = false, search = "") {
 }
 function selectedLinks() {
   return rows
-    .filter((r) => r.discordId && r.input.value.trim())
+    .filter((r) => !r.excluded && r.discordId && r.input.value.trim() && !matchOnlyName(r.input.value))
     .map((r) => ({ gameName: r.input.value, discordId: r.discordId }));
 }
 function renderReview(values, jobs = false) {
@@ -308,7 +359,7 @@ function renderReview(values, jobs = false) {
         "small",
         jobs
           ? `${row.status}${row.reason ? ": " + row.reason : ""}`
-          : `Log name: ${row.logName}${row.valid ? " · Ready" : " · " + row.error}`,
+          : `Profile name: ${row.profileDisplayName || steamDisplayName(row.gameName)} · Log name: ${row.logName}${row.valid ? " · Ready" : " · " + row.error}`,
       ),
     );
     div.classList.toggle(
@@ -366,9 +417,10 @@ async function apply() {
   submitting = true;
   $("apply").disabled = true;
   $("preview").disabled = true;
+  for(const id of ['admin-view','link-filter','refresh-names','search-members','more-names','more-members'])$(id).disabled=true;
   for (const row of rows) {
     row.input.disabled = true;
-    row.memberInput.disabled = true;
+    if(row.memberInput)row.memberInput.disabled = true;
   }
   try {
     await api("aliases/bulk", { links: batch.links, dryRun: false }, batch.id);
@@ -389,9 +441,10 @@ async function apply() {
     );
   } finally {
     submitting = false;
+    for(const id of ['admin-view','link-filter','refresh-names','search-members','more-names','more-members'])$(id).disabled=false;
     for (const row of rows) {
-      row.input.disabled = false;
-      row.memberInput.disabled = false;
+      row.input.disabled = !!row.excluded;
+      if(row.memberInput)row.memberInput.disabled = !!row.excluded;
     }
   }
 }
@@ -409,14 +462,15 @@ $("sign-out").addEventListener("click", async () => {
     status("Signed out.");
   }
 });
-$("refresh-names").addEventListener("click", () => loadNames().catch(report));
-$("include-linked").addEventListener("change", () => loadNames().catch(report));
-$("more-names").addEventListener("click", () => loadNames(true).catch(report));
+$("refresh-names").addEventListener("click", () => loadView().catch(report));
+$('admin-view').addEventListener('change',()=>{$('member-search').value='';loadView().catch(report);});
+$('link-filter').addEventListener('change',()=>loadView().catch(report));
+$("more-names").addEventListener("click", () => loadView(true).catch(report));
 $("more-members").addEventListener("click", () =>
   loadMembers(true).catch(report),
 );
 $("search-members").addEventListener("click", () =>
-  loadMembers(false, $("member-search").value.trim()).catch(report),
+  ($('admin-view').value==='discord'?loadView():loadMembers(false,$("member-search").value.trim())).catch(report),
 );
 $("member-search").addEventListener("keydown", (e) => {
   if (e.key === "Enter") $("search-members").click();

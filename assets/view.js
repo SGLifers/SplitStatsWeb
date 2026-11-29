@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-ranked-links";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261129-admin-views";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -8,7 +8,7 @@ export function el(tag, text, cls) {
 }
 export function playerLink(player, season = null) {
   let label = el("span", player.displayName);
-  if (/^[a-zA-Z0-9_-]{1,96}$/.test(player.playerId || "")) {
+  if (!matchOnlyName(player.displayName) && /^[a-zA-Z0-9_-]{1,96}$/.test(player.playerId || "")) {
     label = el("a", player.displayName, "player-link");
     const query = new URLSearchParams({ id: player.playerId });
     if (season) query.set("season", season);
@@ -99,7 +99,7 @@ export function renderMatches(target, values, personal = false) {
 export function renderMedals(target, rows) {
   target.replaceChildren();
   if (!rows.length) { target.append(el("p", "No recorded medals yet.", "empty")); return; }
-  for (const medal of sortedMedals(rows)) {
+  for (const medal of sortedMedals(rows.map(medal=>({...medal,leaders:medal.leaders.filter(player=>!matchOnlyName(player.displayName))})))) {
     const details = el("details", undefined, "medal-item"), summary = el("summary", undefined, "medal-row");
     summary.append(el("strong", medalLabel(medal.key)), el("span", medal.leaders[0]?.displayName || "—", "medal-leader"), el("span", number(medal.count), "medal-count"));
     details.append(summary);

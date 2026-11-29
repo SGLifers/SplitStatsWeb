@@ -1,6 +1,6 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261129-ranked-links';
-import { metricLabel, number, knownTotal } from "./model.js?v=20261129-ranked-links";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-ranked-links";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261129-admin-views';
+import { metricLabel, number, knownTotal, matchOnlyName } from "./model.js?v=20261129-admin-views";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-admin-views";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -59,7 +59,7 @@ function renderRankedProfile(data) {
   const target=$('player-ranked');target.replaceChildren();
   for(const definition of rankedDefinitions) {
     const rows=data.boards.find(board=>board.id===definition.id)?.rows || [];
-    for(const row of rows.filter(row=>row.playerId===playerId)) {
+    for(const row of rows.filter(row=>row.playerId===playerId && !matchOnlyName(row.displayName))) {
       if($('player-name').textContent==='Player stats') { $('player-name').textContent=row.displayName;document.title=row.displayName+' · SplitStats'; }
       const card=el('div',undefined,'total-card');
       card.append(el('div',definition.label,'total-label'),el('div',number(row.value),'total-value'),el('div',`Rank ${row.rank}`,'total-coverage'));

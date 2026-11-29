@@ -157,7 +157,7 @@ test('ranked archives switch seasons and P2P loads the supplied snapshot',async(
  d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
  assert.equal(d.getElementById('coming-soon').hidden,true);
  assert.equal(d.getElementById('board-title').textContent,'Points');
- assert.equal(d.querySelectorAll('#rankings tr').length,43);
+ assert.equal(d.querySelectorAll('#rankings tr').length,42);
  assert.equal(d.getElementById('rankings-panel').hidden,false);
  assert.equal(calls.some(c=>c.includes('/leaderboards')),false);
  dom.window.close();
@@ -379,7 +379,7 @@ test('Ranked omits the unavailable combined season and corrects its old URL',asy
  const {w,dom}=await mount({view:'ranked',period:'legacy:all'});const d=w.document;
  assert.deepEqual([...d.querySelectorAll('#season option')].map(o=>o.textContent),['Season 1 (before P2P)','Season 2 (before P2P)','P2P']);
  assert.equal(d.getElementById('season').value,'legacy:season_2');
- assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.equal(d.querySelectorAll('#rankings tr').length,99);
  dom.window.close();
 });
 
@@ -504,7 +504,7 @@ test('P2P Ranked offers all four supplied boards without requiring the community
  const snapshot=JSON.parse(await readFile('data/p2p-ranked.json','utf8'));
  for(const board of snapshot.boards) {
    d.getElementById('metric').value=board.id;d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
-   assert.deepEqual([...d.querySelectorAll('#rankings tr')].map(row=>[...row.children].map(cell=>cell.textContent)),board.rows.map(row=>[String(row.rank),row.displayName,new Intl.NumberFormat('en-US').format(row.value)]));
+   assert.deepEqual([...d.querySelectorAll('#rankings tr')].map(row=>[...row.children].map(cell=>cell.textContent)),board.rows.filter(row=>!model.matchOnlyName(row.displayName)).map(row=>[String(row.rank),row.displayName,new Intl.NumberFormat('en-US').format(row.value)]));
    assert.equal(new URL(w.location.href).searchParams.get('stat'),board.id);
  }
  assert.equal(d.querySelectorAll('#rankings a').length,1);
@@ -519,7 +519,7 @@ test('ranked direct links, search and season switching preserve source ranks and
  d.getElementById('search').value='gingy';d.getElementById('search').dispatchEvent(new w.Event('input'));
  assert.deepEqual([...d.querySelector('#rankings tr').children].map(c=>c.textContent),['24','Gingy','-628']);
  d.getElementById('season').value='legacy:season_2';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
- assert.equal(d.getElementById('metric').options.length,1);assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.equal(d.getElementById('metric').options.length,1);assert.equal(d.querySelectorAll('#rankings tr').length,99);
  d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
  assert.equal(d.getElementById('metric').value,'duels');assert.equal(d.querySelectorAll('#rankings tr').length,24);
  d.getElementById('refresh').click();await pause();assert.equal(d.querySelectorAll('#rankings tr').length,24);
@@ -532,7 +532,7 @@ test('a failed ranked snapshot is an error and Refresh retries without fabricati
  assert.equal(d.querySelectorAll('#rankings tr').length,0);assert.equal(d.getElementById('coming-soon').hidden,true);
  const data=JSON.parse(await readFile('data/p2p-ranked.json','utf8')),original=w.fetch;
  w.fetch=async input=>String(input)==='data/p2p-ranked.json'?{ok:true,json:async()=>structuredClone(data)}:original(input);
- d.getElementById('refresh').click();await pause();assert.equal(d.querySelectorAll('#rankings tr').length,43);
+ d.getElementById('refresh').click();await pause();assert.equal(d.querySelectorAll('#rankings tr').length,42);
  dom.window.close();
 });
 
@@ -540,7 +540,7 @@ test('a failed ranked snapshot is an error and Refresh retries without fabricati
 test('reviewed ranked identities link to the same player ID while skipped names remain plain text',async()=>{
  const {w,dom}=await mount({view:'ranked'});const d=w.document;
  const snapshot=JSON.parse(await readFile('data/p2p-ranked.json','utf8'));
- const points=snapshot.boards.find(board=>board.id==='points').rows;
+ const points=snapshot.boards.find(board=>board.id==='points').rows.filter(row=>!model.matchOnlyName(row.displayName));
  const rows=[...d.querySelectorAll('#rankings tr')];
  for(const [i,row] of points.entries()) {
    const link=rows[i].querySelector('a');
@@ -548,7 +548,7 @@ test('reviewed ranked identities link to the same player ID while skipped names 
    else assert.equal(link,null);
  }
  assert.ok(rows[31].querySelector('a'));assert.equal(rows[34].querySelector('a'),null);
- assert.equal(rows[8].querySelector('a'),null);assert.equal(rows[23].querySelector('a'),null);assert.equal(rows[40].querySelector('a'),null);
+ assert.equal(rows[8].querySelector('a'),null);assert.equal(rows[23].querySelector('a'),null);assert.doesNotMatch(d.getElementById('rankings').textContent,/Ace 1/);
  dom.window.close();
 });
 
@@ -563,4 +563,15 @@ test('player pages show only the supplied P2P ranked scores for their reviewed i
  assert.match(d.getElementById('player-ranked').textContent,/FFA6,941Rank 1/);
  assert.equal(d.getElementById('ranked-title').textContent,'Ranked · P2P');
  dom.window.close();
+});
+
+
+test('placeholder match rows stay visible without links and are absent from ranked searches',async()=>{
+ const {w,dom,fixtures}=await mount({native:true,view:'matches'});const d=w.document;
+ const match=structuredClone(fixtures.matches.matches[0]);match.players[0].displayName='Player 268';
+ w.renderMatches(d.getElementById('matches'),[match]);
+ const row=[...d.querySelectorAll('#matches td')].find(cell=>cell.textContent==='Player 268');assert.ok(row);assert.equal(row.querySelector('a'),null);
+ d.querySelector('[data-view="ranked"]').click();await pause();
+ d.getElementById('search').value='Ace 1';d.getElementById('search').dispatchEvent(new w.Event('input'));
+ assert.doesNotMatch(d.getElementById('rankings').textContent,/Ace 1/);dom.window.close();
 });

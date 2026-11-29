@@ -153,3 +153,10 @@
     padding: 10px 0;
   }
 }
+
+.admin-layout.discord-view { grid-template-columns: minmax(0,1fr); }
+.admin-toolbar label { display: grid; gap: 6px; color: var(--muted); font-size: .85rem; }
+.admin-toolbar select { min-width: 160px; }
+.directory-search-bar { justify-content: flex-start; }
+.directory-search-bar .directory-search { min-width: min(100%,340px); flex: 0 1 480px; margin-top: 0; }
+.link-table input:disabled { opacity: .55; cursor: not-allowed; }

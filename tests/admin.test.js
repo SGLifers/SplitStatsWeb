@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { webcrypto } from "node:crypto";
 import { JSDOM } from "jsdom";
-import { serviceRoot, gameLogName } from "../assets/model.js";
+import { serviceRoot, gameLogName, steamDisplayName, matchOnlyName } from "../assets/model.js";
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, 10));
 async function until(predicate) {
@@ -24,6 +24,8 @@ async function mount({ failSave = false } = {}) {
   Object.assign(w, {
     serviceRoot,
     gameLogName,
+    steamDisplayName,
+    matchOnlyName,
     TextEncoder,
     AbortController,
     AbortSignal,
@@ -40,6 +42,7 @@ async function mount({ failSave = false } = {}) {
         raw === "site-config.json"
           ? raw
           : new URL(raw).pathname.split("/admin/")[1];
+    const params=raw==='site-config.json'?new URLSearchParams():new URL(raw).searchParams;
     const body = options.body ? JSON.parse(options.body) : null;
     calls.push({ key, options, body });
     let value,
@@ -60,7 +63,9 @@ async function mount({ failSave = false } = {}) {
       value = {
         names: [
           { gameName: "cowchaser | discord.", linkedDiscordIds: [] },
-          { gameName: "<img src=x onerror=x>", linkedDiscordIds: [] },
+          { gameName: "<img src=x onerror=x>", linkedDiscordIds: [], linked:false },
+          { gameName: 'Known Steam', linkedDiscordIds:['111111111111111111'],linked:true },
+          { gameName: 'Ace 0', linkedDiscordIds:[],linked:false,profileEligible:false },
         ],
         nextCursor: null,
       };
@@ -70,8 +75,9 @@ async function mount({ failSave = false } = {}) {
           {
             id: "111111111111111111",
             username: "cowchaser",
-            displayName: "cowchaser",
+            displayName: "cowchaser",linked:true,profileId:'a'.repeat(32),profileDisplayName:'cowchaser',registeredNames:['cowchaser | discord.gg/sglifers'],
           },
+          {id:'222222222222222222',username:'another',displayName:'Another user',linked:false,registeredNames:[]},
         ],
         nextCursor: null,
       };
@@ -82,6 +88,7 @@ async function mount({ failSave = false } = {}) {
           ...v,
           displayName: "cowchaser",
           logName: gameLogName(v.gameName),
+          profileDisplayName:steamDisplayName(v.gameName),
           valid: true,
         })),
       };
@@ -105,6 +112,8 @@ async function mount({ failSave = false } = {}) {
       status = 404;
       value = { error: "Unknown request" };
     }
+    if(value?.members && params.get('status') && params.get('status')!=='all')value.members=value.members.filter(m=>m.linked===(params.get('status')==='linked'));
+    if(value?.names && params.get('status') && params.get('status')!=='all')value.names=value.names.filter(m=>m.profileEligible!==false && !!m.linked===(params.get('status')==='linked'));
     return {
       ok: status < 400,
       status,
@@ -116,9 +125,13 @@ async function mount({ failSave = false } = {}) {
     "",
   );
   await w.eval("(async () => {" + code + "})()");
-  async function login() {
+  async function login({view='game'}={}) {
     w.document.getElementById("sign-in").click();
-    await until(() => w.document.querySelectorAll("#names input").length === 4);
+    await until(() => w.document.querySelectorAll("#names input").length>=1);
+    if(view==='game') {
+      const select=w.document.getElementById('admin-view');select.value='game';select.dispatchEvent(new w.Event('change'));
+      await until(()=>w.document.querySelector('#names input')?.value==='cowchaser | discord.');
+    }
   }
   return { w, dom, calls, login };
 }
@@ -208,4 +221,52 @@ test("uncertain bulk save retries the same idempotency identity and shows job re
     saves[1].options.headers["Idempotency-Key"],
   );
   dom.window.close();
+});
+
+
+test('Discord users is the default admin view with All, Linked and Unlinked filters',async()=>{
+ const {w,dom,calls,login}=await mount();await login({view:'discord'});const d=w.document;
+ assert.equal(d.getElementById('admin-view').value,'discord');assert.equal(d.getElementById('link-filter').value,'all');
+ assert.equal(d.getElementById('member-directory').hidden,true);assert.equal(d.querySelectorAll('#names tr').length,2);
+ assert.equal(calls.some(c=>c.key==='names'),false);assert.equal(d.getElementById('preview').disabled,true);
+ d.getElementById('link-filter').value='linked';d.getElementById('link-filter').dispatchEvent(new w.Event('change'));
+ await until(()=>d.querySelectorAll('#names tr').length===1);assert.match(d.getElementById('names').textContent,/Linked profile/);
+ d.getElementById('link-filter').value='unlinked';d.getElementById('link-filter').dispatchEvent(new w.Event('change'));
+ await until(()=>d.getElementById('names').textContent.includes('Another user'));assert.doesNotMatch(d.getElementById('names').textContent,/cowchaser/);
+ dom.window.close();
+});
+
+test('in-game view filters names and makes placeholders read-only',async()=>{
+ const {w,dom,login}=await mount();await login();const d=w.document;
+ assert.equal(d.getElementById('member-directory').hidden,false);
+ assert.equal(d.querySelector('input[aria-label="Original Steam name for Ace 0"]').disabled,true);
+ d.getElementById('link-filter').value='linked';d.getElementById('link-filter').dispatchEvent(new w.Event('change'));
+ await until(()=>d.querySelector('#names input')?.value==='Known Steam');assert.equal(d.querySelectorAll('#names tr').length,1);
+ d.getElementById('link-filter').value='unlinked';d.getElementById('link-filter').dispatchEvent(new w.Event('change'));
+ await until(()=>d.querySelector('#names input')?.value==='cowchaser | discord.');assert.equal(d.querySelectorAll('#names tr').length,2);
+ assert.doesNotMatch(d.getElementById('names').textContent,/Ace 0/);dom.window.close();
+});
+
+test('Discord view links only explicitly entered Steam names and previews their cleaned display name',async()=>{
+ const {w,dom,calls,login}=await mount();await login({view:'discord'});const d=w.document;
+ const input=d.querySelector('#names input');input.value='cowchaser | DISCORD.GG/SGLifers';input.dispatchEvent(new w.Event('input'));
+ d.getElementById('preview').click();await until(()=>!d.getElementById('apply').disabled);
+ assert.match(d.getElementById('preview-rows').textContent,/Profile name: cowchaser · Log name/);
+ assert.equal(calls.find(c=>c.key==='aliases/bulk').body.links.length,1);dom.window.close();
+});
+
+
+test('filtered empty member pages retain pagination and clear the empty message when rows arrive',async()=>{
+ const {w,dom,login}=await mount();await login({view:'discord'});const d=w.document,original=w.fetch;
+ w.fetch=async(input,options)=>{
+   const url=new URL(input);
+   if(url.pathname.endsWith('/members') && url.searchParams.get('status')==='linked') {
+     const next=url.searchParams.get('after');return {ok:true,json:async()=>({members:next?[{id:'333333333333333333',username:'next',displayName:'Next member',linked:true,registeredNames:[]}]:[],nextCursor:next?null:'page2'})};
+   }
+   return original(input,options);
+ };
+ d.getElementById('link-filter').value='linked';d.getElementById('link-filter').dispatchEvent(new w.Event('change'));
+ await until(()=>!d.getElementById('more-names').hidden);assert.match(d.getElementById('names').textContent,/No users match/);
+ d.getElementById('more-names').click();await until(()=>d.getElementById('names').textContent.includes('Next member'));
+ assert.doesNotMatch(d.getElementById('names').textContent,/No users match/);assert.equal(d.querySelectorAll('#names tr').length,1);dom.window.close();
 });

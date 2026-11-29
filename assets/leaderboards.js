@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel } from './model.js?v=20261129-ranked-links';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-admin-views';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
@@ -32,6 +32,7 @@ export function historicalStats(archive, period) {
   return statsCatalog.filter(stat=>stat.legacy&&(!archive||archiveBoard(archive,'stats',period,stat.legacy)?.rows.length));
 }
 export function filterPlayers(rows, text) {
+  rows=rows.filter(row=>!matchOnlyName(row.displayName));
   const key = text.trim().normalize('NFKC').toLocaleLowerCase();
   return key ? rows.filter(row=>row.displayName.normalize('NFKC').toLocaleLowerCase().includes(key)) : rows;
 }

@@ -7,12 +7,19 @@ export function el(tag, text, cls) {
   return node;
 }
 export function playerLink(player, season = null) {
-  if (!/^[a-zA-Z0-9_-]{1,96}$/.test(player.playerId || "")) return el("span", player.displayName);
-  const link = el("a", player.displayName, "player-link");
-  const query = new URLSearchParams({ id: player.playerId });
-  if (season) query.set("season", season);
-  link.href = "player.html?" + query;
-  return link;
+  let label = el("span", player.displayName);
+  if (/^[a-zA-Z0-9_-]{1,96}$/.test(player.playerId || "")) {
+    label = el("a", player.displayName, "player-link");
+    const query = new URLSearchParams({ id: player.playerId });
+    if (season) query.set("season", season);
+    label.href = "player.html?" + query;
+  }
+  if (player.identityStatus !== "unlinked") return label;
+  const group = el("span", undefined, "player-identity");
+  const badge = el("span", "Unlinked", "identity-badge");
+  badge.title = "Game-name statistics; no verified Discord link.";
+  group.append(label, badge);
+  return group;
 }
 export function updatedAt(value) {
   return value && Number.isFinite(Date.parse(value)) ? "Updated " + new Date(value).toLocaleString() : "";
@@ -42,7 +49,7 @@ export function renderMatches(target, values, personal = false) {
     const summary = el("summary", undefined, "match-row");
     const heading = el("span", undefined, "match-heading");
     heading.append(el("strong", mapLabel(match.map)), el("span", match.modeLabel || modeLabel(match.mode), "subtle"));
-    const players = match.players || (match.metrics ? [{ displayName: match.displayName, metrics: match.metrics, medals: match.medals }] : []);
+    const players = match.players || (match.metrics ? [{ displayName: match.displayName, identityStatus: match.identityStatus, metrics: match.metrics, medals: match.medals }] : []);
     const date = match.clockStatus === "verified" ? match.endedAt : match.receivedAt;
     const recorded = el("span", date && Number.isFinite(Date.parse(date)) ? (match.clockStatus === "verified" ? "" : "Recorded ") + new Date(date).toLocaleString() : "Game time unverified", "match-date");
     recorded.title = match.clockStatus === "verified" ? "Verified game time" : "Game timestamp is unverified; receipt time is shown.";
@@ -77,10 +84,11 @@ export function renderMatches(target, values, personal = false) {
 }
 export function renderMedals(target, rows) {
   target.replaceChildren();
-  if (!rows.length) { target.append(el("p", "No recorded medals for linked players yet.", "empty")); return; }
+  if (!rows.length) { target.append(el("p", "No recorded medals yet.", "empty")); return; }
   for (const medal of sortedMedals(rows)) {
     const details = el("details", undefined, "medal-item"), summary = el("summary", undefined, "medal-row");
-    summary.append(el("strong", medalLabel(medal.key)), el("span", medal.leaders[0]?.displayName || "—", "medal-leader"), el("span", number(medal.count), "medal-count"));
+    const leader = medal.leaders[0];
+    summary.append(el("strong", medalLabel(medal.key)), el("span", (leader?.displayName || "—") + (leader?.identityStatus === "unlinked" ? " · Unlinked" : ""), "medal-leader"), el("span", number(medal.count), "medal-count"));
     details.append(summary);
     const body = el("div", undefined, "medal-detail");
     body.append(el("p", medal.playerCount > medal.leaders.length ? `Top ${medal.leaders.length} of ${number(medal.playerCount)} players · all-time totals` : "Player totals · all time", "subtle"));

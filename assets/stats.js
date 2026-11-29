@@ -80,7 +80,7 @@ $("search").addEventListener("input", () => {
       const result = await api("players?" + new URLSearchParams({ prefix }));
       if (request !== state.searchRequest) return;
       $("search-results").replaceChildren(...result.players.map(p => playerLink(p, state.season)));
-      if (!result.players.length) $("search-results").append(el("span", "No matching linked players."));
+      if (!result.players.length) $("search-results").append(el("span", "No matching players."));
     } catch (error) { if (request === state.searchRequest) status(error.message, true); }
   }, 300);
 });

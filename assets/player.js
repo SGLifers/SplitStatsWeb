@@ -17,6 +17,9 @@ async function refresh() {
     const allTime = await fetchStats(root, path);
     if (current !== request) return;
     $("player-name").textContent = allTime.displayName;
+    const unlinked = allTime.identityStatus === "unlinked";
+    $("identity-notice").hidden = !unlinked;
+    $("identity-notice").textContent = unlinked ? "Unlinked · " + (allTime.identityBasis === "match_participant" ? "This name was duplicated in a match, so these stats stay separate." : "Provisional totals grouped by observed game name. Shared names can belong to different people.") + " An administrator can link reviewed history to a Discord member." : "";
     document.title = allTime.displayName + " · SplitStats";
     renderPersonalMedals($("player-medals"), allTime.totals?.medals);
     let profile, recent;

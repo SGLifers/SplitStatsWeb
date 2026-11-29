@@ -4,9 +4,17 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0 } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
+  if (unlinked) {
+    function mark(value) {
+      if (!value || typeof value !== "object") return;
+      if (value.playerId || value.metrics && value.displayName) { value.identityStatus = "unlinked"; value.identityBasis = unlinked === "duplicate" ? "match_participant" : "game_name"; }
+      Object.values(value).forEach(mark);
+    }
+    mark(fixtures);
+  }
   const query = new URLSearchParams({ id: id ?? player.playerId });
   if (season) query.set("season", season);
   const dom = new JSDOM(await readFile(page + ".html", "utf8"), { url: "https://example.test/SplitStatsWeb/" + (page === "player" ? "player.html?" + query : ""), runScripts: "outside-only" });
@@ -59,6 +67,33 @@ test("native scoreboard renders real zero and player-page links with season cont
   assert.equal(new URL(link.href).searchParams.get("season"), "initial");
   assert.ok(d.querySelector("#rankings a[href*='player.html']"));
   dom.window.close();
+});
+
+test("unlinked players retain navigation and markers across matches rankings medals and search", async () => {
+  const { w, dom, fixtures, player } = await mount({ unlinked: true });
+  fixtures.players = { players: [player] };
+  const d = w.document;
+  for (const selector of ["#matches", "#rankings", "#medals"]) {
+    assert.ok(d.querySelector(selector + " .identity-badge"), selector);
+    assert.ok(d.querySelector(selector + " a[href*='player.html']"), selector);
+  }
+  d.getElementById("search").value = "R";
+  d.getElementById("search").dispatchEvent(new w.Event("input"));
+  await pause(350);
+  assert.ok(d.querySelector("#search-results .identity-badge"));
+  dom.window.close();
+});
+
+test("unlinked player pages explain provisional name grouping and duplicate isolation", async () => {
+  for (const unlinked of [true, "duplicate"]) {
+    const { w, dom } = await mount({ native: true, page: "player", unlinked });
+    const notice = w.document.getElementById("identity-notice");
+    assert.equal(notice.hidden, false);
+    assert.match(notice.textContent, /Unlinked/);
+    assert.match(notice.textContent, unlinked === "duplicate" ? /duplicated.*separate/ : /Shared names.*different people/);
+    assert.equal(w.document.getElementById("profile").hidden, false);
+    dom.window.close();
+  }
 });
 
 test("missing scoreboard values stay unknown and names are never interpreted as markup", async () => {

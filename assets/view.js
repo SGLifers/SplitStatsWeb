@@ -17,7 +17,7 @@ export function playerLink(player, season = null) {
   return label;
 }
 export function updatedAt(value) {
-  return value && Number.isFinite(Date.parse(value)) ? "Updated " + new Date(value).toLocaleString() : "";
+  return value && Number.isFinite(Date.parse(value)) ? "Updated " + new Date(value).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "";
 }
 export async function loadService() {
   const response = await fetch("site-config.json", { cache: "no-store", credentials: "omit" });

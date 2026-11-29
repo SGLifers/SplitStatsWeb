@@ -382,6 +382,7 @@ test('match summary uses UTC, authoritative results and a single-open grouped sc
  result:{scores:[{name:'Alpha',value:3},{name:'Bravo',value:1}],scoreKind:'round_wins',winner:'Alpha',endedReason:'Experience.OutcomeReason.Takedown.TeamWipe'}};
  w.renderMatches(d.getElementById('matches'),[match,{...match,id:'second'}]);
  assert.deepEqual([...d.querySelectorAll('.match-list-head span')].map(n=>n.textContent),['Date (UTC)','Mode','Map','Score','Winner','Ended','Players']);
+ assert.equal(w.updatedAt('2026-11-29T01:15:00-08:00'),'Updated 2026-11-29 09:15 UTC');
  const rows=d.querySelectorAll('#matches .match-row');
  assert.match(rows[0].textContent,/2026-11-29 09:15 UTC/);
  assert.deepEqual([...rows[0].children].slice(3).map(n=>n.textContent),['3 – 1','Alpha','Team wipe','7']);

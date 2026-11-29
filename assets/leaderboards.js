@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel } from './model.js?v=20261129-clean-leaderboards';
+import { medalLabel, metricLabel } from './model.js?v=20261129-available-stats';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
@@ -27,6 +27,9 @@ export function statDefinition(key) {
 }
 export function archiveBoard(archive, view, period, stat) {
   return archive?.boards.find(board=>board.category===view && board.period===period && board.stat===stat) || null;
+}
+export function historicalStats(archive, period) {
+  return statsCatalog.filter(stat=>stat.legacy&&(!archive||archiveBoard(archive,'stats',period,stat.legacy)?.rows.length));
 }
 export function filterPlayers(rows, text) {
   const key = text.trim().normalize('NFKC').toLocaleLowerCase();

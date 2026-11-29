@@ -147,7 +147,7 @@ test('ranked archives switch seasons and P2P is Coming Soon without fabricated r
  const {w,dom,calls}=await mount({view:'ranked',period:'legacy:season_1'});const d=w.document;
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.match(d.querySelector('#rankings tr').textContent,/3,324/);
- assert.equal([...d.getElementById('season').options].some(o=>o.value==='legacy:all'),true);
+ assert.equal([...d.getElementById('season').options].some(o=>o.value==='legacy:all'),false);
  d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
  assert.equal(d.getElementById('coming-soon').hidden,false);
  assert.match(d.getElementById('coming-soon-detail').textContent,/Ranked.*P2P/);
@@ -174,8 +174,9 @@ test('missing stats show Coming Soon while available zero values remain real zer
  assert.equal(d.getElementById('coming-soon').hidden,true);
  assert.ok(d.querySelector('#rankings a'));
  d.getElementById('season').value='legacy:season_2';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
- assert.equal(d.getElementById('coming-soon').hidden,false);
- assert.match(d.getElementById('coming-soon-detail').textContent,/not included/);
+ assert.equal(d.getElementById('coming-soon').hidden,true);
+ assert.equal(d.getElementById('metric').value,'kills');
+ assert.equal([...d.getElementById('metric').options].some(o=>o.value==='deaths'),false);
  dom.window.close();
 });
 test('medals live under Stats with all-time totals and no hidden season filtering',async()=>{
@@ -335,5 +336,38 @@ test('race descriptions are removed and the spreadsheet escape is absent from di
  d.getElementById('search').value='@TV';d.getElementById('search').dispatchEvent(new w.Event('input'));
  assert.match(d.getElementById('rankings').textContent,/@TV/);
  assert.doesNotMatch(d.getElementById('rankings').textContent,/'@TV/);
+ dom.window.close();
+});
+
+test('historical menus omit unsupported stats and stale URLs fall back to an available stat',async()=>{
+ const {w,dom}=await mount({period:'legacy:all',stat:'deaths',native:true});const d=w.document;
+ for(const period of ['legacy:season_1','legacy:season_2','legacy:all']){
+  d.getElementById('season').value=period;d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+  const values=[...d.querySelectorAll('#metric option')].map(o=>o.value);
+  assert.deepEqual(values,['kills','royale_wins','mvps','portal_flank_kills','portal_kills','through_portal_kills','teabags']);
+  assert.equal(d.getElementById('metric').value,'kills');
+  assert.equal(d.getElementById('coming-soon').hidden,true);
+ }
+ d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+ assert.ok([...d.querySelectorAll('#metric option')].some(o=>o.value==='deaths'));
+ dom.window.close();
+});
+test('leaderboard chrome omits the footer, historical snapshots and coverage column',async()=>{
+ for(const options of [{native:true},{period:'legacy:season_2'},{view:'races'}]){
+  const {w,dom}=await mount(options);const d=w.document;
+  assert.equal(d.querySelector('footer'),null);
+  assert.equal(d.getElementById('coverage-heading'),null);
+  assert.equal(d.querySelector('.mobile-coverage'),null);
+  assert.equal(d.querySelectorAll('#rankings tr:first-child td').length,3);
+  assert.doesNotMatch(d.querySelector('main').textContent,/Snapshot Sep|Recorded P2P community matches only|Coverage shows matches/);
+  if(options.period||options.view==='races')assert.equal(d.getElementById('board-updated').textContent,'');
+  dom.window.close();
+ }
+});
+test('Ranked omits the unavailable combined season and corrects its old URL',async()=>{
+ const {w,dom}=await mount({view:'ranked',period:'legacy:all'});const d=w.document;
+ assert.deepEqual([...d.querySelectorAll('#season option')].map(o=>o.textContent),['Season 1 (before P2P)','Season 2 (before P2P)','P2P']);
+ assert.equal(d.getElementById('season').value,'legacy:season_2');
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
  dom.window.close();
 });

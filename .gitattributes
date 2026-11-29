@@ -1,2 +1,2 @@
 # Preserve the supplied archive sources and their published checksums byte for byte.
-sources/legacy/*.csv -text
+sources/legacy/*.csv -text whitespace=cr-at-eol

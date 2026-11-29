@@ -102,6 +102,7 @@ nav a[aria-current] {
   margin: 0 0 12px;
 }
 h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(2rem, 5vw, 3.6rem);
   letter-spacing: -0.045em;
   line-height: 1.08;

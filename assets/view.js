@@ -46,7 +46,7 @@ export function renderMatches(target, values, personal = false) {
     const date = match.clockStatus === "verified" ? match.endedAt : match.receivedAt;
     const recorded = el("span", date && Number.isFinite(Date.parse(date)) ? (match.clockStatus === "verified" ? "" : "Recorded ") + new Date(date).toLocaleString() : "Game time unverified", "match-date");
     recorded.title = match.clockStatus === "verified" ? "Verified game time" : "Game timestamp is unverified; receipt time is shown.";
-    summary.append(heading, el("span", personal ? "Your stats" : `${players.length} players`, "match-players"), recorded);
+    summary.append(heading, el("span", personal ? "Your stats" : `${players.length} ${players.length === 1 ? "player" : "players"}`, "match-players"), recorded);
     details.append(summary);
     const body = el("div", undefined, "match-detail");
     if (match.scoreboard) body.append(el("p", `Scoreboard captured · ${match.scoreboard.coveredPlayers} human rows matched to game-log participants.`));

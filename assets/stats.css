@@ -597,3 +597,11 @@ footer {
   .refresh-controls #board-updated { order: 1; flex-basis: 100%; }
   .leaderboard-filters #tournament-filter { flex: 1; min-width: 100%; }
 }
+
+@media (max-width: 650px) {
+  .leaderboards-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; }
+  .leaderboards-heading h1 { white-space: nowrap; font-size: clamp(1.5rem, 7vw, 1.95rem); }
+  .refresh-controls { display: contents; }
+  .refresh-controls button { grid-column: 2; grid-row: 1; }
+  .refresh-controls #board-updated { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
+}

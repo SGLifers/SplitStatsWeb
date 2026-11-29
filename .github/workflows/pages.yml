@@ -26,8 +26,7 @@ jobs:
         with: {node-version: '24', cache: npm}
       - run: npm ci
       - run: npm test
-      - run: python3 -m unittest discover -s tests -p test_legacy.py -v
-      - run: python3 -m unittest discover -s tests -p test_races.py -v
+      - run: python3 -m unittest discover -s tests -p 'test_*.py' -v
       - run: npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5

@@ -1,13 +1,14 @@
-import { renderTournament } from './tournaments.js?v=20261129-layout-polish';
-import { number, medalLabel } from './model.js?v=20261129-layout-polish';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-layout-polish';
-import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-layout-polish';
+import { rankedDefinitions, loadRanked } from './ranked.js?v=20261129-ranked';
+import { renderTournament } from './tournaments.js?v=20261129-ranked';
+import { number, medalLabel } from './model.js?v=20261129-ranked';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-ranked';
+import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-ranked';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const views = ['ranked','stats','races','matches','tournaments'];
 const state = {view:views.includes(query.get('view')) ? query.get('view') : 'stats', stat:query.get('stat') || 'kills',
-  tournament:query.get('tournament') || 'super-sweats-koth-2026-10-04', tournaments:null, tournamentData:{}, period:query.get('period') || 'initial', course:query.get('course') || 'abyss', races:null,
+  rankedStat:query.get('view')==='ranked'?(query.get('stat')||'points'):'points', rankedData:null, tournament:query.get('tournament') || 'super-sweats-koth-2026-10-04', tournaments:null, tournamentData:{}, period:query.get('period') || 'initial', course:query.get('course') || 'abyss', races:null,
   root:null, archive:null, archiveError:null, serviceError:null, seasons:[],
   metrics:[], modes:[], medals:[], metadataSeason:null, request:0, rows:[], cursor:null, archived:false};
 const legacy = () => state.period.startsWith('legacy:');
@@ -23,7 +24,7 @@ function syncUrl() {
   }
   url.searchParams.delete('tournament');
   if(state.view==='races') {url.searchParams.set('course',state.course);url.searchParams.delete('period');url.searchParams.delete('stat');url.searchParams.delete('mode');}
-  else {url.searchParams.delete('course');url.searchParams.set('period',state.period);if(state.view==='stats')url.searchParams.set('stat',state.stat);else url.searchParams.delete('stat');
+  else {url.searchParams.delete('course');url.searchParams.set('period',state.period);if(state.view==='stats')url.searchParams.set('stat',state.stat);else if(state.view==='ranked'&&!legacy())url.searchParams.set('stat',state.rankedStat);else url.searchParams.delete('stat');
     if($('mode').value!=='all'&&!$('mode-filter').hidden)url.searchParams.set('mode',$('mode').value);else url.searchParams.delete('mode');}
   history.replaceState(null,'',url);
 }
@@ -38,7 +39,15 @@ function buildSeasons() {
 }
 function buildMetrics() {
   $('metric').replaceChildren();
-  if(state.view==='ranked') {$('metric').append(option('arena_ranked_points','Arena ranked points'));return;}
+  if(state.view==='ranked') {
+    if(legacy())$('metric').append(option('arena_ranked_points','Arena ranked points'));
+    else {
+      if(!rankedDefinitions.some(def=>def.id===state.rankedStat))state.rankedStat='points';
+      for(const def of rankedDefinitions)$('metric').append(option(def.id,def.label));
+      $('metric').value=state.rankedStat;
+    }
+    return;
+  }
   if(legacy()) {
     const available=historicalStats(state.archive,state.period.slice(7));
     for(const item of available)$('metric').append(option(item.key,item.label));
@@ -126,6 +135,19 @@ async function tournamentView(request, force) {
   $('board-title').textContent=event.title;
   $('tournaments-panel').hidden=false;renderTournament($('tournaments-panel'),event,state.tournamentData[event.id]);status();
 }
+async function rankedView(request, force) {
+  status('Loading ranked results…');
+  if(force || !state.rankedData) {
+    const data=await loadRanked({force});if(request!==state.request)return;state.rankedData=data;
+  }
+  const definition=rankedDefinitions.find(def=>def.id===state.rankedStat);
+  const board=state.rankedData.boards.find(board=>board.id===definition.id);
+  state.archived=true;state.rows=board.rows;state.cursor=null;
+  $('board-title').textContent=definition.label;$('value-heading').textContent=definition.valueLabel;
+  $('ranking-caption').textContent=`P2P ranked · ${definition.label}`;
+  $('board-updated').textContent=updatedAt(state.rankedData.updatedAt);
+  syncUrl();renderRankings();status();
+}
 async function refresh(force=false,append=false) {
   const request=++state.request;
   if(force)state.metadataSeason=null;
@@ -133,6 +155,7 @@ async function refresh(force=false,append=false) {
   controls();syncUrl();$('refresh').disabled=true;status();
   try {
     if(state.view==='tournaments'){await tournamentView(request,force);return;}
+    if(state.view==='ranked'&&!legacy()){await rankedView(request,force);return;}
     if(force&&state.view!=='races'&&!legacy()&&state.serviceError) {
       const root=await loadService();const result=root?await fetchStats(root,'seasons'):{seasons:[]};
       if(request!==state.request)return;state.root=root;state.seasons=result.seasons;state.serviceError=null;buildSeasons();
@@ -171,7 +194,6 @@ async function refresh(force=false,append=false) {
       state.archived=true;state.rows=board.rows;
       renderRankings();return;
     }
-    if(state.view==='ranked'){placeholder('Ranked leaderboards for P2P are coming soon.');return;}
     if(!state.root){if(state.serviceError)throw new Error('P2P stats could not be loaded. Choose Refresh to try again.');placeholder('P2P community stats are not connected yet. The pre-P2P archive is available above.');return;}
     status('Loading '+(state.view==='matches'?'matches':'stats')+'…');
     if(!await metadata(request))return;
@@ -216,7 +238,7 @@ for(const button of document.querySelectorAll('[data-view]'))button.addEventList
 });
 $('tournament').addEventListener('change',()=>{state.tournament=$('tournament').value;refresh();});
 $('season').addEventListener('change',()=>{state.period=$('season').value;clearSearch();buildMetrics();buildSeasons();refresh();});
-$('metric').addEventListener('change',()=>{if(state.view==='stats')state.stat=$('metric').value;buildSeasons();refresh();});
+$('metric').addEventListener('change',()=>{if(state.view==='stats')state.stat=$('metric').value;else if(state.view==='ranked'&&!legacy())state.rankedStat=$('metric').value;buildSeasons();refresh();});
 $('mode').addEventListener('change',()=>{query.delete('mode');refresh();});
 $('course').addEventListener('change',()=>{state.course=$('course').value;refresh();});
 $('refresh').addEventListener('click',()=>refresh(true));
@@ -225,7 +247,7 @@ $('search').addEventListener('input',()=>{
   if(!$('rankings-panel').hidden)renderRankings();
 });
 window.addEventListener('popstate',()=>{
-  const p=new URLSearchParams(location.search);state.view=views.includes(p.get('view'))?p.get('view'):'stats';state.period=p.get('period')||'initial';state.stat=p.get('stat')||'kills';state.course=p.get('course')||'abyss';state.tournament=p.get('tournament')||'super-sweats-koth-2026-10-04';clearSearch();buildSeasons();buildMetrics();refresh();
+  const p=new URLSearchParams(location.search);state.view=views.includes(p.get('view'))?p.get('view'):'stats';state.period=p.get('period')||'initial';state.stat=p.get('stat')||'kills';if(state.view==='ranked')state.rankedStat=p.get('stat')||'points';state.course=p.get('course')||'abyss';state.tournament=p.get('tournament')||'super-sweats-koth-2026-10-04';clearSearch();buildSeasons();buildMetrics();refresh();
 });
 async function initialize() {
   buildSeasons();buildMetrics();controls();
@@ -233,10 +255,10 @@ async function initialize() {
     fetch('data/legacy-leaderboards.json',{credentials:'omit'}).then(async r=>{if(!r.ok)throw new Error('The pre-P2P archive could not be loaded. Choose Refresh to try again.');return r.json();}),
     (async()=>{const root=await loadService();if(!root)return {root:null,seasons:[]};return {root,...await fetchStats(root,'seasons')};})(),
   ]);
-  if(state.view==='tournaments')await refresh();
+  if(state.view==='tournaments'||state.view==='ranked'&&!legacy())await refresh();
   const results=await pending;
   if(results[0].status==='fulfilled')state.archive=results[0].value;else state.archiveError=results[0].reason.message;
   if(results[1].status==='fulfilled'){state.root=results[1].value.root;state.seasons=results[1].value.seasons;}else state.serviceError=results[1].reason.message;
-  buildSeasons();buildMetrics();if(state.view!=='tournaments')await refresh();
+  buildSeasons();buildMetrics();if(state.view!=='tournaments'&&!(state.view==='ranked'&&!legacy()))await refresh();
 }
 initialize();

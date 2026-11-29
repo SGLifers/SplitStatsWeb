@@ -1,2 +1,5 @@
 # Preserve the supplied archive sources and their published checksums byte for byte.
 sources/legacy/*.csv -text whitespace=cr-at-eol
+
+# Keep the one-time supplied ranked snapshot and its provenance checksum stable.
+sources/ranked/*.txt -text whitespace=cr-at-eol

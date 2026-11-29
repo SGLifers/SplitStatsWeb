@@ -4,8 +4,9 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
+import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if (teams) {
@@ -35,7 +36,7 @@ async function mount({ configured = true, native = false, page = "index", id, se
   if (page === "index") { query.set("view",view);query.set("period",period);query.set("stat",stat);query.set("course",course); }
   const dom = new JSDOM(await readFile(page + ".html", "utf8"), { url: "https://example.test/SplitStatsWeb/" + (page === "player" ? "player.html?" + query : "?" + query), runScripts: "outside-only" });
   const w = dom.window;
-  Object.assign(w, model, leaderboards);
+  Object.assign(w, model, leaderboards, {rankedDefinitions});
   w.AbortSignal = globalThis.AbortSignal;
   if (matches) fixtures.matches.matches = Array.from({ length: matches }, (_, i) => ({ ...fixtures.matches.matches[0], id: String(i), sortTime: `2026-11-${String(i + 1).padStart(2, "0")}` }));
   if (xss) {
@@ -46,18 +47,19 @@ async function mount({ configured = true, native = false, page = "index", id, se
   const calls = [];
   const legacy = JSON.parse(await readFile("data/legacy-leaderboards.json", "utf8"));
   const races = JSON.parse(await readFile("data/race-leaderboards.json", "utf8"));
+  const ranked = JSON.parse(await readFile("data/p2p-ranked.json", "utf8"));
   const catalog = JSON.parse(await readFile("data/tournaments/catalog.json", "utf8"));
   const tournament = JSON.parse(await readFile(catalog.tournaments[0].dataUrl, "utf8"));
   w.fetch = async input => {
     const raw = String(input); calls.push(raw);
     const key = raw === "site-config.json" || raw.startsWith("data/") ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
-    let value = key === "data/tournaments/catalog.json" ? catalog : key === catalog.tournaments[0].dataUrl ? (tournamentFail ? null : tournament) : key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : key === "data/race-leaderboards.json" ? (raceFail ? null : races) : fixtures[key];
+    let value = key === "data/p2p-ranked.json" ? (rankedFail?null:ranked) : key === "data/tournaments/catalog.json" ? catalog : key === catalog.tournaments[0].dataUrl ? (tournamentFail ? null : tournament) : key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : key === "data/race-leaderboards.json" ? (raceFail ? null : races) : fixtures[key];
     if (key === "site-config.json" && !configured) value = { apiUrl: "" };
     return { ok: !!value, status: value ? 200 : 404, json: async () => structuredClone(value) };
   };
   const moduleCode = async file => (await readFile(file, "utf8")).replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "");
   w.eval(await moduleCode("assets/view.js"));
-  if(page === "index")w.eval(await moduleCode("assets/tournaments.js"));
+  if(page === "index") {w.eval(await moduleCode("assets/tournaments.js"));w.eval(await moduleCode("assets/ranked.js"));}
   w.eval(await moduleCode(page === "player" ? "assets/player.js" : "assets/stats.js"));
   await pause();
   return { w, dom, calls, fixtures, player };
@@ -146,15 +148,16 @@ test('pre-P2P stats preserve 100 ranks, snapshot values and names without Discor
  assert.equal(d.querySelectorAll('#rankings tr').length,1);
  dom.window.close();
 });
-test('ranked archives switch seasons and P2P is Coming Soon without fabricated ratings',async()=>{
+test('ranked archives switch seasons and P2P loads the supplied snapshot',async()=>{
  const {w,dom,calls}=await mount({view:'ranked',period:'legacy:season_1'});const d=w.document;
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.match(d.querySelector('#rankings tr').textContent,/3,324/);
  assert.equal([...d.getElementById('season').options].some(o=>o.value==='legacy:all'),false);
  d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
- assert.equal(d.getElementById('coming-soon').hidden,false);
- assert.match(d.getElementById('coming-soon-detail').textContent,/Ranked.*P2P/);
- assert.equal(d.getElementById('rankings-panel').hidden,true);
+ assert.equal(d.getElementById('coming-soon').hidden,true);
+ assert.equal(d.getElementById('board-title').textContent,'Points');
+ assert.equal(d.querySelectorAll('#rankings tr').length,43);
+ assert.equal(d.getElementById('rankings-panel').hidden,false);
  assert.equal(calls.some(c=>c.includes('/leaderboards')),false);
  dom.window.close();
 });
@@ -490,5 +493,44 @@ test('a late tournament request cannot replace a subsequently selected community
  assert.equal(d.getElementById('matches-panel').hidden,false);
  assert.equal(d.getElementById('tournaments-panel').hidden,true);
  assert.equal(d.getElementById('board-title').textContent,'Latest 10 matches');
+ dom.window.close();
+});
+
+
+test('P2P Ranked offers all four supplied boards without requiring the community service',async()=>{
+ const {w,dom,calls}=await mount({view:'ranked',configured:false});const d=w.document;
+ assert.deepEqual([...d.getElementById('metric').options].map(o=>o.textContent),['Points','Teams','Duels','FFA']);
+ const snapshot=JSON.parse(await readFile('data/p2p-ranked.json','utf8'));
+ for(const board of snapshot.boards) {
+   d.getElementById('metric').value=board.id;d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+   assert.deepEqual([...d.querySelectorAll('#rankings tr')].map(row=>[...row.children].map(cell=>cell.textContent)),board.rows.map(row=>[String(row.rank),row.displayName,new Intl.NumberFormat('en-US').format(row.value)]));
+   assert.equal(new URL(w.location.href).searchParams.get('stat'),board.id);
+ }
+ assert.equal(d.querySelectorAll('#rankings a').length,0);
+ assert.equal(calls.some(c=>c.includes('/leaderboards')),false);
+ assert.equal(d.getElementById('mode-filter').hidden,true);
+ dom.window.close();
+});
+
+test('ranked direct links, search and season switching preserve source ranks and signed values',async()=>{
+ const {w,dom}=await mount({view:'ranked',stat:'duels'});const d=w.document;
+ assert.equal(d.getElementById('metric').value,'duels');
+ d.getElementById('search').value='gingy';d.getElementById('search').dispatchEvent(new w.Event('input'));
+ assert.deepEqual([...d.querySelector('#rankings tr').children].map(c=>c.textContent),['24','Gingy','-628']);
+ d.getElementById('season').value='legacy:season_2';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('metric').options.length,1);assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('metric').value,'duels');assert.equal(d.querySelectorAll('#rankings tr').length,24);
+ d.getElementById('refresh').click();await pause();assert.equal(d.querySelectorAll('#rankings tr').length,24);
+ dom.window.close();
+});
+
+test('a failed ranked snapshot is an error and Refresh retries without fabricating rows',async()=>{
+ const {w,dom}=await mount({view:'ranked',rankedFail:true});const d=w.document;
+ assert.match(d.getElementById('status').textContent,/P2P ranked results could not be loaded/);
+ assert.equal(d.querySelectorAll('#rankings tr').length,0);assert.equal(d.getElementById('coming-soon').hidden,true);
+ const data=JSON.parse(await readFile('data/p2p-ranked.json','utf8')),original=w.fetch;
+ w.fetch=async input=>String(input)==='data/p2p-ranked.json'?{ok:true,json:async()=>structuredClone(data)}:original(input);
+ d.getElementById('refresh').click();await pause();assert.equal(d.querySelectorAll('#rankings tr').length,43);
  dom.window.close();
 });

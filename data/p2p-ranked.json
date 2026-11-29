@@ -1,0 +1,463 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "kind": "manual",
+    "providedOn": "2026-11-29",
+    "file": "p2p-2026-11-29.txt",
+    "sha256": "afe5a646a957881b48b6e555e2fb3cd1175bf2f1575c5b41ea0fcd0e8c493d1a"
+  },
+  "boards": [
+    {
+      "id": "points",
+      "rows": [
+        {
+          "rank": 1,
+          "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+          "value": 848532,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 2,
+          "displayName": "Cass",
+          "value": 762044,
+          "annotation": "Lead Event Organizer"
+        },
+        {
+          "rank": 3,
+          "displayName": "cowchaser",
+          "value": 665811,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 4,
+          "displayName": "𝑀♡𝓁𝓁𝒾𝑒 💜",
+          "value": 337642,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 5,
+          "displayName": "Limpusaurus",
+          "value": 314625,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 6,
+          "displayName": "J0gabonito",
+          "value": 295441,
+          "annotation": "Mod Lead"
+        },
+        {
+          "rank": 7,
+          "displayName": "Brooke💕",
+          "value": 272458,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 8,
+          "displayName": "PlipPlop",
+          "value": 209789
+        },
+        {
+          "rank": 9,
+          "displayName": "Persius",
+          "value": 151457
+        },
+        {
+          "rank": 10,
+          "displayName": "Gingy",
+          "value": 138518,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 11,
+          "displayName": "glib",
+          "value": 135026,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 12,
+          "displayName": "Sinister",
+          "value": 113563,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 13,
+          "displayName": "Sublimetoast",
+          "value": 111385
+        },
+        {
+          "rank": 14,
+          "displayName": "relinquish",
+          "value": 87290
+        },
+        {
+          "rank": 15,
+          "displayName": "Zedstein",
+          "value": 82935
+        },
+        {
+          "rank": 16,
+          "displayName": "Potato Bot 9000",
+          "value": 69034,
+          "annotation": "Baked"
+        },
+        {
+          "rank": 17,
+          "displayName": "El duderino539",
+          "value": 65954
+        },
+        {
+          "rank": 18,
+          "displayName": "Cheeze0666",
+          "value": 65539
+        },
+        {
+          "rank": 19,
+          "displayName": "𝓟𝓵𝓪𝓲𝔃100𝓥𝓡 ≽^•⩊•^≼",
+          "value": 62160
+        },
+        {
+          "rank": 20,
+          "displayName": "wgrid93",
+          "value": 49203
+        },
+        {
+          "rank": 21,
+          "displayName": "Docile",
+          "value": 48813
+        },
+        {
+          "rank": 22,
+          "displayName": "dubl",
+          "value": 41805,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 23,
+          "displayName": "𝒁𝟑𝒓𝒐ᶻ³",
+          "value": 40611
+        },
+        {
+          "rank": 24,
+          "displayName": "Walkn Weapn",
+          "value": 39052,
+          "annotation": "Admin"
+        },
+        {
+          "rank": 25,
+          "displayName": "TTV_KNOT_4_LONG",
+          "value": 38671
+        },
+        {
+          "rank": 26,
+          "displayName": "DemureSouls",
+          "value": 34399,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 27,
+          "displayName": "Rockant",
+          "value": 34005
+        },
+        {
+          "rank": 28,
+          "displayName": "naughtabot",
+          "value": 30824
+        },
+        {
+          "rank": 29,
+          "displayName": "hodomania",
+          "value": 27972
+        },
+        {
+          "rank": 30,
+          "displayName": "Maxmixen54",
+          "value": 27972
+        },
+        {
+          "rank": 31,
+          "displayName": "Angelos",
+          "value": 24780
+        },
+        {
+          "rank": 32,
+          "displayName": "Kr33d",
+          "value": 19654
+        },
+        {
+          "rank": 33,
+          "displayName": "Retrobass272",
+          "value": 17508
+        },
+        {
+          "rank": 34,
+          "displayName": "CrAzY-x-VeNoM",
+          "value": 16283,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 35,
+          "displayName": "Kr33d",
+          "value": 12220
+        },
+        {
+          "rank": 36,
+          "displayName": "Maria🌸",
+          "value": 11558
+        },
+        {
+          "rank": 37,
+          "displayName": "FatalAbyss",
+          "value": 10720
+        },
+        {
+          "rank": 38,
+          "displayName": "Only1Pump7790",
+          "value": 10584
+        },
+        {
+          "rank": 39,
+          "displayName": "Oxed",
+          "value": 9673
+        },
+        {
+          "rank": 40,
+          "displayName": "gingy alt",
+          "value": 5488
+        },
+        {
+          "rank": 41,
+          "displayName": "Ace 1",
+          "value": 0
+        },
+        {
+          "rank": 42,
+          "displayName": "Cass Alt",
+          "value": 0
+        },
+        {
+          "rank": 43,
+          "displayName": "Kalvaxus",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "teams",
+      "rows": [
+        {
+          "rank": 1,
+          "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+          "value": 9517,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 2,
+          "displayName": "glib",
+          "value": 5873,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 3,
+          "displayName": "Cass",
+          "value": 5827,
+          "annotation": "Lead Event Organizer"
+        },
+        {
+          "rank": 4,
+          "displayName": "Persius",
+          "value": 5624
+        },
+        {
+          "rank": 5,
+          "displayName": "cowchaser",
+          "value": 5289,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 6,
+          "displayName": "Brooke💕",
+          "value": 4711,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 7,
+          "displayName": "Sinister",
+          "value": 4493,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 8,
+          "displayName": "𝑀♡𝓁𝓁𝒾𝑒 💜",
+          "value": 4462,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 9,
+          "displayName": "Limpusaurus",
+          "value": 3936,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 10,
+          "displayName": "J0gabonito",
+          "value": 3436,
+          "annotation": "Mod Lead"
+        },
+        {
+          "rank": 11,
+          "displayName": "Gingy",
+          "value": 3328,
+          "annotation": "Event Organizer"
+        }
+      ]
+    },
+    {
+      "id": "duels",
+      "rows": [
+        {
+          "rank": 1,
+          "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+          "value": 9986,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 2,
+          "displayName": "J0gabonito",
+          "value": 9438,
+          "annotation": "Mod Lead"
+        },
+        {
+          "rank": 3,
+          "displayName": "relinquish",
+          "value": 8600
+        },
+        {
+          "rank": 4,
+          "displayName": "Docile",
+          "value": 7651
+        },
+        {
+          "rank": 5,
+          "displayName": "𝓟𝓵𝓪𝓲𝔃100𝓥𝓡 ≽^•⩊•^≼",
+          "value": 6882
+        },
+        {
+          "rank": 6,
+          "displayName": "𝒁𝟑𝒓𝒐ᶻ³",
+          "value": 6713
+        },
+        {
+          "rank": 7,
+          "displayName": "TTV_KNOT_4_LONG",
+          "value": 6421
+        },
+        {
+          "rank": 8,
+          "displayName": "DemureSouls",
+          "value": 6024,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 9,
+          "displayName": "cowchaser",
+          "value": 5769,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 10,
+          "displayName": "Cass",
+          "value": 5661,
+          "annotation": "Lead Event Organizer"
+        },
+        {
+          "rank": 11,
+          "displayName": "wgrid93",
+          "value": 5378
+        },
+        {
+          "rank": 12,
+          "displayName": "Sublimetoast",
+          "value": 5065
+        },
+        {
+          "rank": 13,
+          "displayName": "glib",
+          "value": 4988,
+          "annotation": "Tech Team"
+        },
+        {
+          "rank": 14,
+          "displayName": "Zedstein",
+          "value": 4942
+        },
+        {
+          "rank": 15,
+          "displayName": "PlipPlop",
+          "value": 4310
+        },
+        {
+          "rank": 16,
+          "displayName": "naughtabot",
+          "value": 4251
+        },
+        {
+          "rank": 17,
+          "displayName": "dubl",
+          "value": 3836,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 18,
+          "displayName": "Persius",
+          "value": 3114
+        },
+        {
+          "rank": 19,
+          "displayName": "𝑀♡𝓁𝓁𝒾𝑒 💜",
+          "value": 2876,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 20,
+          "displayName": "Limpusaurus",
+          "value": 2153,
+          "annotation": "Mod"
+        },
+        {
+          "rank": 21,
+          "displayName": "El duderino539",
+          "value": 2033
+        },
+        {
+          "rank": 22,
+          "displayName": "Brooke💕",
+          "value": 1173,
+          "annotation": "Event Organizer"
+        },
+        {
+          "rank": 23,
+          "displayName": "Cheeze0666",
+          "value": -90
+        },
+        {
+          "rank": 24,
+          "displayName": "Gingy",
+          "value": -628,
+          "annotation": "Event Organizer"
+        }
+      ]
+    },
+    {
+      "id": "ffa",
+      "rows": [
+        {
+          "rank": 1,
+          "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+          "value": 6941,
+          "annotation": "Tech Team"
+        }
+      ]
+    }
+  ]
+}

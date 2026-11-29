@@ -18,6 +18,7 @@ export function number(value) {
 export function gameLogName(value) { return Array.from(value).slice(0, 20).join(""); }
 export const modeLabel = (value) => ({
   koth: "King of the Hill", domination: "Domination", takedown: "Takedown",
+  arena_royale: "Arena Royale",
   firecracker: "Firecracker", gungame: "Gun Game", hotzone: "Hotzone",
   teabag_confirmed: "Teabag Confirmed", splitball: "Splitball",
   deathmatch: "Deathmatch (variant unknown)", unknown: "Unknown mode",
@@ -66,6 +67,7 @@ export function serviceRoot(value) {
 }
 
 const medalNames = {
+  MD_Hangman_Top5: "Top 5 (Arena Royale)", MD_Hangman_Top3: "Top 3 (Arena Royale)", MD_Hangman_HazardKill: "Hazard Kill",
   MD_FirstBlood: "First Blood", MD_Multikill_5: "5x Multikill", MD_Multikill_4: "4x Multikill",
   MD_Multikill_3: "3x Multikill", MD_Multikill_2: "2x Multikill", MD_Killstreak_15: "15 Killstreak",
   MD_Killstreak_10: "10 Killstreak", MD_Killstreak_5: "5 Killstreak", MD_KillStreak_EndStreak: "Ended Killstreak",

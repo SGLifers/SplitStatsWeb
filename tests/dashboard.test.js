@@ -4,9 +4,13 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
+  if (arena) {
+    for (const match of fixtures.matches.matches) { match.mode = "arena_royale"; delete match.modeLabel; match.map = "Outskirts"; }
+    fixtures.medals.medals = [{ key: "MD_Hangman_Top3", count: 1, playerCount: 1, leaders: [{ ...player, value: 1 }] }];
+  }
   if (unlinked) {
     function mark(value) {
       if (!value || typeof value !== "object") return;
@@ -66,6 +70,18 @@ test("native scoreboard renders real zero and player-page links with season cont
   assert.equal(new URL(link.href).pathname, "/SplitStatsWeb/player.html");
   assert.equal(new URL(link.href).searchParams.get("season"), "initial");
   assert.ok(d.querySelector("#rankings a[href*='player.html']"));
+  dom.window.close();
+});
+
+test("Arena Royale shows the resolved arena and scoreboard columns without inventing placement", async () => {
+  const { w, dom } = await mount({ native: true, arena: true });
+  const text = w.document.getElementById("matches").textContent;
+  assert.match(text, /Outskirts/);
+  assert.match(text, /Arena Royale/);
+  assert.match(text, /XP.*Kills.*Damage.*Deaths/);
+  assert.doesNotMatch(text, /Split Worlds|Placement|Unlinked/);
+  assert.match(w.document.getElementById("medals").textContent, /Top 3 \(Arena Royale\)/);
+  assert.ok(w.document.querySelector("#matches a[href*='player.html']"));
   dom.window.close();
 });
 

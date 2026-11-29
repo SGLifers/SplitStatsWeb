@@ -1,5 +1,5 @@
-import { metricLabel, number, knownTotal } from "./model.js?v=20261129-leaderboards";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-leaderboards";
+import { metricLabel, number, knownTotal } from "./model.js?v=20261129-races";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-races";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="Splitgate leaderboards, pre-P2P top-100 archives, community stats and match scoreboards." />
     <title>Leaderboards · SplitGate Lifers</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261129-leaderboards" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261129-races" />
   </head>
   <body class="leaderboards-page">
     <div class="shell">
@@ -30,6 +30,7 @@
             <section aria-label="Leaderboard filters" class="leaderboard-filters">
               <label id="season-filter">Season<select id="season"><option value="initial">P2P</option></select></label>
               <label id="metric-filter">Statistic<select id="metric"><option value="kills">Kills</option></select></label>
+              <label id="course-filter" hidden>Map<select id="course"><option value="abyss">Abyss</option></select></label>
               <label id="mode-filter">Gamemode<select id="mode"><option value="all">All modes</option></select></label>
               <label id="search-filter" class="search-label">Find a player<input id="search" type="search" maxlength="128" placeholder="Player name" autocomplete="off" /></label>
             </section>
@@ -51,6 +52,6 @@
       </main>
       <footer>SplitGate Lifers · Pre-P2P archives preserve the supplied top 100. P2P stats cover recorded community matches.</footer>
     </div>
-    <script type="module" src="assets/stats.js?v=20261129-leaderboards"></script>
+    <script type="module" src="assets/stats.js?v=20261129-races"></script>
   </body>
 </html>

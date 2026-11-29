@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if (teams) {
@@ -32,7 +32,7 @@ async function mount({ configured = true, native = false, page = "index", id, se
   }
   const query = new URLSearchParams({ id: id ?? player.playerId });
   if (season) query.set("season", season);
-  if (page === "index") { query.set("view",view);query.set("period",period);query.set("stat",stat); }
+  if (page === "index") { query.set("view",view);query.set("period",period);query.set("stat",stat);query.set("course",course); }
   const dom = new JSDOM(await readFile(page + ".html", "utf8"), { url: "https://example.test/SplitStatsWeb/" + (page === "player" ? "player.html?" + query : "?" + query), runScripts: "outside-only" });
   const w = dom.window;
   Object.assign(w, model, leaderboards);
@@ -45,10 +45,11 @@ async function mount({ configured = true, native = false, page = "index", id, se
   }
   const calls = [];
   const legacy = JSON.parse(await readFile("data/legacy-leaderboards.json", "utf8"));
+  const races = JSON.parse(await readFile("data/race-leaderboards.json", "utf8"));
   w.fetch = async input => {
     const raw = String(input); calls.push(raw);
-    const key = raw === "site-config.json" || raw === "data/legacy-leaderboards.json" ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
-    let value = key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : fixtures[key];
+    const key = raw === "site-config.json" || raw === "data/legacy-leaderboards.json" || raw === "data/race-leaderboards.json" ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
+    let value = key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : key === "data/race-leaderboards.json" ? (raceFail ? null : races) : fixtures[key];
     if (key === "site-config.json" && !configured) value = { apiUrl: "" };
     return { ok: !!value, status: value ? 200 : 404, json: async () => structuredClone(value) };
   };
@@ -157,8 +158,11 @@ test('ranked archives switch seasons and P2P is Coming Soon without fabricated r
 test('races are all-time with no season or gamemode controls and no season requests',async()=>{
  const {w,dom,calls}=await mount({view:'races'});const d=w.document;
  for(const id of ['season-filter','metric-filter','mode-filter'])assert.equal(d.getElementById(id).hidden,true);
- assert.equal(d.getElementById('board-scope').textContent,'All time');
- assert.equal(d.getElementById('coming-soon').hidden,false);
+ assert.match(d.getElementById('board-scope').textContent,/Races.*All time/);
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.equal(d.querySelectorAll('#course option').length,30);
+ assert.match(d.getElementById('rankings').textContent,/00:24\.83/);
+ assert.equal(d.getElementById('coming-soon').hidden,true);
  assert.equal(new URL(w.location.href).searchParams.has('period'),false);
  assert.equal(calls.some(c=>c.includes('/leaderboards')||c.includes('/metrics')),false);
  dom.window.close();
@@ -268,6 +272,44 @@ test('Refresh retries a failed archive load',async()=>{
  const {w,dom}=await mount({period:'legacy:season_2',archiveFail:true});const d=w.document;
  const original=w.fetch,data=JSON.parse(await readFile('data/legacy-leaderboards.json','utf8'));
  w.fetch=input=>String(input)==='data/legacy-leaderboards.json'?Promise.resolve({ok:true,json:async()=>data}):original(input);
+ d.getElementById('refresh').click();await pause();
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.equal(d.getElementById('status').classList.contains('error'),false);
+ dom.window.close();
+});
+
+test('race map switching preserves exact times, source ranks and local player search',async()=>{
+ const {w,dom,calls}=await mount({view:'races',configured:false});const d=w.document;
+ const data=JSON.parse(await readFile('data/race-leaderboards.json','utf8'));
+ const course=data.courses.find(c=>c.id==='core');
+ d.getElementById('course').value='core';d.getElementById('course').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.equal(d.getElementById('board-title').textContent,'Core');
+ assert.equal(d.getElementById('value-heading').textContent,'Time');
+ assert.equal(d.querySelector('#rankings tr .leaderboard-value').textContent,course.rows[0].time);
+ assert.equal(d.querySelector('#rankings a'),null);
+ assert.equal(d.getElementById('platform-heading').hidden,true);
+ const row=course.rows[36];d.getElementById('search').value=row.displayName;d.getElementById('search').dispatchEvent(new w.Event('input'));
+ assert.ok([...d.querySelectorAll('#rankings tr')].some(tr=>tr.firstChild.textContent===String(row.rank)));
+ assert.equal(new URL(w.location.href).searchParams.get('course'),'core');
+ assert.equal(calls.filter(c=>c==='data/race-leaderboards.json').length,1);
+ assert.equal(calls.some(c=>c.includes('/v1/stats/')),false);
+ dom.window.close();
+});
+test('race course URLs restore their selection without a season',async()=>{
+ const {w,dom}=await mount({view:'races',course:'zenith'});const d=w.document;
+ assert.equal(d.getElementById('course').value,'zenith');
+ assert.equal(d.getElementById('board-title').textContent,'Zenith');
+ assert.equal(new URL(w.location.href).searchParams.has('period'),false);
+ assert.equal(new URL(w.location.href).searchParams.has('stat'),false);
+ dom.window.close();
+});
+test('a race load failure is an error and Refresh retries without inventing results',async()=>{
+ const {w,dom}=await mount({view:'races',configured:false,raceFail:true});const d=w.document;
+ assert.match(d.getElementById('status').textContent,/Race leaderboards could not be loaded/);
+ assert.equal(d.getElementById('coming-soon').hidden,true);
+ const original=w.fetch,data=JSON.parse(await readFile('data/race-leaderboards.json','utf8'));
+ w.fetch=input=>String(input)==='data/race-leaderboards.json'?Promise.resolve({ok:true,json:async()=>data}):original(input);
  d.getElementById('refresh').click();await pause();
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.equal(d.getElementById('status').classList.contains('error'),false);

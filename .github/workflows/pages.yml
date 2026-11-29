@@ -27,6 +27,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: python3 -m unittest discover -s tests -p test_legacy.py -v
+      - run: python3 -m unittest discover -s tests -p test_races.py -v
       - run: npm run build
       - name: Configure Pages
         uses: actions/configure-pages@v5

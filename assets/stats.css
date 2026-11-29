@@ -472,6 +472,7 @@ footer {
 #coverage-heading { width:120px; }
 #value-heading { width:100px; }
 .mobile-coverage { display:none; }
+.race-table #value-heading { width:130px; }
 .leaderboard-table thead { position:sticky; top:0; z-index:1; background:#1b1d37; }
 .leaderboard-table th { padding:12px 18px; text-transform:uppercase; font-size:.7rem; color:#a4abc6; border-bottom:1px solid #454565; }
 .leaderboard-table td { padding:22px 18px; font-weight:650; font-size:1rem; border-bottom:1px solid #3e3d5d; }
@@ -515,4 +516,5 @@ footer {
   #value-heading { width:90px; }
   .leaderboard-platform,.leaderboard-coverage,#platform-heading,#coverage-heading { display:none; }
   .mobile-coverage { display:block; font-size:.64rem; font-weight:400; letter-spacing:normal; color:var(--muted); margin-top:6px; }
+  .race-table #value-heading { width:110px; }
 }

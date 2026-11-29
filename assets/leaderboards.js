@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel } from './model.js?v=20261129-races';
+import { medalLabel, metricLabel } from './model.js?v=20261129-races-fixed';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},

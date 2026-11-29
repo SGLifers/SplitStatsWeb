@@ -1,6 +1,6 @@
-import { number, medalLabel } from './model.js?v=20261129-races';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-races';
-import { statsCatalog, periodLabel, archivePeriodLabel, platformLabel, statDefinition, archiveBoard, filterPlayers } from './leaderboards.js?v=20261129-races';
+import { number, medalLabel } from './model.js?v=20261129-races-fixed';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-races-fixed';
+import { statsCatalog, periodLabel, archivePeriodLabel, platformLabel, statDefinition, archiveBoard, filterPlayers } from './leaderboards.js?v=20261129-races-fixed';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -117,7 +117,7 @@ async function refresh(force=false,append=false) {
     if(state.view==='races') {
       if(force||!state.races) {
         status('Loading race leaderboards…');
-        const response=await fetch('data/race-leaderboards.json',{credentials:'omit',...(force?{cache:'reload'}:{})});
+        const response=await fetch('data/race-leaderboards.json',{credentials:'omit',cache:force?'reload':'no-cache'});
         if(!response.ok)throw new Error('Race leaderboards could not be loaded. Choose Refresh to try again.');
         const data=await response.json();if(request!==state.request)return;state.races=data;
       }

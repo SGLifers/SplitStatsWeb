@@ -4,9 +4,15 @@ from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 COURSES = set('abyss academy bypass containment core drought_onslaught eden foregone_destruction fracture_onslaught frontier glacier_onslaught grit hammerhead inferno_onslaught karman_station oasis outskirts_onslaught ozone runway sanctum_onslaught simulation_anomaly simulation_charlie simulation_divide simulation_faceoff simulation_hectic simulation_moshpit stadium_v2 terra_13 trihard zenith'.split())
+
+
+def course_id(value):
+    value = re.sub(r'\s+', '_', value.strip().lower().replace('[','').replace(']',''))
+    return {'terra13':'terra_13'}.get(value,value)
 
 
 def build(path):
@@ -27,7 +33,7 @@ def build(path):
         seconds, hundredths = divmod(remainder, 100)
         if row['time'] != f'{minutes:02d}:{seconds:02d}.{hundredths:02d}':
             raise ValueError('Formatted race time disagrees with source seconds')
-        boards.setdefault(row['map'], []).append({'rank':int(row['rank']),
+        boards.setdefault(course_id(row['map']), []).append({'rank':int(row['rank']),
             'displayName':row['player'], 'time':row['time'], 'centiseconds':value})
     if set(boards) != COURSES:
         raise ValueError('Expected all 30 validated race courses')

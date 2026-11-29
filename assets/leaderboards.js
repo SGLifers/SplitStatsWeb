@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel } from './model.js?v=20261129-match-utc';
+import { medalLabel, metricLabel } from './model.js?v=20261129-tournaments';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},

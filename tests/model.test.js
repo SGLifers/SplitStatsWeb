@@ -65,7 +65,7 @@ test("public service configuration never accepts insecure remote endpoints", () 
   assert.throws(() => serviceRoot("https://user:secret@example.com"));
   assert.throws(() => serviceRoot("https://example.com/?token=secret"));
 });
-test("community page has accessible filters and independent archive link", async () => {
+test("community page has accessible filters and a tournament view without archive links", async () => {
   const dom = new JSDOM(await readFile("index.html", "utf8"));
   const d = dom.window.document;
   for (const id of [
@@ -80,9 +80,8 @@ test("community page has accessible filters and independent archive link", async
     assert.ok(d.getElementById(id));
   assert.ok(d.querySelector("nav[aria-label]"));
   assert.equal(d.querySelectorAll('script[src="data.js"]').length, 0);
-  assert.ok(
-    d.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'),
-  );
+  assert.equal(d.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'),null);
+  assert.ok(d.querySelector('[data-view="tournaments"]'));
 });
 test("approved tournament artifact and scoreboard coverage are preserved", async () => {
   const old = await readFile("data.js", "utf8"),
@@ -100,4 +99,14 @@ test("approved tournament artifact and scoreboard coverage are preserved", async
     [...new Set(data.scoreboards.map((r) => r.Match))],
     [1, 2, 3, 5],
   );
+});
+
+
+test('new tournament data is an exact copy of the approved original, which stays active',async()=>{
+ const original=await readFile('tournaments/super-sweats-koth-2026-10-04/data.js','utf8');
+ const expected=JSON.parse(original.replace(/^window\.SPLITSTATS_DATA\s*=\s*/, '').replace(/;\s*$/, ''));
+ const data=JSON.parse(await readFile('data/tournaments/super-sweats-koth-2026-10-04.json','utf8'));
+ assert.deepEqual(data,expected);
+ const page=await readFile('tournaments/super-sweats-koth-2026-10-04/index.html','utf8');
+ assert.match(page,/<title>SGL Super Sweats KOTH/);assert.match(page,/src="data.js/);
 });

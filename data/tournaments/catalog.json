@@ -1,0 +1,19 @@
+{
+  "tournaments": [
+    {
+      "id": "super-sweats-koth-2026-10-04",
+      "title": "Super Sweats KOTH",
+      "date": "2026-10-04",
+      "description": "Super Sweats King of the Hill Tournament hosted by SplitGate Lifers on October 4, 2026.",
+      "dataUrl": "data/tournaments/super-sweats-koth-2026-10-04.json",
+      "videos": {
+        "1": "https://youtu.be/Qm6CxRWx9nQ?t=27",
+        "2": "https://youtu.be/Qm6CxRWx9nQ?t=603",
+        "3": "https://youtu.be/Qm6CxRWx9nQ?t=1294",
+        "4": "https://youtu.be/Qm6CxRWx9nQ?t=1982",
+        "5": "https://youtu.be/Qm6CxRWx9nQ?t=2584",
+        "6": "https://youtu.be/Qm6CxRWx9nQ?t=3716"
+      }
+    }
+  ]
+}

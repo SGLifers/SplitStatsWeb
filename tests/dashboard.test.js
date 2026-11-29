@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if (teams) {
@@ -46,15 +46,18 @@ async function mount({ configured = true, native = false, page = "index", id, se
   const calls = [];
   const legacy = JSON.parse(await readFile("data/legacy-leaderboards.json", "utf8"));
   const races = JSON.parse(await readFile("data/race-leaderboards.json", "utf8"));
+  const catalog = JSON.parse(await readFile("data/tournaments/catalog.json", "utf8"));
+  const tournament = JSON.parse(await readFile(catalog.tournaments[0].dataUrl, "utf8"));
   w.fetch = async input => {
     const raw = String(input); calls.push(raw);
-    const key = raw === "site-config.json" || raw === "data/legacy-leaderboards.json" || raw === "data/race-leaderboards.json" ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
-    let value = key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : key === "data/race-leaderboards.json" ? (raceFail ? null : races) : fixtures[key];
+    const key = raw === "site-config.json" || raw.startsWith("data/") ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
+    let value = key === "data/tournaments/catalog.json" ? catalog : key === catalog.tournaments[0].dataUrl ? (tournamentFail ? null : tournament) : key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : key === "data/race-leaderboards.json" ? (raceFail ? null : races) : fixtures[key];
     if (key === "site-config.json" && !configured) value = { apiUrl: "" };
     return { ok: !!value, status: value ? 200 : 404, json: async () => structuredClone(value) };
   };
   const moduleCode = async file => (await readFile(file, "utf8")).replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "");
   w.eval(await moduleCode("assets/view.js"));
+  if(page === "index")w.eval(await moduleCode("assets/tournaments.js"));
   w.eval(await moduleCode(page === "player" ? "assets/player.js" : "assets/stats.js"));
   await pause();
   return { w, dom, calls, fixtures, player };
@@ -120,7 +123,7 @@ test("a player with no matches in a season still has their name and all-time med
 test('leaderboards use Ranked, Stats, Races and Matches navigation with P2P naming', async()=>{
  const {w,dom}=await mount({native:true});const d=w.document;
  assert.equal(d.querySelector('h1').textContent,'Leaderboards');
- assert.deepEqual([...d.querySelectorAll('[data-view]')].map(n=>n.textContent),['Ranked','Stats','Races','Matches']);
+ assert.deepEqual([...d.querySelectorAll('[data-view]')].map(n=>n.textContent),['Ranked','Stats','Races','Matches','Tournaments']);
  assert.equal(d.querySelector('[data-view="stats"]').getAttribute('aria-current'),'page');
  assert.equal(d.getElementById('season').selectedOptions[0].textContent,'P2P');
  assert.equal(d.getElementById('rankings-panel').hidden,false);
@@ -213,7 +216,8 @@ test('archive remains usable without the live service',async()=>{
  const {w,dom,calls}=await mount({configured:false,period:'legacy:all'});const d=w.document;
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.deepEqual(calls.sort(),['data/legacy-leaderboards.json','site-config.json']);
- assert.ok(d.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'));
+ assert.ok(d.querySelector('[data-view="tournaments"]'));
+ assert.equal(d.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'),null);
  dom.window.close();
 });
 test('player search filters the table without a duplicate result list and escapes names',async()=>{
@@ -398,5 +402,87 @@ test('match summary uses UTC, authoritative results and a single-open grouped sc
  const cells=d.querySelector('.match-row').children;
  assert.equal(cells[0].textContent,'2026-11-29 00:10 UTC');assert.match(cells[0].title,/receipt/);
  assert.equal(cells[3].textContent,'—');assert.equal(cells[4].textContent,'—');assert.equal(cells[5].textContent,'—');
+ dom.window.close();
+});
+
+
+test('Tournaments preserves all six KOTH matches, videos, four scoreboards and two roster fallbacks independently of the stats service', async()=>{
+ const {w,dom}=await mount({view:'tournaments',configured:false});const d=w.document;
+ const data=JSON.parse(await readFile('data/tournaments/super-sweats-koth-2026-10-04.json','utf8'));
+ assert.equal(d.getElementById('tournaments-panel').hidden,false);
+ assert.equal(d.getElementById('leaderboard-filters').hidden,true);
+ assert.equal(d.querySelector('[data-view="tournaments"]').getAttribute('aria-current'),'page');
+ assert.equal(d.querySelector('[data-tournament]').textContent,'Super Sweats KOTH');
+ assert.equal(d.querySelectorAll('[data-tournament]').length,1);
+ assert.equal(d.getElementById('board-title').textContent,'Super Sweats KOTH');
+ assert.equal(d.querySelectorAll('.event-match').length,6);
+ assert.equal(d.querySelectorAll('.event-team tbody tr').length,32);
+ assert.equal(d.querySelectorAll('.event-roster span').length,16);
+ for(const [index,match] of data.matches.entries()) {
+   const cells=d.querySelectorAll('.event-match-toggle')[index].children;
+   assert.equal(cells[0].textContent,'Match '+match.Match);
+   assert.equal(cells[1].textContent,match.Map);
+   assert.equal(cells[2].textContent,`${match['Team 0']} – ${match['Team 1']}`);
+ }
+ const boards=[...d.querySelectorAll('.event-team tbody tr')].map(row=>[...row.children].map(cell=>cell.textContent));
+ assert.deepEqual(boards.map(row=>JSON.stringify(row)).sort(),data.scoreboards.map(row=>JSON.stringify(['Player','XP','Kills','Damage','Deaths','Hill Time'].map(key=>key==='Player'?row[key]:new Intl.NumberFormat('en-US').format(row[key])))).sort());
+ const videos=[...d.querySelectorAll('.event-video')];assert.equal(videos.length,6);
+ assert.equal(videos[5].href,'https://youtu.be/Qm6CxRWx9nQ?t=3716');
+ const buttons=d.querySelectorAll('.event-match-toggle');buttons[0].click();assert.equal(buttons[0].getAttribute('aria-expanded'),'true');
+ buttons[3].click();assert.equal(buttons[0].getAttribute('aria-expanded'),'false');assert.equal(buttons[3].getAttribute('aria-expanded'),'true');
+ assert.equal(d.querySelectorAll('.event-match-detail:not([hidden]) .event-roster span').length,8);
+ buttons[3].click();assert.equal(d.querySelectorAll('.event-match-detail:not([hidden])').length,0);
+ const url=new URL(w.location.href);assert.equal(url.searchParams.get('view'),'tournaments');assert.equal(url.searchParams.has('period'),false);
+ dom.window.close();
+});
+
+test('tournament medals preserve archive totals in Players, Teams and Matches breakdowns',async()=>{
+ const {w,dom}=await mount({view:'tournaments'});const d=w.document;
+ const data=JSON.parse(await readFile('data/tournaments/super-sweats-koth-2026-10-04.json','utf8'));
+ for(const [kind,heading] of [['player','Top player'],['team','Top team'],['match','Top match']]) {
+   d.querySelector(`[data-breakdown="${kind}"]`).click();
+   assert.equal(d.querySelector(`[data-breakdown="${kind}"]`).getAttribute('aria-pressed'),'true');
+   assert.equal(d.querySelector('.event-medal-head').children[1].textContent,heading);
+   for(const summary of d.querySelectorAll('.event-medal-summary')) {
+     const [medal,,count]=[...summary.children].map(n=>n.textContent);
+     assert.equal(count,new Intl.NumberFormat('en-US').format(data.players.reduce((sum,row)=>sum+Number(row[medal]||0),0)));
+   }
+ }
+ d.querySelector('.event-medal-summary').click();assert.equal(d.querySelectorAll('.event-medal[open]').length,1);
+ dom.window.close();
+});
+
+test('leaving Tournaments restores unchanged community Stats and Matches controls',async()=>{
+ const {w,dom}=await mount({native:true,view:'tournaments'});const d=w.document;
+ d.querySelector('[data-view="stats"]').click();await pause();
+ assert.equal(d.getElementById('leaderboard-filters').hidden,false);assert.equal(d.getElementById('tournament-options').hidden,true);
+ assert.equal(d.getElementById('season').value,'initial');assert.match(d.getElementById('rankings').textContent,/Rénée/);
+ d.querySelector('[data-view="matches"]').click();await pause();
+ assert.equal(d.getElementById('tournaments-panel').hidden,true);assert.equal(d.getElementById('matches-panel').hidden,false);
+ assert.equal(new URL(w.location.href).searchParams.has('tournament'),false);
+ dom.window.close();
+});
+
+test('failed tournament data can be retried with Refresh without an empty-success page',async()=>{
+ const {w,dom}=await mount({view:'tournaments',tournamentFail:true});const d=w.document;
+ assert.match(d.getElementById('status').textContent,/Tournament results could not be loaded/);assert.equal(d.getElementById('tournaments-panel').hidden,true);
+ const data=JSON.parse(await readFile('data/tournaments/super-sweats-koth-2026-10-04.json','utf8')),original=w.fetch;
+ w.fetch=async input=>String(input)==='data/tournaments/super-sweats-koth-2026-10-04.json'?{ok:true,json:async()=>structuredClone(data)}:original(input);
+ d.getElementById('refresh').click();await pause();
+ assert.equal(d.getElementById('status').textContent,'');assert.equal(d.querySelectorAll('.event-match').length,6);
+ dom.window.close();
+});
+
+
+test('a late tournament request cannot replace a subsequently selected community match view',async()=>{
+ const {w,dom}=await mount({native:true});const d=w.document,original=w.fetch;
+ let release;const pending=new Promise(resolve=>{release=resolve;});
+ w.fetch=input=>String(input)==='data/tournaments/catalog.json'?pending:original(input);
+ d.querySelector('[data-view="tournaments"]').click();
+ d.querySelector('[data-view="matches"]').click();await pause();
+ release(await original('data/tournaments/catalog.json'));await pause();
+ assert.equal(d.getElementById('matches-panel').hidden,false);
+ assert.equal(d.getElementById('tournaments-panel').hidden,true);
+ assert.equal(d.getElementById('board-title').textContent,'Latest 10 matches');
  dom.window.close();
 });

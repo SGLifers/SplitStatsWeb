@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="Splitgate leaderboards, pre-P2P top-100 archives, community stats and match scoreboards." />
     <title>Leaderboards · SplitGate Lifers</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261129-match-utc" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261129-tournaments" />
   </head>
   <body class="leaderboards-page">
     <div class="shell">
       <header class="masthead">
         <a class="brand" href="./">SGL<span>SplitStats</span></a>
-        <nav aria-label="Main navigation"><a href="./" aria-current="page">Leaderboards</a><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a><a href="admin.html">Admin</a><a href="https://discord.gg/sglifers">Discord</a></nav>
+        <nav aria-label="Main navigation"><a href="./" aria-current="page">Leaderboards</a><a href="admin.html">Admin</a><a href="https://discord.gg/sglifers">Discord</a></nav>
       </header>
       <main>
         <div class="leaderboards-heading"><h1>Leaderboards</h1><button id="refresh" type="button">Refresh</button></div>
@@ -23,11 +23,12 @@
               <button type="button" data-view="stats" aria-current="page">Stats</button>
               <button type="button" data-view="races">Races</button>
               <button type="button" data-view="matches">Matches</button>
+              <button type="button" data-view="tournaments">Tournaments</button>
+              <div id="tournament-options" class="tournament-options" hidden></div>
             </nav>
-            <a class="sidebar-archive" href="tournaments/super-sweats-koth-2026-10-04/">Super Sweats KOTH<span>Tournament archive</span></a>
           </aside>
           <div class="leaderboard-content">
-            <section aria-label="Leaderboard filters" class="leaderboard-filters">
+            <section id="leaderboard-filters" aria-label="Leaderboard filters" class="leaderboard-filters">
               <label id="season-filter">Season<select id="season"><option value="initial">P2P</option></select></label>
               <label id="metric-filter">Statistic<select id="metric"><option value="kills">Kills</option></select></label>
               <label id="course-filter" hidden>Map<select id="course"><option value="abyss">Abyss</option></select></label>
@@ -45,11 +46,12 @@
               <button id="more" type="button" hidden>More players</button>
               <div id="medals-panel" hidden><div id="medals" class="medal-list"></div></div>
               <div id="matches-panel" hidden><div class="match-list-head" aria-hidden="true"><span>Date (UTC)</span><span>Mode</span><span>Map</span><span>Score</span><span>Winner</span><span>Ended</span><span>Players</span></div><div id="matches" class="match-list"></div></div>
+              <div id="tournaments-panel" class="tournament-view" hidden></div>
             </section>
           </div>
         </div>
       </main>
     </div>
-    <script type="module" src="assets/stats.js?v=20261129-match-utc"></script>
+    <script type="module" src="assets/stats.js?v=20261129-tournaments"></script>
   </body>
 </html>

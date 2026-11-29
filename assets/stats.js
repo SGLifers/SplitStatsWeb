@@ -1,12 +1,13 @@
-import { number, medalLabel } from './model.js?v=20261129-match-utc';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-match-utc';
-import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-match-utc';
+import { renderTournament } from './tournaments.js?v=20261129-tournaments';
+import { number, medalLabel } from './model.js?v=20261129-tournaments';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-tournaments';
+import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-tournaments';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-const views = ['ranked','stats','races','matches'];
+const views = ['ranked','stats','races','matches','tournaments'];
 const state = {view:views.includes(query.get('view')) ? query.get('view') : 'stats', stat:query.get('stat') || 'kills',
-  period:query.get('period') || 'initial', course:query.get('course') || 'abyss', races:null,
+  tournament:query.get('tournament') || 'super-sweats-koth-2026-10-04', tournaments:null, tournamentData:{}, period:query.get('period') || 'initial', course:query.get('course') || 'abyss', races:null,
   root:null, archive:null, archiveError:null, serviceError:null, seasons:[],
   metrics:[], modes:[], medals:[], metadataSeason:null, request:0, rows:[], cursor:null, archived:false};
 const legacy = () => state.period.startsWith('legacy:');
@@ -15,6 +16,12 @@ function status(text='',error=false) { $('status').textContent=text; $('status')
 function option(value,label) { const item=el('option',label);item.value=value;return item; }
 function syncUrl() {
   const url=new URL(location.href);url.searchParams.set('view',state.view);
+  if(state.view==='tournaments') {
+    url.searchParams.set('tournament',state.tournament);
+    for(const key of ['period','stat','mode','course'])url.searchParams.delete(key);
+    history.replaceState(null,'',url);return;
+  }
+  url.searchParams.delete('tournament');
   if(state.view==='races') {url.searchParams.set('course',state.course);url.searchParams.delete('period');url.searchParams.delete('stat');url.searchParams.delete('mode');}
   else {url.searchParams.delete('course');url.searchParams.set('period',state.period);if(state.view==='stats')url.searchParams.set('stat',state.stat);else url.searchParams.delete('stat');
     if($('mode').value!=='all'&&!$('mode-filter').hidden)url.searchParams.set('mode',$('mode').value);else url.searchParams.delete('mode');}
@@ -53,6 +60,8 @@ function controls() {
   for(const button of document.querySelectorAll('[data-view]')) {
     if(button.dataset.view===state.view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   }
+  $('leaderboard-filters').hidden=state.view==='tournaments';
+  $('tournament-options').hidden=state.view!=='tournaments';
   $('season-filter').hidden=state.view==='races';
   $('metric-filter').hidden=['races','matches'].includes(state.view);
   $('course-filter').hidden=state.view!=='races';
@@ -60,7 +69,7 @@ function controls() {
   $('search-filter').hidden=state.view==='matches';
 }
 function resetPanels() {
-  for(const id of ['coming-soon','rankings-panel','medals-panel','matches-panel','more'])$(id).hidden=true;
+  for(const id of ['coming-soon','rankings-panel','medals-panel','matches-panel','tournaments-panel','more'])$(id).hidden=true;
   $('board-updated').textContent='';$('coverage-note').textContent='';$('rankings').replaceChildren();
   $('matches').replaceChildren();$('medals').replaceChildren();
 }
@@ -92,12 +101,44 @@ async function metadata(request) {
   if(state.modes.some(m=>m.id===selected))$('mode').value=selected;
   buildMetrics();controls();return true;
 }
+async function tournamentView(request, force) {
+  status('Loading tournament…');
+  if(force || !state.tournaments) {
+    const response=await fetch('data/tournaments/catalog.json',{credentials:'omit',cache:force?'reload':'no-cache'});
+    if(!response.ok)throw new Error('Tournaments could not be loaded. Choose Refresh to try again.');
+    const catalog=await response.json();if(request!==state.request)return;
+    if(!Array.isArray(catalog.tournaments) || !catalog.tournaments.length || catalog.tournaments.some(event=>
+      !/^[a-z0-9-]+$/.test(event.id) || typeof event.title!=='string' || !/^data\/tournaments\/[a-z0-9-]+\.json$/.test(event.dataUrl)))
+      throw new Error('Tournament catalog is unavailable. Choose Refresh to try again.');
+    state.tournaments=catalog.tournaments;
+  }
+  const event=state.tournaments.find(event=>event.id===state.tournament)||state.tournaments[0];
+  state.tournament=event.id;syncUrl();
+  $('tournament-options').replaceChildren();
+  for(const entry of state.tournaments) {
+    const button=el('button',entry.title);button.type='button';button.dataset.tournament=entry.id;
+    if(entry.id===event.id)button.setAttribute('aria-current','page');
+    button.addEventListener('click',()=>{state.tournament=entry.id;refresh();});
+    $('tournament-options').append(button);
+  }
+  if(force || !state.tournamentData[event.id]) {
+    const response=await fetch(event.dataUrl,{credentials:'omit',cache:force?'reload':'no-cache'});
+    if(!response.ok)throw new Error('Tournament results could not be loaded. Choose Refresh to try again.');
+    const data=await response.json();if(request!==state.request)return;
+    if(!['matches','teams','players','scoreboards'].every(key=>Array.isArray(data[key])))throw new Error('Tournament results are unavailable. Choose Refresh to try again.');
+    state.tournamentData[event.id]=data;
+  }
+  if(request!==state.request)return;
+  $('board-title').textContent=event.title;$('board-scope').textContent='Tournament';
+  $('tournaments-panel').hidden=false;renderTournament($('tournaments-panel'),event,state.tournamentData[event.id]);status();
+}
 async function refresh(force=false,append=false) {
   const request=++state.request;
   if(force)state.metadataSeason=null;
   if(!append){state.rows=[];state.cursor=null;resetPanels();}
   controls();syncUrl();$('refresh').disabled=true;status();
   try {
+    if(state.view==='tournaments'){await tournamentView(request,force);return;}
     if(force&&state.view!=='races'&&!legacy()&&state.serviceError) {
       const root=await loadService();const result=root?await fetchStats(root,'seasons'):{seasons:[]};
       if(request!==state.request)return;state.root=root;state.seasons=result.seasons;state.serviceError=null;buildSeasons();
@@ -191,16 +232,18 @@ $('search').addEventListener('input',()=>{
   if(!$('rankings-panel').hidden)renderRankings();
 });
 window.addEventListener('popstate',()=>{
-  const p=new URLSearchParams(location.search);state.view=views.includes(p.get('view'))?p.get('view'):'stats';state.period=p.get('period')||'initial';state.stat=p.get('stat')||'kills';state.course=p.get('course')||'abyss';clearSearch();buildSeasons();buildMetrics();refresh();
+  const p=new URLSearchParams(location.search);state.view=views.includes(p.get('view'))?p.get('view'):'stats';state.period=p.get('period')||'initial';state.stat=p.get('stat')||'kills';state.course=p.get('course')||'abyss';state.tournament=p.get('tournament')||'super-sweats-koth-2026-10-04';clearSearch();buildSeasons();buildMetrics();refresh();
 });
 async function initialize() {
   buildSeasons();buildMetrics();controls();
-  const results=await Promise.allSettled([
+  const pending=Promise.allSettled([
     fetch('data/legacy-leaderboards.json',{credentials:'omit'}).then(async r=>{if(!r.ok)throw new Error('The pre-P2P archive could not be loaded. Choose Refresh to try again.');return r.json();}),
     (async()=>{const root=await loadService();if(!root)return {root:null,seasons:[]};return {root,...await fetchStats(root,'seasons')};})(),
   ]);
+  if(state.view==='tournaments')await refresh();
+  const results=await pending;
   if(results[0].status==='fulfilled')state.archive=results[0].value;else state.archiveError=results[0].reason.message;
   if(results[1].status==='fulfilled'){state.root=results[1].value.root;state.seasons=results[1].value.seasons;}else state.serviceError=results[1].reason.message;
-  buildSeasons();buildMetrics();await refresh();
+  buildSeasons();buildMetrics();if(state.view!=='tournaments')await refresh();
 }
 initialize();

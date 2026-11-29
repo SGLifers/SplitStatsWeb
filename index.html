@@ -4,10 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#10152b" />
-    <meta
-      name="description"
-      content="SplitGate Lifers community leaderboards, player statistics and tournament results."
-    />
+    <meta name="description" content="SplitGate Lifers community matches, player statistics and all-time medals." />
     <title>SplitStats · SplitGate Lifers</title>
     <link rel="stylesheet" href="assets/stats.css" />
   </head>
@@ -15,120 +12,38 @@
     <div class="shell">
       <header class="masthead">
         <a class="brand" href="./">SGL<span>SplitStats</span></a>
-        <nav aria-label="Main navigation">
-          <a href="./" aria-current="page">Community</a
-          ><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a
-          ><a href="admin.html">Admin</a><a href="https://discord.gg/sglifers">Discord</a>
-        </nav>
+        <nav aria-label="Main navigation"><a href="./" aria-current="page">Community</a><a href="tournaments/super-sweats-koth-2026-10-04/">Tournaments</a><a href="admin.html">Admin</a><a href="https://discord.gg/sglifers">Discord</a></nav>
       </header>
       <main>
-        <section class="intro">
-          <p class="eyebrow">SPLITGATE LIFERS</p>
-          <h1>Community leaderboards</h1>
-          <p>
-            Find your players, explore each mode, and catch up on the latest
-            matches.
-          </p>
-        </section>
-        <p id="status" class="notice" role="status" aria-live="polite">
-          Loading community stats…
-        </p>
-        <section aria-label="Leaderboard filters" class="filters">
+        <section class="intro"><p class="eyebrow">SPLITGATE LIFERS</p><h1>Community leaderboards</h1></section>
+        <section aria-label="Match filters and player search" class="filters">
           <label>Season<select id="season"><option value="initial">Initial season</option></select></label>
-          <label
-            >Gamemode<select id="mode">
-              <option value="all">All modes</option>
-            </select></label
-          >
-          <label
-            >Statistic<select id="metric">
-              <option value="medals.total">Medals</option>
-            </select></label
-          >
-          <label class="search-label"
-            >Find a player<input
-              id="search"
-              type="search"
-              maxlength="128"
-              placeholder="Player name"
-              autocomplete="off"
-          /></label>
+          <label>Gamemode<select id="mode"><option value="all">All modes</option></select></label>
+          <label class="search-label">Find a player<input id="search" type="search" maxlength="128" placeholder="Player name" autocomplete="off" /></label>
           <button id="refresh" type="button">Refresh</button>
         </section>
-        <div class="section-title">
-          <h2 id="ranking-title">Medals · season totals</h2>
-          <span id="updated">Awaiting data</span>
-        </div>
-        <section class="rankings" aria-labelledby="ranking-title">
-          <figure>
-            <figcaption>Top players</figcaption>
-            <div id="chart" class="bars">
-              <p class="empty">Rankings will appear here.</p>
-            </div>
-          </figure>
-          <div class="table-wrap">
-            <table>
-              <caption class="sr-only">
-                Community player rankings and statistics coverage
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Rank</th>
-                  <th scope="col">Player</th>
-                  <th scope="col" id="value-heading">Medals</th>
-                  <th scope="col">Coverage</th>
-                </tr>
-              </thead>
-              <tbody id="rankings">
-                <tr>
-                  <td colspan="4" class="empty">No published stats yet.</td>
-                </tr>
-              </tbody>
-            </table>
-            <button id="more" type="button" hidden>More ranked players</button>
-          </div>
+        <div id="search-results" class="search-results" aria-live="polite"></div>
+        <p id="status" class="notice" role="status" aria-live="polite">Loading community stats…</p>
+        <section aria-labelledby="matches-title">
+          <div class="section-title"><h2 id="matches-title">Latest 10 matches</h2><span id="matches-updated"></span></div>
+          <div class="match-list-head" aria-hidden="true"><span>Map / gamemode</span><span>Players</span><span>Recorded</span></div>
+          <div id="matches" class="match-list"><p class="empty">Loading matches…</p></div>
         </section>
-        <section
-          id="player-panel"
-          class="player-panel"
-          hidden
-          aria-labelledby="player-name"
-        >
-          <div class="section-title">
-            <div>
-              <p class="eyebrow">PLAYER PROFILE</p>
-              <h2 id="player-name"></h2>
-            </div>
-            <button id="close-player" type="button">Close profile</button>
-          </div>
-          <div id="player-totals" class="totals"></div>
-          <h3>Latest 10 matches</h3>
-          <p id="player-coverage" class="subtle"></p>
-          <div id="player-matches"></div>
+        <details class="season-standings">
+          <summary>Season leaderboard</summary>
+          <div class="section-title"><h2 id="ranking-title">Season totals</h2><label>Statistic<select id="metric"><option value="medals.total">Medals</option></select></label></div>
+          <div class="table-wrap"><table><caption class="sr-only">Season player rankings and statistics coverage</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" id="value-heading">Medals</th><th scope="col">Coverage</th></tr></thead><tbody id="rankings"><tr><td colspan="4" class="empty">Loading rankings…</td></tr></tbody></table></div>
+          <button id="more" type="button" hidden>More ranked players</button>
+        </details>
+        <section class="medals-section" aria-labelledby="medals-title">
+          <div class="section-title"><h2 id="medals-title">Medals <span class="period-badge">All time</span></h2><span id="medals-updated"></span></div>
+          <p class="subtle">Running totals for linked players across all recorded community matches.</p>
+          <div class="medal-list-head" aria-hidden="true"><span>Medal</span><span>Top player</span><span>Count</span></div>
+          <div id="medals" class="medal-list"><p class="empty">Loading medals…</p></div>
         </section>
-        <section id="mode-panel" hidden>
-          <div class="section-title">
-            <h2>Latest 10 matches in this mode</h2>
-          </div>
-          <div id="mode-matches"></div>
-        </section>
-        <section class="archive">
-          <div>
-            <p class="eyebrow">TOURNAMENT ARCHIVE</p>
-            <h2>Super Sweats KOTH</h2>
-            <p>
-              October 4, 2026 · Match results, medals, scoreboards and videos.
-            </p>
-          </div>
-          <a href="tournaments/super-sweats-koth-2026-10-04/"
-            >View tournament</a
-          >
-        </section>
+        <section class="archive"><div><p class="eyebrow">TOURNAMENT ARCHIVE</p><h2>Super Sweats KOTH</h2><p>October 4, 2026 · Match results, medals, scoreboards and videos.</p></div><a href="tournaments/super-sweats-koth-2026-10-04/">View tournament</a></section>
       </main>
-      <footer>
-        SplitGate Lifers · Stats cover recorded community play. Missing values
-        are shown as —.
-      </footer>
+      <footer>SplitGate Lifers · Stats cover recorded community play. Missing values are shown as —.</footer>
     </div>
     <script type="module" src="assets/stats.js"></script>
   </body>

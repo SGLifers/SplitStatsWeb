@@ -1,6 +1,8 @@
 # SplitStatsWeb
 
-Frontend-only public SplitGate Lifers dashboard. Community leaderboards, player totals and the latest ten player/gamemode matches come from SplitStatsInfra's public API. The existing Super Sweats KOTH tournament archive remains available independently at `tournaments/super-sweats-koth-2026-10-04/`.
+Frontend-only public SplitGate Lifers dashboard. The Community page starts with the latest ten matches and expandable player scoreboards, followed by individual all-time medal rows and player breakdowns, using the tournament archive's presentation pattern. A collapsed season leaderboard preserves season rankings. Season/mode selection filters matches and standings; medals always cover all recorded community history for linked players and have no Players/Teams/Matches filters. The existing Super Sweats KOTH tournament archive remains available independently at `tournaments/super-sweats-koth-2026-10-04/`.
+
+Player names in scoreboards, medal rankings, standings and search link to `player.html?id=<public-player-id>`. Direct URLs survive refresh and can include `season=<id>`. Each player page has all-time or season totals, the latest ten matches in that period, and individual all-time medal counts. Unlinked game names remain plain text. Unknown player IDs show a clear error without exposing private identity information.
 
 Select a season to view its player totals, gamemode rankings and latest ten matches. Initial season includes all collected community history until an administrator starts another season. Native scoreboard coverage adds XP, kills, deaths and damage for supported TDM/FFA/KOTH/Takedown matches; KOTH Hill Time retains an unverified unit. Unknown values differ from zero. Match details show scoreboard coverage and unmapped labels. Bots do not appear in player totals or recent human rows. Exact loadout/rules variants remain unspecified when the collector cannot establish them.
 

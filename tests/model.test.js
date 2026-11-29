@@ -72,7 +72,8 @@ test("community page has accessible filters and independent archive link", async
     "search",
     "status",
     "rankings",
-    "player-matches",
+    "matches",
+    "medals",
   ])
     assert.ok(d.getElementById(id));
   assert.ok(d.querySelector("nav[aria-label]"));

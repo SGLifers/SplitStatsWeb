@@ -107,6 +107,83 @@
     "computedAt": "2026-11-26T12:00:00+00:00",
     "dataRevision": "d5540bc7a467ff647b45"
   },
+  "matches": {
+    "matches": [
+      {
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "endedAt": null,
+        "id": "446bc39340f2a0b95d1637c8d32e3d0e",
+        "map": "Abyss",
+        "mode": "koth",
+        "modeLabel": "King of the Hill",
+        "players": [
+          {
+            "displayName": "Other",
+            "medals": {},
+            "medalsKnown": true,
+            "metricStatus": {
+              "combat.damage": "known",
+              "combat.deaths": "known",
+              "combat.kills": "known",
+              "experience.xp": "known"
+            },
+            "metrics": {
+              "combat.damage": 35,
+              "combat.deaths": 0,
+              "combat.kills": 2,
+              "experience.xp": 1200
+            },
+            "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+            "team": null
+          },
+          {
+            "displayName": "Rénée",
+            "medals": {},
+            "medalsKnown": true,
+            "metricStatus": {
+              "combat.damage": "known",
+              "combat.deaths": "known",
+              "combat.kills": "known",
+              "experience.xp": "known"
+            },
+            "metrics": {
+              "combat.damage": 35,
+              "combat.deaths": 0,
+              "combat.kills": 2,
+              "experience.xp": 1200
+            },
+            "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
+            "team": null
+          }
+        ],
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "rulesScope": "unknown",
+        "scope": "community",
+        "scoreboard": {
+          "coveredPlayers": 2,
+          "profile": "ue4ss-postgame-v1",
+          "unlinkedRows": 0,
+          "unmappedColumns": []
+        },
+        "seasonId": "initial",
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "sources": [
+          "game_log",
+          "scoreboard"
+        ]
+      }
+    ],
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "d5540bc7a467ff647b45"
+  },
+  "medals": {
+    "medals": [],
+    "scope": "community",
+    "period": "all_time",
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "d5540bc7a467ff647b45"
+  },
   "players/13d621111a0978799ebb9f6b4ea285c7": {
     "playerId": "13d621111a0978799ebb9f6b4ea285c7",
     "displayName": "Other",
@@ -283,6 +360,7 @@
           {
             "displayName": "Other",
             "medals": {},
+            "medalsKnown": true,
             "metricStatus": {
               "combat.damage": "known",
               "combat.deaths": "known",
@@ -295,11 +373,13 @@
               "combat.kills": 2,
               "experience.xp": 1200
             },
+            "playerId": "13d621111a0978799ebb9f6b4ea285c7",
             "team": null
           },
           {
             "displayName": "Rénée",
             "medals": {},
+            "medalsKnown": true,
             "metricStatus": {
               "combat.damage": "known",
               "combat.deaths": "known",
@@ -312,6 +392,7 @@
               "combat.kills": 2,
               "experience.xp": 1200
             },
+            "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
             "team": null
           }
         ],

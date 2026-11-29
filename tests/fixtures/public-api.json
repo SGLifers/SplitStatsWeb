@@ -1,5 +1,19 @@
 {
-  "seasons": {"active": "initial", "seasons": [{"id": "initial", "label": "Initial season", "active": true}]},
+  "site-config.json": {
+    "apiUrl": "https://example.test/"
+  },
+  "seasons": {
+    "active": "initial",
+    "seasons": [
+      {
+        "id": "initial",
+        "label": "Initial season",
+        "from": null,
+        "to": null,
+        "active": true
+      }
+    ]
+  },
   "metrics": {
     "metrics": [
       {
@@ -46,7 +60,7 @@
       },
       {
         "key": "objective.hill_time",
-        "label": "Hill time",
+        "label": "Hill time (unit unverified)",
         "unit": "unverified",
         "available": false
       },
@@ -61,8 +75,9 @@
   "modes": {
     "modes": [
       {
-        "id": "community~domination~unknown",
+        "id": "season#initial~domination~unknown",
         "mode": "domination",
+        "modeLabel": "Domination",
         "rulesScope": "unknown"
       }
     ]
@@ -73,30 +88,150 @@
         "coveredMatches": 1,
         "displayName": "Rénée",
         "eligibleMatches": 1,
-        "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+        "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
         "rank": 1,
         "value": 1
+      },
+      {
+        "coveredMatches": 1,
+        "displayName": "Other",
+        "eligibleMatches": 1,
+        "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+        "rank": 2,
+        "value": 0
       }
     ],
     "nextCursor": null,
     "available": true,
     "metric": "medals.total",
     "computedAt": "2026-11-26T12:00:00+00:00",
-    "dataRevision": "af0df99b9da2ccbf2113"
+    "dataRevision": "1da291a598c72e9aa310"
   },
-  "players": {
-    "players": [
+  "matches": {
+    "matches": [
       {
-        "playerId": "3f9075b95c2926f38913352a3cd9caf5",
-        "displayName": "Rénée"
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "endedAt": null,
+        "id": "099e3c16e8319580022e1b11f858f066",
+        "map": "Abyss",
+        "mode": "domination",
+        "modeLabel": "Domination",
+        "players": [
+          {
+            "displayName": "Other",
+            "medals": {},
+            "medalsKnown": true,
+            "metricStatus": {},
+            "metrics": {},
+            "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+            "team": null
+          },
+          {
+            "displayName": "Rénée",
+            "medals": {
+              "MD_Defender": 1
+            },
+            "medalsKnown": true,
+            "metricStatus": {},
+            "metrics": {},
+            "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
+            "team": null
+          }
+        ],
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "rulesScope": "unknown",
+        "scope": "community",
+        "seasonId": "initial",
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "sources": [
+          "game_log"
+        ]
       }
-    ]
+    ],
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "1da291a598c72e9aa310"
   },
-  "players/3f9075b95c2926f38913352a3cd9caf5": {
-    "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+  "medals": {
+    "medals": [
+      {
+        "count": 1,
+        "key": "MD_Defender",
+        "leaders": [
+          {
+            "displayName": "Rénée",
+            "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
+            "rank": 1,
+            "value": 1
+          }
+        ],
+        "playerCount": 1
+      }
+    ],
+    "scope": "community",
+    "period": "all_time",
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "1da291a598c72e9aa310"
+  },
+  "players/13d621111a0978799ebb9f6b4ea285c7": {
+    "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+    "displayName": "Other",
+    "totals": {
+      "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+      "totals": {
+        "matches": 1,
+        "medals.total": 0
+      },
+      "coverage": {
+        "matches": 1,
+        "medals.total": 1
+      },
+      "medals": {},
+      "pairKills": 0,
+      "pairDeaths": 0,
+      "pairMatches": 0,
+      "computedAt": "2026-11-26T12:00:00+00:00",
+      "displayName": "Other"
+    },
+    "dataRevision": "1da291a598c72e9aa310",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "players/13d621111a0978799ebb9f6b4ea285c7/matches": {
+    "matches": [
+      {
+        "id": "099e3c16e8319580022e1b11f858f066",
+        "mode": "domination",
+        "modeLabel": "Domination",
+        "rulesScope": "unknown",
+        "map": "Abyss",
+        "endedAt": null,
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "sources": [
+          "game_log"
+        ],
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "scope": "community",
+        "seasonId": "initial",
+        "metrics": {
+          "matches": 1,
+          "medals.total": 0
+        },
+        "medals": {},
+        "metricStatus": {},
+        "displayName": "Other",
+        "pair": null
+      }
+    ],
+    "dataRevision": "1da291a598c72e9aa310",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "players/b4b8d29a05f49ff1e42a1ecc814c3b9d": {
+    "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
     "displayName": "Rénée",
     "totals": {
-      "playerId": "3f9075b95c2926f38913352a3cd9caf5",
+      "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
       "totals": {
         "matches": 1,
         "medals.total": 1
@@ -114,16 +249,17 @@
       "computedAt": "2026-11-26T12:00:00+00:00",
       "displayName": "Rénée"
     },
-    "dataRevision": "af0df99b9da2ccbf2113",
+    "dataRevision": "1da291a598c72e9aa310",
     "computedAt": "2026-11-26T12:00:00+00:00"
   },
-  "players/3f9075b95c2926f38913352a3cd9caf5/matches": {
+  "players/b4b8d29a05f49ff1e42a1ecc814c3b9d/matches": {
     "matches": [
       {
         "id": "099e3c16e8319580022e1b11f858f066",
         "mode": "domination",
+        "modeLabel": "Domination",
         "rulesScope": "unknown",
-        "map": "/Game/Maps/Abyss",
+        "map": "Abyss",
         "endedAt": null,
         "receivedAt": "2026-11-26T12:00:00+00:00",
         "clockStatus": "unverified",
@@ -133,6 +269,7 @@
         ],
         "sortTime": "2026-11-26T12:00:00+00:00",
         "scope": "community",
+        "seasonId": "initial",
         "metrics": {
           "matches": 1,
           "medals.total": 1
@@ -145,32 +282,45 @@
         "pair": null
       }
     ],
-    "dataRevision": "af0df99b9da2ccbf2113",
+    "dataRevision": "1da291a598c72e9aa310",
     "computedAt": "2026-11-26T12:00:00+00:00"
   },
-  "modes/community~domination~unknown/matches": {
+  "modes/season#initial~domination~unknown/matches": {
     "matches": [
       {
         "clockStatus": "unverified",
         "completion": "complete",
         "endedAt": null,
         "id": "099e3c16e8319580022e1b11f858f066",
-        "map": "/Game/Maps/Abyss",
+        "map": "Abyss",
         "mode": "domination",
+        "modeLabel": "Domination",
         "players": [
+          {
+            "displayName": "Other",
+            "medals": {},
+            "medalsKnown": true,
+            "metricStatus": {},
+            "metrics": {},
+            "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+            "team": null
+          },
           {
             "displayName": "Rénée",
             "medals": {
               "MD_Defender": 1
             },
+            "medalsKnown": true,
             "metricStatus": {},
             "metrics": {},
+            "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
             "team": null
           }
         ],
         "receivedAt": "2026-11-26T12:00:00+00:00",
         "rulesScope": "unknown",
         "scope": "community",
+        "seasonId": "initial",
         "sortTime": "2026-11-26T12:00:00+00:00",
         "sources": [
           "game_log"
@@ -178,9 +328,6 @@
       }
     ],
     "computedAt": "2026-11-26T12:00:00+00:00",
-    "dataRevision": "af0df99b9da2ccbf2113"
-  },
-  "site-config.json": {
-    "apiUrl": "https://stats.example.test"
+    "dataRevision": "1da291a598c72e9aa310"
   }
 }

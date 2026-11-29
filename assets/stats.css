@@ -384,3 +384,53 @@ footer {
     transition: none;
   }
 }
+
+.notice:empty, .search-results:empty { display: none; }
+.match-list, .medal-list { display: grid; gap: 10px; }
+.match-list-head, .match-row { display: grid; grid-template-columns: minmax(0, 1.8fr) .5fr minmax(170px, 1fr); align-items: center; gap: 22px; }
+.match-list-head, .medal-list-head { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 0 24px 14px 42px; }
+.match-item, .medal-item { padding: 0; border: 1px solid var(--line); border-radius: 10px; background: rgb(20 24 49 / .85); overflow: hidden; }
+.match-row, .medal-row { position: relative; padding: 20px 24px 20px 42px; list-style: none; }
+.match-row::-webkit-details-marker, .medal-row::-webkit-details-marker { display: none; }
+.match-row::before, .medal-row::before { content: "›"; position: absolute; left: 18px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--gold); }
+.match-item[open] > .match-row::before, .medal-item[open] > .medal-row::before { transform: translateY(-50%) rotate(90deg); }
+.match-row:hover, .medal-row:hover, .match-item[open] > .match-row, .medal-item[open] > .medal-row { background: #242641; }
+.match-item[open], .medal-item[open] { border-color: #706389; }
+.match-heading { display: grid; gap: 3px; min-width: 0; }
+.match-heading strong { font-size: 1.05rem; }
+.match-heading .subtle, .match-players, .match-date { font-size: .82rem; }
+.match-date { color: var(--muted); text-align: right; }
+.match-detail, .medal-detail { padding: 2px 22px 20px; border-top: 1px solid var(--line); }
+.match-detail p, .medal-detail p { font-size: .82rem; }
+.scoreboard-table { min-width: 620px; }
+.scoreboard-table th, .scoreboard-table td { text-align: right; font-variant-numeric: tabular-nums; }
+.scoreboard-table th:first-child, .scoreboard-table td:first-child { text-align: left; min-width: 180px; }
+.scoreboard-table th { padding-top: 14px; }
+.scoreboard-table td { font-size: .86rem; }
+.player-link { overflow-wrap: anywhere; }
+.period-badge { display: inline-block; vertical-align: middle; color: var(--gold); background: #302a39; border: 1px solid #5c4b3a; border-radius: 5px; padding: 4px 8px; margin-left: 8px; font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
+.medals-section { margin-top: 44px; }
+.medal-list-head, .medal-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) .4fr; align-items: center; gap: 24px; }
+.medal-list-head span:last-child, .medal-count { text-align: right; }
+.medal-leader { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.medal-count { color: var(--gold); font-size: 1.15rem; font-weight: 700; }
+.medal-player { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.medal-player:last-child { border: 0; }
+.season-standings { margin-top: 25px; border-bottom: 1px solid var(--line); }
+.season-standings > summary { color: var(--muted); font-weight: 600; }
+.season-standings[open] { padding-bottom: 24px; }
+.back-link { display: inline-block; margin-bottom: 26px; font-size: .9rem; }
+.total-card { padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.personal-medals { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.personal-medal { display: flex; justify-content: space-between; gap: 20px; padding: 18px 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.personal-medal strong { color: var(--gold); }
+@media (max-width: 600px) {
+  .match-list-head { display: none; }
+  .match-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding-right: 16px; }
+  .match-date { grid-column: 1 / -1; text-align: left; }
+  .match-detail { padding-inline: 14px; }
+  .medal-list-head, .medal-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr) auto; gap: 12px; padding-right: 14px; }
+  .medal-row strong { font-size: .9rem; }
+  .medal-leader { font-size: .75rem; }
+  .total-card { padding: 16px; }
+}

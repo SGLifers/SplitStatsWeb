@@ -64,3 +64,23 @@ export function serviceRoot(value) {
     throw new Error("Invalid statistics service configuration.");
   return url.href;
 }
+
+const medalNames = {
+  MD_FirstBlood: "First Blood", MD_Multikill_5: "5x Multikill", MD_Multikill_4: "4x Multikill",
+  MD_Multikill_3: "3x Multikill", MD_Multikill_2: "2x Multikill", MD_Killstreak_15: "15 Killstreak",
+  MD_Killstreak_10: "10 Killstreak", MD_Killstreak_5: "5 Killstreak", MD_KillStreak_EndStreak: "Ended Killstreak",
+  MD_AvengerKill: "Avenger", MD_RevengeKill: "Revenge", MD_ComebackKill: "Comeback Kill",
+  MD_LowHealthKill: "Low Health Kill", MD_LongDistanceKill: "Long Distance Kill", MD_PortalFlankKill: "Portal Flank Kill",
+  MD_ThroughPortalKill: "Through Portal Kill", MD_SavedAlly: "Saved Ally", MD_GraveKill: "Grave Kill",
+  MD_SuicideKill: "Suicide Kill", MD_CapturePoints_Capture: "Point Capture", MD_Defender: "Defender",
+};
+export function medalLabel(key) {
+  return medalNames[key] || key.replace(/^MD_/, "").replaceAll("_", " ").replace(/([a-z])([A-Z])/g, "$1 $2");
+}
+export function sortedMedals(rows) {
+  const order = Object.keys(medalNames);
+  return [...rows].sort((a, b) => {
+    const ai = order.indexOf(a.key), bi = order.indexOf(b.key);
+    return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi) || medalLabel(a.key).localeCompare(medalLabel(b.key));
+  });
+}

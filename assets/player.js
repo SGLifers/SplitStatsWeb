@@ -1,5 +1,5 @@
 import { metricLabel, number, knownTotal } from "./model.js";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261128-public-names";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

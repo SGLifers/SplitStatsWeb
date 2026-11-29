@@ -36,6 +36,20 @@ def prepare():
     for board in boards:
         assert [r['rank'] for r in board['rows']] == list(range(1,len(board['rows'])+1))
         assert [r['value'] for r in board['rows']] == sorted((r['value'] for r in board['rows']), reverse=True)
+    manifest_path = ROOT / 'sources/ranked/p2p-identities.json'
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        assert manifest['schemaVersion'] == 1 and manifest['sourceSha256'] == hashlib.sha256(raw).hexdigest()
+        rows = {(board['id'],row['rank']):row for board in boards for row in board['rows']}
+        seen = set()
+        for link in manifest['links']:
+            slot = (link['board'],link['rank'])
+            assert slot not in seen and slot in rows
+            seen.add(slot)
+            row = rows[slot]
+            assert (row['displayName'],row['value']) == (link['displayName'],link['value'])
+            assert re.fullmatch(r'[a-f0-9]{32}',link['playerId'])
+            row['playerId'] = link['playerId']
     return {'schemaVersion':1, 'source':{'kind':'manual', 'providedOn':'2026-11-29',
             'file':SOURCE.name, 'sha256':hashlib.sha256(raw).hexdigest()}, 'boards':boards}
 

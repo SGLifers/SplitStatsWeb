@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "sourceSha256": "afe5a646a957881b48b6e555e2fb3cd1175bf2f1575c5b41ea0fcd0e8c493d1a",
+  "links": [
+    {
+      "board": "points",
+      "rank": 1,
+      "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+      "value": 848532,
+      "playerId": "e2dfc1d0bb5e494859ac2f7efc9d60c4"
+    },
+    {
+      "board": "points",
+      "rank": 2,
+      "displayName": "Cass",
+      "value": 762044,
+      "playerId": "e709ac75c522da95a75679598d55653b"
+    },
+    {
+      "board": "points",
+      "rank": 3,
+      "displayName": "cowchaser",
+      "value": 665811,
+      "playerId": "0690e4daca106393b6421358e5e347c6"
+    },
+    {
+      "board": "points",
+      "rank": 4,
+      "displayName": "𝑀♡𝓁𝓁𝒾𝑒 💜",
+      "value": 337642,
+      "playerId": "923e7debae12d2070b5a4d52aaf5921e"
+    },
+    {
+      "board": "points",
+      "rank": 5,
+      "displayName": "Limpusaurus",
+      "value": 314625,
+      "playerId": "98b1118121f619f9fb73e580d257e246"
+    },
+    {
+      "board": "points",
+      "rank": 6,
+      "displayName": "J0gabonito",
+      "value": 295441,
+      "playerId": "6c6520e5ffe9497285ae8360bf4f535c"
+    },
+    {
+      "board": "points",
+      "rank": 7,
+      "displayName": "Brooke💕",
+      "value": 272458,
+      "playerId": "f307f2314c339855519231a767bdd857"
+    },
+    {
+      "board": "points",
+      "rank": 8,
+      "displayName": "PlipPlop",
+      "value": 209789,
+      "playerId": "0fa3de0b5b960ed2ffd48b275189de8e"
+    },
+    {
+      "board": "points",
+      "rank": 10,
+      "displayName": "Gingy",
+      "value": 138518,
+      "playerId": "b24df285b3f8ae56e337e07c9ac7a662"
+    },
+    {
+      "board": "points",
+      "rank": 11,
+      "displayName": "glib",
+      "value": 135026,
+      "playerId": "e55c4ad4222e56b076d1bb9da02cde90"
+    },
+    {
+      "board": "points",
+      "rank": 12,
+      "displayName": "Sinister",
+      "value": 113563,
+      "playerId": "dd2b1964e08256bd0b4280c65417dbc4"
+    },
+    {
+      "board": "points",
+      "rank": 13,
+      "displayName": "Sublimetoast",
+      "value": 111385,
+      "playerId": "81282b7bb028c77d85e62eecb7a908ab"
+    },
+    {
+      "board": "points",
+      "rank": 14,
+      "displayName": "relinquish",
+      "value": 87290,
+      "playerId": "f94b8402465dc15c6750bb5568626e54"
+    },
+    {
+      "board": "points",
+      "rank": 15,
+      "displayName": "Zedstein",
+      "value": 82935,
+      "playerId": "701f8f9e149f1c63b5d0fbba3589e122"
+    },
+    {
+      "board": "points",
+      "rank": 16,
+      "displayName": "Potato Bot 9000",
+      "value": 69034,
+      "playerId": "8fb6a0b0fab2f8b4737ae662acdf9454"
+    },
+    {
+      "board": "points",
+      "rank": 17,
+      "displayName": "El duderino539",
+      "value": 65954,
+      "playerId": "4924b44576b5c2db8278d631ca248e1d"
+    },
+    {
+      "board": "points",
+      "rank": 18,
+      "displayName": "Cheeze0666",
+      "value": 65539,
+      "playerId": "754f2a0bd4d90705b763d159da3261d0"
+    },
+    {
+      "board": "points",
+      "rank": 19,
+      "displayName": "𝓟𝓵𝓪𝓲𝔃100𝓥𝓡 ≽^•⩊•^≼",
+      "value": 62160,
+      "playerId": "322c944cd98f15cbbb3b72238ab3865c"
+    },
+    {
+      "board": "points",
+      "rank": 20,
+      "displayName": "wgrid93",
+      "value": 49203,
+      "playerId": "6c2d0fde992ed54e9b99e4924470c506"
+    },
+    {
+      "board": "points",
+      "rank": 21,
+      "displayName": "Docile",
+      "value": 48813,
+      "playerId": "b4325e56aed66f589653e1db13ec38f5"
+    },
+    {
+      "board": "points",
+      "rank": 22,
+      "displayName": "dubl",
+      "value": 41805,
+      "playerId": "7c7ebd6ae3666e3463394edace4fae69"
+    },
+    {
+      "board": "points",
+      "rank": 23,
+      "displayName": "𝒁𝟑𝒓𝒐ᶻ³",
+      "value": 40611,
+      "playerId": "1cdd0eed983e51b9eb2b7c4e5c1bcde4"
+    },
+    {
+      "board": "points",
+      "rank": 25,
+      "displayName": "TTV_KNOT_4_LONG",
+      "value": 38671,
+      "playerId": "5384f37e6c1cda7eb2d2543199d853b3"
+    },
+    {
+      "board": "points",
+      "rank": 26,
+      "displayName": "DemureSouls",
+      "value": 34399,
+      "playerId": "45989405ed073d93d07f0d9e275b5eb7"
+    },
+    {
+      "board": "points",
+      "rank": 27,
+      "displayName": "Rockant",
+      "value": 34005,
+      "playerId": "6aa6178857003e133a9c55d8a8c874c9"
+    },
+    {
+      "board": "points",
+      "rank": 28,
+      "displayName": "naughtabot",
+      "value": 30824,
+      "playerId": "eeab332b2fa1b6cbd35e1514c087c4c5"
+    },
+    {
+      "board": "points",
+      "rank": 29,
+      "displayName": "hodomania",
+      "value": 27972,
+      "playerId": "454f1924aab9a12b06a27eddd5f6f7a6"
+    },
+    {
+      "board": "points",
+      "rank": 30,
+      "displayName": "Maxmixen54",
+      "value": 27972,
+      "playerId": "5190d1ced595943d81eb3d95b3846da9"
+    },
+    {
+      "board": "points",
+      "rank": 31,
+      "displayName": "Angelos",
+      "value": 24780,
+      "playerId": "1212ff1c16e29999ae784c3180e06524"
+    },
+    {
+      "board": "points",
+      "rank": 32,
+      "displayName": "Kr33d",
+      "value": 19654,
+      "playerId": "3bb895a7f58d5534ce07e83b7f275277"
+    },
+    {
+      "board": "points",
+      "rank": 33,
+      "displayName": "Retrobass272",
+      "value": 17508,
+      "playerId": "28d9e3839a31c1446fc7adc6c786889f"
+    },
+    {
+      "board": "points",
+      "rank": 34,
+      "displayName": "CrAzY-x-VeNoM",
+      "value": 16283,
+      "playerId": "9664a604136d40fd042b4b13eb2c6e14"
+    },
+    {
+      "board": "points",
+      "rank": 36,
+      "displayName": "Maria🌸",
+      "value": 11558,
+      "playerId": "955dc89e4f524226126efa9d03052cfd"
+    },
+    {
+      "board": "points",
+      "rank": 37,
+      "displayName": "FatalAbyss",
+      "value": 10720,
+      "playerId": "52ea80111bd1ea3a5f4ae268b36ce8a9"
+    },
+    {
+      "board": "points",
+      "rank": 38,
+      "displayName": "Only1Pump7790",
+      "value": 10584,
+      "playerId": "4dee822bad3a2a4c4243e1204c578bb5"
+    },
+    {
+      "board": "points",
+      "rank": 39,
+      "displayName": "Oxed",
+      "value": 9673,
+      "playerId": "9101b678746ef3200b22588b85170fa1"
+    },
+    {
+      "board": "points",
+      "rank": 40,
+      "displayName": "gingy alt",
+      "value": 5488,
+      "playerId": "d0a41ed2185d955fac994733cc032157"
+    },
+    {
+      "board": "points",
+      "rank": 42,
+      "displayName": "Cass Alt",
+      "value": 0,
+      "playerId": "4e5c099b6db9af82c9f96b13e0b74763"
+    },
+    {
+      "board": "points",
+      "rank": 43,
+      "displayName": "Kalvaxus",
+      "value": 0,
+      "playerId": "cbef6fc4cefb320f69b58fcddaa0d9a4"
+    },
+    {
+      "board": "teams",
+      "rank": 1,
+      "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+      "value": 9517,
+      "playerId": "e2dfc1d0bb5e494859ac2f7efc9d60c4"
+    },
+    {
+      "board": "teams",
+      "rank": 2,
+      "displayName": "glib",
+      "value": 5873,
+      "playerId": "e55c4ad4222e56b076d1bb9da02cde90"
+    },
+    {
+      "board": "teams",
+      "rank": 3,
+      "displayName": "Cass",
+      "value": 5827,
+      "playerId": "e709ac75c522da95a75679598d55653b"
+    },
+    {
+      "board": "teams",
+      "rank": 5,
+      "displayName": "cowchaser",
+      "value": 5289,
+      "playerId": "0690e4daca106393b6421358e5e347c6"
+    },
+    {
+      "board": "teams",
+      "rank": 6,
+      "displayName": "Brooke💕",
+      "value": 4711,
+      "playerId": "f307f2314c339855519231a767bdd857"
+    },
+    {
+      "board": "teams",
+      "rank": 7,
+      "displayName": "Sinister",
+      "value": 4493,
+      "playerId": "dd2b1964e08256bd0b4280c65417dbc4"
+    },
+    {
+      "board": "teams",
+      "rank": 8,
+      "displayName": "𝑀♡𝓁𝓁𝒾𝑒 💜",
+      "value": 4462,
+      "playerId": "923e7debae12d2070b5a4d52aaf5921e"
+    },
+    {
+      "board": "teams",
+      "rank": 9,
+      "displayName": "Limpusaurus",
+      "value": 3936,
+      "playerId": "98b1118121f619f9fb73e580d257e246"
+    },
+    {
+      "board": "teams",
+      "rank": 10,
+      "displayName": "J0gabonito",
+      "value": 3436,
+      "playerId": "6c6520e5ffe9497285ae8360bf4f535c"
+    },
+    {
+      "board": "teams",
+      "rank": 11,
+      "displayName": "Gingy",
+      "value": 3328,
+      "playerId": "b24df285b3f8ae56e337e07c9ac7a662"
+    },
+    {
+      "board": "duels",
+      "rank": 1,
+      "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+      "value": 9986,
+      "playerId": "e2dfc1d0bb5e494859ac2f7efc9d60c4"
+    },
+    {
+      "board": "duels",
+      "rank": 2,
+      "displayName": "J0gabonito",
+      "value": 9438,
+      "playerId": "6c6520e5ffe9497285ae8360bf4f535c"
+    },
+    {
+      "board": "duels",
+      "rank": 3,
+      "displayName": "relinquish",
+      "value": 8600,
+      "playerId": "f94b8402465dc15c6750bb5568626e54"
+    },
+    {
+      "board": "duels",
+      "rank": 4,
+      "displayName": "Docile",
+      "value": 7651,
+      "playerId": "b4325e56aed66f589653e1db13ec38f5"
+    },
+    {
+      "board": "duels",
+      "rank": 5,
+      "displayName": "𝓟𝓵𝓪𝓲𝔃100𝓥𝓡 ≽^•⩊•^≼",
+      "value": 6882,
+      "playerId": "322c944cd98f15cbbb3b72238ab3865c"
+    },
+    {
+      "board": "duels",
+      "rank": 6,
+      "displayName": "𝒁𝟑𝒓𝒐ᶻ³",
+      "value": 6713,
+      "playerId": "1cdd0eed983e51b9eb2b7c4e5c1bcde4"
+    },
+    {
+      "board": "duels",
+      "rank": 7,
+      "displayName": "TTV_KNOT_4_LONG",
+      "value": 6421,
+      "playerId": "5384f37e6c1cda7eb2d2543199d853b3"
+    },
+    {
+      "board": "duels",
+      "rank": 8,
+      "displayName": "DemureSouls",
+      "value": 6024,
+      "playerId": "45989405ed073d93d07f0d9e275b5eb7"
+    },
+    {
+      "board": "duels",
+      "rank": 9,
+      "displayName": "cowchaser",
+      "value": 5769,
+      "playerId": "0690e4daca106393b6421358e5e347c6"
+    },
+    {
+      "board": "duels",
+      "rank": 10,
+      "displayName": "Cass",
+      "value": 5661,
+      "playerId": "e709ac75c522da95a75679598d55653b"
+    },
+    {
+      "board": "duels",
+      "rank": 11,
+      "displayName": "wgrid93",
+      "value": 5378,
+      "playerId": "6c2d0fde992ed54e9b99e4924470c506"
+    },
+    {
+      "board": "duels",
+      "rank": 12,
+      "displayName": "Sublimetoast",
+      "value": 5065,
+      "playerId": "81282b7bb028c77d85e62eecb7a908ab"
+    },
+    {
+      "board": "duels",
+      "rank": 13,
+      "displayName": "glib",
+      "value": 4988,
+      "playerId": "e55c4ad4222e56b076d1bb9da02cde90"
+    },
+    {
+      "board": "duels",
+      "rank": 14,
+      "displayName": "Zedstein",
+      "value": 4942,
+      "playerId": "701f8f9e149f1c63b5d0fbba3589e122"
+    },
+    {
+      "board": "duels",
+      "rank": 15,
+      "displayName": "PlipPlop",
+      "value": 4310,
+      "playerId": "0fa3de0b5b960ed2ffd48b275189de8e"
+    },
+    {
+      "board": "duels",
+      "rank": 16,
+      "displayName": "naughtabot",
+      "value": 4251,
+      "playerId": "eeab332b2fa1b6cbd35e1514c087c4c5"
+    },
+    {
+      "board": "duels",
+      "rank": 17,
+      "displayName": "dubl",
+      "value": 3836,
+      "playerId": "7c7ebd6ae3666e3463394edace4fae69"
+    },
+    {
+      "board": "duels",
+      "rank": 19,
+      "displayName": "𝑀♡𝓁𝓁𝒾𝑒 💜",
+      "value": 2876,
+      "playerId": "923e7debae12d2070b5a4d52aaf5921e"
+    },
+    {
+      "board": "duels",
+      "rank": 20,
+      "displayName": "Limpusaurus",
+      "value": 2153,
+      "playerId": "98b1118121f619f9fb73e580d257e246"
+    },
+    {
+      "board": "duels",
+      "rank": 21,
+      "displayName": "El duderino539",
+      "value": 2033,
+      "playerId": "4924b44576b5c2db8278d631ca248e1d"
+    },
+    {
+      "board": "duels",
+      "rank": 22,
+      "displayName": "Brooke💕",
+      "value": 1173,
+      "playerId": "f307f2314c339855519231a767bdd857"
+    },
+    {
+      "board": "duels",
+      "rank": 23,
+      "displayName": "Cheeze0666",
+      "value": -90,
+      "playerId": "754f2a0bd4d90705b763d159da3261d0"
+    },
+    {
+      "board": "duels",
+      "rank": 24,
+      "displayName": "Gingy",
+      "value": -628,
+      "playerId": "b24df285b3f8ae56e337e07c9ac7a662"
+    },
+    {
+      "board": "ffa",
+      "rank": 1,
+      "displayName": "ʕ'•ᴥ•ʔYimmᵘʷᵘ雑魚",
+      "value": 6941,
+      "playerId": "e2dfc1d0bb5e494859ac2f7efc9d60c4"
+    }
+  ]
+}

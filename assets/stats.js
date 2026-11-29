@@ -1,8 +1,8 @@
-import { rankedDefinitions, loadRanked } from './ranked.js?v=20261129-ranked';
-import { renderTournament } from './tournaments.js?v=20261129-ranked';
-import { number, medalLabel } from './model.js?v=20261129-ranked';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-ranked';
-import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-ranked';
+import { rankedDefinitions, loadRanked } from './ranked.js?v=20261129-ranked-links';
+import { renderTournament } from './tournaments.js?v=20261129-ranked-links';
+import { number, medalLabel } from './model.js?v=20261129-ranked-links';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-ranked-links';
+import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-ranked-links';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -142,7 +142,7 @@ async function rankedView(request, force) {
   }
   const definition=rankedDefinitions.find(def=>def.id===state.rankedStat);
   const board=state.rankedData.boards.find(board=>board.id===definition.id);
-  state.archived=true;state.rows=board.rows;state.cursor=null;
+  state.archived=false;state.rows=board.rows;state.cursor=null;
   $('board-title').textContent=definition.label;$('value-heading').textContent=definition.valueLabel;
   $('ranking-caption').textContent=`P2P ranked · ${definition.label}`;
   $('board-updated').textContent=updatedAt(state.rankedData.updatedAt);

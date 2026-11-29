@@ -1,5 +1,6 @@
-import { metricLabel, number, knownTotal } from "./model.js?v=20261129-ranked";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-ranked";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261129-ranked-links';
+import { metricLabel, number, knownTotal } from "./model.js?v=20261129-ranked-links";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-ranked-links";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -54,8 +55,23 @@ $("period").addEventListener("change", () => {
   history.replaceState(null, "", url);
   refresh();
 });
+function renderRankedProfile(data) {
+  const target=$('player-ranked');target.replaceChildren();
+  for(const definition of rankedDefinitions) {
+    const rows=data.boards.find(board=>board.id===definition.id)?.rows || [];
+    for(const row of rows.filter(row=>row.playerId===playerId)) {
+      if($('player-name').textContent==='Player stats') { $('player-name').textContent=row.displayName;document.title=row.displayName+' · SplitStats'; }
+      const card=el('div',undefined,'total-card');
+      card.append(el('div',definition.label,'total-label'),el('div',number(row.value),'total-value'),el('div',`Rank ${row.rank}`,'total-coverage'));
+      target.append(card);
+    }
+  }
+  $('ranked-profile').hidden=!target.children.length;
+}
 async function initialize() {
   if (!/^[a-zA-Z0-9_-]{1,96}$/.test(playerId || "")) { status("Choose a player from the leaderboards.", true); $("refresh").disabled = true; return; }
+  // Ranked data loads independently; a ranking identity may have no matches yet.
+  loadRanked().then(renderRankedProfile).catch(()=>{});
   try {
     root = await loadService();
     if (!root) { status("Community stats are not connected yet."); $("refresh").disabled = true; return; }

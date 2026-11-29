@@ -23,3 +23,12 @@ test('configured HTTPS API uses the same ranked contract and sends no credential
    assert.equal(calls[1].url,'https://api.example.test/ranked');assert.equal(calls[1].options.credentials,'omit');assert.equal(calls[1].options.cache,'reload');
  } finally {globalThis.fetch=beforeFetch;if(beforeLocation===undefined)delete globalThis.location;else globalThis.location=beforeLocation;}
 });
+
+
+test('ranked identities require explicit valid public IDs rather than name inference',()=>{
+ const data=normalizeRanked(snapshot),points=data.boards[0].rows;
+ assert.ok(points[31].playerId);assert.equal(points[34].playerId,undefined);
+ assert.equal(new Set(data.boards.flatMap(b=>b.rows.map(r=>r.playerId).filter(Boolean))).size,39);
+ const invalid=structuredClone(snapshot);invalid.boards[0].rows[0].playerId='1566111408989409312';
+ assert.throws(()=>normalizeRanked(invalid));
+});

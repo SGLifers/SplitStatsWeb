@@ -1,5 +1,6 @@
 // Public ranked-data contract. A configured API can replace the manual JSON
-// source without changing the leaderboard view or joining names to identities.
+// source without changing the leaderboard view. Identity links are explicit,
+// reviewed public player IDs; names alone never establish a link.
 export const rankedDefinitions = [
   {id:'points',label:'Points',valueLabel:'Points'},
   {id:'teams',label:'Teams',valueLabel:'Score'},
@@ -19,7 +20,8 @@ export function normalizeRanked(data) {
         || row.displayName.length>256 || !Number.isSafeInteger(row.value))throw new Error('Invalid ranked row.');
       rank=row.rank;
       // Keep supplied ranks and duplicate names; names do not prove identity.
-      return {rank:row.rank,displayName:row.displayName,value:row.value};
+      if(row.playerId!==undefined && (typeof row.playerId!=='string' || !/^[a-f0-9]{32}$/.test(row.playerId)))throw new Error('Invalid ranked player link.');
+      return {rank:row.rank,displayName:row.displayName,value:row.value,...(row.playerId?{playerId:row.playerId}:{})};
     });
     return {id:board.id,rows};
   });

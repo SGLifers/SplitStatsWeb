@@ -22,5 +22,21 @@ class RankedSnapshotTests(unittest.TestCase):
             if name.endswith(')'):
                 row['displayName'],annotation=name.rsplit(' (',1);row['annotation']=annotation[:-1]
             rows.append(row)
-        self.assertEqual({b['id']:b['rows'] for b in prepared['boards']},expected)
+        self.assertEqual({b['id']:[{k:v for k,v in r.items() if k!='playerId'} for r in b['rows']] for b in prepared['boards']},expected)
         self.assertEqual([len(b['rows']) for b in prepared['boards']],[43,11,24,1])
+
+
+    def test_review_manifest_is_bound_to_exact_source_rows_and_contains_only_public_ids(self):
+        prepared=json.loads((ROOT/'data/p2p-ranked.json').read_text(encoding='utf-8'))
+        manifest=json.loads((ROOT/'sources/ranked/p2p-identities.json').read_text(encoding='utf-8'))
+        self.assertEqual(manifest['sourceSha256'],prepared['source']['sha256'])
+        rows={(b['id'],r['rank']):r for b in prepared['boards'] for r in b['rows']}
+        self.assertEqual(len(manifest['links']),73)
+        self.assertEqual(len({link['playerId'] for link in manifest['links']}),39)
+        for link in manifest['links']:
+            self.assertEqual(set(link),{'board','rank','displayName','value','playerId'})
+            row=rows[(link['board'],link['rank'])]
+            self.assertEqual((row['displayName'],row['value'],row['playerId']),(link['displayName'],link['value'],link['playerId']))
+            self.assertRegex(row['playerId'],r'^[a-f0-9]{32}$')
+        self.assertNotIn('playerId',rows[('points',35)])
+        for rank in [9,24,41]:self.assertNotIn('playerId',rows[('points',rank)])

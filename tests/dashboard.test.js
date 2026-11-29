@@ -59,7 +59,8 @@ async function mount({ configured = true, native = false, page = "index", id, se
   };
   const moduleCode = async file => (await readFile(file, "utf8")).replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "");
   w.eval(await moduleCode("assets/view.js"));
-  if(page === "index") {w.eval(await moduleCode("assets/tournaments.js"));w.eval(await moduleCode("assets/ranked.js"));}
+  w.eval(await moduleCode("assets/ranked.js"));
+  if(page === "index")w.eval(await moduleCode("assets/tournaments.js"));
   w.eval(await moduleCode(page === "player" ? "assets/player.js" : "assets/stats.js"));
   await pause();
   return { w, dom, calls, fixtures, player };
@@ -506,7 +507,7 @@ test('P2P Ranked offers all four supplied boards without requiring the community
    assert.deepEqual([...d.querySelectorAll('#rankings tr')].map(row=>[...row.children].map(cell=>cell.textContent)),board.rows.map(row=>[String(row.rank),row.displayName,new Intl.NumberFormat('en-US').format(row.value)]));
    assert.equal(new URL(w.location.href).searchParams.get('stat'),board.id);
  }
- assert.equal(d.querySelectorAll('#rankings a').length,0);
+ assert.equal(d.querySelectorAll('#rankings a').length,1);
  assert.equal(calls.some(c=>c.includes('/leaderboards')),false);
  assert.equal(d.getElementById('mode-filter').hidden,true);
  dom.window.close();
@@ -532,5 +533,34 @@ test('a failed ranked snapshot is an error and Refresh retries without fabricati
  const data=JSON.parse(await readFile('data/p2p-ranked.json','utf8')),original=w.fetch;
  w.fetch=async input=>String(input)==='data/p2p-ranked.json'?{ok:true,json:async()=>structuredClone(data)}:original(input);
  d.getElementById('refresh').click();await pause();assert.equal(d.querySelectorAll('#rankings tr').length,43);
+ dom.window.close();
+});
+
+
+test('reviewed ranked identities link to the same player ID while skipped names remain plain text',async()=>{
+ const {w,dom}=await mount({view:'ranked'});const d=w.document;
+ const snapshot=JSON.parse(await readFile('data/p2p-ranked.json','utf8'));
+ const points=snapshot.boards.find(board=>board.id==='points').rows;
+ const rows=[...d.querySelectorAll('#rankings tr')];
+ for(const [i,row] of points.entries()) {
+   const link=rows[i].querySelector('a');
+   if(row.playerId) {assert.ok(link);assert.equal(new URL(link.href).searchParams.get('id'),row.playerId);}
+   else assert.equal(link,null);
+ }
+ assert.ok(rows[31].querySelector('a'));assert.equal(rows[34].querySelector('a'),null);
+ assert.equal(rows[8].querySelector('a'),null);assert.equal(rows[23].querySelector('a'),null);assert.equal(rows[40].querySelector('a'),null);
+ dom.window.close();
+});
+
+test('player pages show only the supplied P2P ranked scores for their reviewed identity',async()=>{
+ const snapshot=JSON.parse(await readFile('data/p2p-ranked.json','utf8'));
+ const member=snapshot.boards[0].rows[0];
+ const {w,dom}=await mount({page:'player',id:member.playerId});const d=w.document;
+ assert.equal(d.getElementById('ranked-profile').hidden,false);
+ assert.equal(d.getElementById('player-name').textContent,member.displayName);
+ assert.equal(d.querySelectorAll('#player-ranked .total-card').length,4);
+ assert.match(d.getElementById('player-ranked').textContent,/Points848,532Rank 1/);
+ assert.match(d.getElementById('player-ranked').textContent,/FFA6,941Rank 1/);
+ assert.equal(d.getElementById('ranked-title').textContent,'Ranked · P2P');
  dom.window.close();
 });

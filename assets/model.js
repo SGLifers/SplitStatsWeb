@@ -7,7 +7,7 @@ export const metricLabel = (key) =>
     "combat.damage": "Damage",
     "experience.xp": "XP",
     "objective.captures": "Captures",
-    "objective.hill_time": "Hill time",
+    "objective.hill_time": "Hill time (unit unverified)",
     "scoreboard.score": "Score",
   })[key] || key;
 export function number(value) {
@@ -21,6 +21,7 @@ export const modeLabel = (value) => ({
   firecracker: "Firecracker", gungame: "Gun Game", hotzone: "Hotzone",
   teabag_confirmed: "Teabag Confirmed", splitball: "Splitball",
   deathmatch: "Deathmatch (variant unknown)", unknown: "Unknown mode",
+  tdm: "Team Deathmatch (variant unknown)", ffa: "FFA Deathmatch (variant unknown)",
 })[value] || value;
 export function mapLabel(value) {
   if (!value?.startsWith("/")) return value || "Unknown map";

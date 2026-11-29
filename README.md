@@ -2,6 +2,8 @@
 
 Frontend-only public SplitGate Lifers dashboard. Community leaderboards, player totals and the latest ten player/gamemode matches come from SplitStatsInfra's public API. The existing Super Sweats KOTH tournament archive remains available independently at `tournaments/super-sweats-koth-2026-10-04/`.
 
+Select a season to view its player totals, gamemode rankings and latest ten matches. Initial season includes all collected community history until an administrator starts another season. Native scoreboard coverage adds XP, kills, deaths and damage for supported TDM/FFA/KOTH/Takedown matches; KOTH Hill Time retains an unverified unit. Unknown values differ from zero. Match details show scoreboard coverage and unmapped labels. Bots do not appear in player totals or recent human rows. Exact loadout/rules variants remain unspecified when the collector cannot establish them.
+
 No backend, cloud credentials, bot tokens or private match archives belong here. The API URL in `site-config.json` is public configuration. It points to the deployed statistics API in us-west-2. A fresh service has no community results until hosts submit matches and administrators link the observed players; the tournament archive remains independently available.
 
 ## Local checks and build

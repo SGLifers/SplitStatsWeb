@@ -1,4 +1,5 @@
 {
+  "seasons": {"active": "initial", "seasons": [{"id": "initial", "label": "Initial season", "active": true}]},
   "metrics": {
     "metrics": [
       {

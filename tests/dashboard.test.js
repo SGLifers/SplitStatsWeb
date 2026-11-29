@@ -4,9 +4,9 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 const pause = () => new Promise((resolve) => setTimeout(resolve, 30));
-async function mount({ configured = true, xss = false } = {}) {
+async function mount({ configured = true, xss = false, native = false } = {}) {
   const fixtures = JSON.parse(
-    await readFile("tests/fixtures/public-api.json", "utf8"),
+    await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"),
   );
   const dom = new JSDOM(await readFile("index.html", "utf8"), {
     url: "https://example.test/SplitStatsWeb/",
@@ -90,5 +90,21 @@ test("unconfigured service still offers the tournament without making API calls"
     /tournament archive/,
   );
   assert.equal(w.document.getElementById("refresh").disabled, true);
+  dom.window.close();
+});
+
+test("native scoreboard stats render season requests, XP, real zero and recent match coverage", async () => {
+  const { w, dom, calls } = await mount({ native: true });
+  const d = w.document;
+  assert.equal(d.getElementById("season").value, "initial");
+  assert.match(d.getElementById("ranking-title").textContent, /Initial season/);
+  assert.ok(![...d.getElementById("metric").options].find(o => o.value === "combat.kills").disabled);
+  d.querySelector("#rankings button").click();
+  await pause();
+  assert.match(d.getElementById("player-totals").textContent, /XP1,200/);
+  assert.match(d.getElementById("player-totals").textContent, /Deaths0/);
+  assert.match(d.getElementById("player-matches").textContent, /Scoreboard: 2 human rows/);
+  const requests = calls.filter(c => c.includes("/v1/stats/") && !c.endsWith("/seasons"));
+  assert.ok(requests.length > 3 && requests.every(c => new URL(c).searchParams.get("season") === "initial"));
   dom.window.close();
 });

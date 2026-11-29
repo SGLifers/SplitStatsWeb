@@ -1,0 +1,338 @@
+{
+  "site-config.json": {
+    "apiUrl": "https://example.test/"
+  },
+  "seasons": {
+    "active": "initial",
+    "seasons": [
+      {
+        "id": "initial",
+        "label": "Initial season",
+        "from": null,
+        "to": null,
+        "active": true
+      }
+    ]
+  },
+  "metrics": {
+    "metrics": [
+      {
+        "key": "matches",
+        "label": "Recorded matches",
+        "unit": "count",
+        "available": true
+      },
+      {
+        "key": "medals.total",
+        "label": "Medals",
+        "unit": "count",
+        "available": true
+      },
+      {
+        "key": "combat.kills",
+        "label": "Kills",
+        "unit": "count",
+        "available": true
+      },
+      {
+        "key": "combat.deaths",
+        "label": "Deaths",
+        "unit": "count",
+        "available": true
+      },
+      {
+        "key": "combat.damage",
+        "label": "Damage",
+        "unit": "points",
+        "available": true
+      },
+      {
+        "key": "experience.xp",
+        "label": "XP",
+        "unit": "points",
+        "available": true
+      },
+      {
+        "key": "objective.captures",
+        "label": "Captures",
+        "unit": "count",
+        "available": false
+      },
+      {
+        "key": "objective.hill_time",
+        "label": "Hill time (unit unverified)",
+        "unit": "unverified",
+        "available": false
+      },
+      {
+        "key": "scoreboard.score",
+        "label": "Score",
+        "unit": "points",
+        "available": false
+      }
+    ]
+  },
+  "modes": {
+    "modes": [
+      {
+        "id": "season#initial~koth~unknown",
+        "mode": "koth",
+        "modeLabel": "King of the Hill",
+        "rulesScope": "unknown"
+      }
+    ]
+  },
+  "leaderboards": {
+    "rows": [
+      {
+        "coveredMatches": 1,
+        "displayName": "Other",
+        "eligibleMatches": 1,
+        "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+        "rank": 1,
+        "value": 0
+      },
+      {
+        "coveredMatches": 1,
+        "displayName": "Rénée",
+        "eligibleMatches": 1,
+        "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
+        "rank": 1,
+        "value": 0
+      }
+    ],
+    "nextCursor": null,
+    "available": true,
+    "metric": "medals.total",
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "d5540bc7a467ff647b45"
+  },
+  "players/13d621111a0978799ebb9f6b4ea285c7": {
+    "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+    "displayName": "Other",
+    "totals": {
+      "playerId": "13d621111a0978799ebb9f6b4ea285c7",
+      "totals": {
+        "matches": 1,
+        "medals.total": 0,
+        "combat.kills": 2,
+        "combat.deaths": 0,
+        "combat.damage": 35,
+        "experience.xp": 1200
+      },
+      "coverage": {
+        "matches": 1,
+        "medals.total": 1,
+        "combat.kills": 1,
+        "combat.deaths": 1,
+        "combat.damage": 1,
+        "experience.xp": 1
+      },
+      "medals": {},
+      "pairKills": 2,
+      "pairDeaths": 0,
+      "pairMatches": 1,
+      "computedAt": "2026-11-26T12:00:00+00:00",
+      "displayName": "Other"
+    },
+    "dataRevision": "d5540bc7a467ff647b45",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "players/13d621111a0978799ebb9f6b4ea285c7/matches": {
+    "matches": [
+      {
+        "id": "446bc39340f2a0b95d1637c8d32e3d0e",
+        "mode": "koth",
+        "modeLabel": "King of the Hill",
+        "rulesScope": "unknown",
+        "map": "Abyss",
+        "endedAt": null,
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "sources": [
+          "game_log",
+          "scoreboard"
+        ],
+        "scoreboard": {
+          "profile": "ue4ss-postgame-v1",
+          "coveredPlayers": 2,
+          "unlinkedRows": 0,
+          "unmappedColumns": []
+        },
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "scope": "community",
+        "seasonId": "initial",
+        "metrics": {
+          "matches": 1,
+          "medals.total": 0,
+          "combat.kills": 2,
+          "combat.deaths": 0,
+          "combat.damage": 35,
+          "experience.xp": 1200
+        },
+        "medals": {},
+        "metricStatus": {
+          "combat.kills": "known",
+          "combat.deaths": "known",
+          "combat.damage": "known",
+          "experience.xp": "known"
+        },
+        "displayName": "Other",
+        "pair": [
+          2,
+          0
+        ]
+      }
+    ],
+    "dataRevision": "d5540bc7a467ff647b45",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "players/b4b8d29a05f49ff1e42a1ecc814c3b9d": {
+    "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
+    "displayName": "Rénée",
+    "totals": {
+      "playerId": "b4b8d29a05f49ff1e42a1ecc814c3b9d",
+      "totals": {
+        "matches": 1,
+        "medals.total": 0,
+        "combat.kills": 2,
+        "combat.deaths": 0,
+        "combat.damage": 35,
+        "experience.xp": 1200
+      },
+      "coverage": {
+        "matches": 1,
+        "medals.total": 1,
+        "combat.kills": 1,
+        "combat.deaths": 1,
+        "combat.damage": 1,
+        "experience.xp": 1
+      },
+      "medals": {},
+      "pairKills": 2,
+      "pairDeaths": 0,
+      "pairMatches": 1,
+      "computedAt": "2026-11-26T12:00:00+00:00",
+      "displayName": "Rénée"
+    },
+    "dataRevision": "d5540bc7a467ff647b45",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "players/b4b8d29a05f49ff1e42a1ecc814c3b9d/matches": {
+    "matches": [
+      {
+        "id": "446bc39340f2a0b95d1637c8d32e3d0e",
+        "mode": "koth",
+        "modeLabel": "King of the Hill",
+        "rulesScope": "unknown",
+        "map": "Abyss",
+        "endedAt": null,
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "sources": [
+          "game_log",
+          "scoreboard"
+        ],
+        "scoreboard": {
+          "profile": "ue4ss-postgame-v1",
+          "coveredPlayers": 2,
+          "unlinkedRows": 0,
+          "unmappedColumns": []
+        },
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "scope": "community",
+        "seasonId": "initial",
+        "metrics": {
+          "matches": 1,
+          "medals.total": 0,
+          "combat.kills": 2,
+          "combat.deaths": 0,
+          "combat.damage": 35,
+          "experience.xp": 1200
+        },
+        "medals": {},
+        "metricStatus": {
+          "combat.kills": "known",
+          "combat.deaths": "known",
+          "combat.damage": "known",
+          "experience.xp": "known"
+        },
+        "displayName": "Rénée",
+        "pair": [
+          2,
+          0
+        ]
+      }
+    ],
+    "dataRevision": "d5540bc7a467ff647b45",
+    "computedAt": "2026-11-26T12:00:00+00:00"
+  },
+  "modes/season#initial~koth~unknown/matches": {
+    "matches": [
+      {
+        "clockStatus": "unverified",
+        "completion": "complete",
+        "endedAt": null,
+        "id": "446bc39340f2a0b95d1637c8d32e3d0e",
+        "map": "Abyss",
+        "mode": "koth",
+        "modeLabel": "King of the Hill",
+        "players": [
+          {
+            "displayName": "Other",
+            "medals": {},
+            "metricStatus": {
+              "combat.damage": "known",
+              "combat.deaths": "known",
+              "combat.kills": "known",
+              "experience.xp": "known"
+            },
+            "metrics": {
+              "combat.damage": 35,
+              "combat.deaths": 0,
+              "combat.kills": 2,
+              "experience.xp": 1200
+            },
+            "team": null
+          },
+          {
+            "displayName": "Rénée",
+            "medals": {},
+            "metricStatus": {
+              "combat.damage": "known",
+              "combat.deaths": "known",
+              "combat.kills": "known",
+              "experience.xp": "known"
+            },
+            "metrics": {
+              "combat.damage": 35,
+              "combat.deaths": 0,
+              "combat.kills": 2,
+              "experience.xp": 1200
+            },
+            "team": null
+          }
+        ],
+        "receivedAt": "2026-11-26T12:00:00+00:00",
+        "rulesScope": "unknown",
+        "scope": "community",
+        "scoreboard": {
+          "coveredPlayers": 2,
+          "profile": "ue4ss-postgame-v1",
+          "unlinkedRows": 0,
+          "unmappedColumns": []
+        },
+        "seasonId": "initial",
+        "sortTime": "2026-11-26T12:00:00+00:00",
+        "sources": [
+          "game_log",
+          "scoreboard"
+        ]
+      }
+    ],
+    "computedAt": "2026-11-26T12:00:00+00:00",
+    "dataRevision": "d5540bc7a467ff647b45"
+  }
+}

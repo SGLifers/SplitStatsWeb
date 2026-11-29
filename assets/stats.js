@@ -8,7 +8,7 @@ import {
   mapLabel,
 } from "./model.js";
 const $ = (id) => document.getElementById(id);
-const state = { root: null, metrics: [], cursor: null, rows: [], request: 0 };
+const state = { root: null, metrics: [], cursor: null, rows: [], request: 0, season: null, seasonRequest: 0, playerRequest: 0 };
 function el(tag, text, cls) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -20,7 +20,9 @@ function status(text, error = false) {
   $("status").classList.toggle("error", error);
 }
 async function api(path) {
-  const response = await fetch(new URL("v1/stats/" + path, state.root), {
+  const url = new URL("v1/stats/" + path, state.root);
+  if (state.season && path !== "seasons") url.searchParams.set("season", state.season);
+  const response = await fetch(url, {
     credentials: "omit",
     redirect: "error",
     signal: AbortSignal.timeout(15000),
@@ -102,6 +104,11 @@ function renderMatches(target, values) {
         `${match.completion} · Sources: ${(match.sources || []).join(", ")} · ${!match.rulesScope || match.rulesScope === "unknown" ? "Rules variant not recorded" : match.rulesScope}`,
       ),
     );
+    if (match.scoreboard) {
+      details.append(el("p", `Scoreboard: ${match.scoreboard.coveredPlayers} human rows matched to game-log participants${match.scoreboard.unlinkedRows ? ` · ${match.scoreboard.unlinkedRows} unmatched rows` : ""}.`));
+      if (match.scoreboard.unmappedColumns?.length)
+        details.append(el("p", `Unmapped columns: ${match.scoreboard.unmappedColumns.join(", ")}. Their values are excluded from totals.`));
+    }
     if (match.metrics) {
       const list = el("ul");
       for (const [key, value] of Object.entries(match.metrics))
@@ -136,7 +143,7 @@ async function refresh(append = false) {
     $("more").hidden = !state.cursor;
     $("value-heading").textContent = metricLabel(metric);
     $("ranking-title").textContent =
-      metricLabel(metric) + " · all collected matches";
+      metricLabel(metric) + " · " + $("season").selectedOptions[0].textContent;
     $("updated").textContent =
       "Updated " + new Date(result.computedAt).toLocaleString();
     status("Coverage shows how many recorded matches supplied each statistic.");
@@ -163,11 +170,13 @@ async function refresh(append = false) {
 }
 async function openPlayer(id) {
   if (!state.root) return;
+  const request = ++state.playerRequest, season = state.season;
   try {
     const [profile, recent] = await Promise.all([
       api("players/" + encodeURIComponent(id)),
       api("players/" + encodeURIComponent(id) + "/matches"),
     ]);
+    if (request !== state.playerRequest || season !== state.season) return;
     $("player-name").textContent = profile.displayName;
     $("player-totals").replaceChildren();
     for (const key of [
@@ -176,6 +185,7 @@ async function openPlayer(id) {
       "combat.kills",
       "combat.deaths",
       "combat.damage",
+      "experience.xp",
     ]) {
       const item = el("div");
       item.append(
@@ -193,7 +203,7 @@ async function openPlayer(id) {
     }
     renderMatches($("player-matches"), recent.matches);
     $("player-coverage").textContent =
-      "Totals include all eligible collected history. Only the latest ten matches are shown.";
+      "Totals cover the selected season. Only the latest ten matches are shown. Objective statistics appear in each gamemode’s rankings and match details.";
     $("player-panel").hidden = false;
     $("player-panel").scrollIntoView({
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -212,9 +222,11 @@ $("search").addEventListener("input", () => {
     document.querySelector(".search-results")?.remove();
     if (!state.root || !$("search").value.trim()) return;
     try {
+      const season = state.season;
       const result = await api(
         "players?" + new URLSearchParams({ prefix: $("search").value.trim() }),
       );
+      if (season !== state.season) return;
       const list = el("div", undefined, "search-results");
       list.setAttribute("aria-live", "polite");
       for (const player of result.players) list.append(playerButton(player));
@@ -228,9 +240,11 @@ $("search").addEventListener("input", () => {
 });
 $("refresh").addEventListener("click", () => refresh());
 $("mode").addEventListener("change", () => refresh());
+$("season").addEventListener("change", () => loadSeason());
 $("metric").addEventListener("change", () => refresh());
 $("more").addEventListener("click", () => refresh(true));
 $("close-player").addEventListener("click", () => {
+  state.playerRequest++;
   $("player-panel").hidden = true;
 });
 async function initialize() {
@@ -249,7 +263,31 @@ async function initialize() {
       $("refresh").disabled = true;
       return;
     }
+    const seasons = await api("seasons");
+    $("season").replaceChildren();
+    for (const season of seasons.seasons) {
+      const option = el("option", season.label);
+      option.value = season.id;
+      $("season").append(option);
+    }
+    $("season").value = seasons.active;
+    await loadSeason();
+  } catch (error) {
+    status(error.message, true);
+  }
+}
+async function loadSeason() {
+  const request = ++state.seasonRequest;
+  state.season = $("season").value;
+  state.request++; state.playerRequest++;
+  state.cursor = null;
+  document.querySelector(".search-results")?.remove();
+  $("player-panel").hidden = true;
+  $("mode-panel").hidden = true;
+  $("refresh").disabled = true;
+  try {
     const [metrics, modes] = await Promise.all([api("metrics"), api("modes")]);
+    if (request !== state.seasonRequest) return;
     state.metrics = metrics.metrics;
     $("metric").replaceChildren();
     for (const metric of metrics.metrics) {
@@ -266,6 +304,8 @@ async function initialize() {
     )
       ? "medals.total"
       : metrics.metrics.find((x) => x.available)?.key || "medals.total";
+    $("mode").replaceChildren();
+    const all = el("option", "All modes"); all.value = "all"; $("mode").append(all);
     for (const mode of modes.modes) {
       const option = el("option", (mode.modeLabel || modeLabel(mode.mode)) + (mode.rulesScope && mode.rulesScope !== "unknown" ? " · " + mode.rulesScope : ""));
       option.value = mode.id;
@@ -273,7 +313,9 @@ async function initialize() {
     }
     await refresh();
   } catch (error) {
-    status(error.message, true);
+    if (request === state.seasonRequest) status(error.message, true);
+  } finally {
+    if (request === state.seasonRequest) $("refresh").disabled = false;
   }
 }
 initialize();

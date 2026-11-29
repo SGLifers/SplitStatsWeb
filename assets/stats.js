@@ -1,6 +1,6 @@
-import { number, medalLabel } from './model.js?v=20261129-table-search';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-table-search';
-import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-table-search';
+import { number, medalLabel } from './model.js?v=20261129-match-results';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-match-results';
+import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-match-results';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

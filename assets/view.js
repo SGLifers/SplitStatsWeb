@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-table-search";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-match-results";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -35,47 +35,65 @@ export async function fetchStats(root, path, season = null) {
   }
   return response.json();
 }
+export function matchDate(match) {
+  const verified = match.clockStatus === "verified" && match.endedAt;
+  const date = verified ? match.endedAt : match.receivedAt;
+  return date && Number.isFinite(Date.parse(date)) ? new Date(date).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "—";
+}
+export function finishLabel(reason) {
+  return ({ "Experience.OutcomeReason.ScoreLimitReached": "Score limit", "Experience.OutcomeReason.Timeout.Normal": "Timeout",
+    "Experience.OutcomeReason.Timeout.SuddenDeath": "Sudden death timeout", "Experience.OutcomeReason.Takedown.TeamWipe": "Team wipe",
+    "TimeLimit": "Timeout" })[reason] || "—";
+}
 export function renderMatches(target, values, personal = false) {
   target.replaceChildren();
   if (!values.length) { target.append(el("p", "No recent matches.", "empty")); return; }
-  recentMatches(values).forEach((match, index) => {
+  recentMatches(values).forEach(match => {
     const details = el("details", undefined, "match-item");
-    details.open = index === 0;
     const summary = el("summary", undefined, "match-row");
-    const heading = el("span", undefined, "match-heading");
-    heading.append(el("strong", mapLabel(match.map)), el("span", match.modeLabel || modeLabel(match.mode), "subtle"));
-    const players = match.players || (match.metrics ? [{ displayName: match.displayName, identityStatus: match.identityStatus, metrics: match.metrics, medals: match.medals }] : []);
-    const date = match.clockStatus === "verified" ? match.endedAt : match.receivedAt;
-    const recorded = el("span", date && Number.isFinite(Date.parse(date)) ? (match.clockStatus === "verified" ? "" : "Recorded ") + new Date(date).toLocaleString() : "Game time unverified", "match-date");
-    recorded.title = match.clockStatus === "verified" ? "Verified game time" : "Game timestamp is unverified; receipt time is shown.";
-    summary.append(heading, el("span", personal ? "Your stats" : `${players.length} ${players.length === 1 ? "player" : "players"}`, "match-players"), recorded);
+    summary.addEventListener("click", () => {
+      for (const other of target.querySelectorAll("details[open]")) if (other !== details) other.open = false;
+    });
+    const players = match.players || (match.metrics ? [{ displayName: match.displayName, playerId: match.playerId, metrics: match.metrics, team: match.team, teamIndex: match.teamIndex }] : []);
+    const result = match.result || {};
+    const score = result.scores?.length ? result.scores.map(s => number(s.value)).join(" – ") : "—";
+    const cells = [matchDate(match), match.modeLabel || modeLabel(match.mode), mapLabel(match.map), score,
+      result.draw ? "Draw" : result.winner || "—", finishLabel(result.endedReason), number(match.playerCount ?? (personal ? null : players.length))];
+    const labels = ["Date (UTC)", "Mode", "Map", "Score", "Winner", "Ended", "Players"];
+    cells.forEach((text, i) => { const cell = el("span", text); cell.dataset.label = labels[i]; summary.append(cell); });
+    summary.children[0].title = match.clockStatus === "verified" && match.endedAt ? "Verified match end time (UTC)" : "Game timestamp is unverified; server receipt time (UTC) is shown.";
+    summary.children[3].title = result.scoreKind === "round_wins" ? "Rounds won" : (result.scores || []).map(s => `${s.name || "Team"}: ${number(s.value)}`).join(" · ");
     details.append(summary);
     const body = el("div", undefined, "match-detail");
-    if (match.scoreboard) body.append(el("p", `Scoreboard captured · ${match.scoreboard.coveredPlayers} human rows matched to game-log participants.`));
-    else body.append(el("p", "Game-log stats · Missing scoreboard values are shown as —."));
-    if (match.scoreboard?.unmappedColumns?.length) body.append(el("p", "Unmapped columns: " + match.scoreboard.unmappedColumns.join(", ") + ". Excluded from totals."));
     const columns = ["experience.xp", "combat.kills", "combat.damage", "combat.deaths"];
     for (const key of ["objective.captures", "objective.hill_time", "scoreboard.score"])
       if (players.some(p => p.metrics?.[key] != null)) columns.push(key);
-    const table = el("table", undefined, "scoreboard-table");
-    table.append(el("caption", `${match.modeLabel || modeLabel(match.mode)} · ${mapLabel(match.map)}`, "sr-only"));
-    const head = el("thead"), header = el("tr");
-    const hasTeams = players.some(p => p.team != null);
-    for (const label of ["Player", ...(hasTeams ? ["Team"] : []), ...columns.map(metricLabel), "Medals"]) { const cell = el("th", label, label === "Team" ? "scoreboard-team" : undefined); cell.scope = "col"; header.append(cell); }
-    head.append(header); table.append(head);
-    const tbody = el("tbody");
+    const groups = new Map();
     for (const player of [...players].sort((a,b) => (a.teamIndex ?? 33) - (b.teamIndex ?? 33))) {
-      const tr = el("tr"), name = el("td");
-      name.append(playerLink(player, match.seasonId));
-      tr.append(name);
-      if (hasTeams) tr.append(el("td", player.team ?? "—", "scoreboard-team"));
-      for (const key of columns) tr.append(el("td", number(player.metrics?.[key])));
-      const count = player.medalsKnown === false || !player.medals ? null : Object.values(player.medals).reduce((sum, n) => sum + n, 0);
-      tr.append(el("td", number(count))); tbody.append(tr);
+      const key = player.teamIndex ?? "players";
+      if (!groups.has(key)) groups.set(key, { name: player.team || (key === "players" ? "Players" : `Team ${key}`), players: [] });
+      groups.get(key).players.push(player);
     }
-    if (!players.length) { const row = el("tr"), cell = el("td", "No human player rows available.", "empty"); cell.colSpan = columns.length + 2 + Number(hasTeams); row.append(cell); tbody.append(row); }
-    table.append(tbody);
-    const wrap = el("div", undefined, "table-wrap"); wrap.append(table); body.append(wrap); details.append(body); target.append(details);
+    if (!players.length) body.append(el("p", "No human player rows available.", "empty"));
+    const boards = el("div", undefined, "match-scoreboards");
+    for (const group of groups.values()) {
+      const section = el("section", undefined, "match-team");
+      section.append(el("h3", group.name));
+      const table = el("table", undefined, "scoreboard-table");
+      table.append(el("caption", `${match.modeLabel || modeLabel(match.mode)} · ${mapLabel(match.map)} · ${group.name}`, "sr-only"));
+      const head = el("thead"), header = el("tr");
+      for (const label of ["Player", ...columns.map(metricLabel)]) { const cell = el("th", label); cell.scope = "col"; header.append(cell); }
+      head.append(header); table.append(head);
+      const tbody = el("tbody");
+      for (const player of group.players) {
+        const tr = el("tr"), name = el("td"); name.append(playerLink(player, match.seasonId)); tr.append(name);
+        for (const key of columns) tr.append(el("td", number(player.metrics?.[key])));
+        tbody.append(tr);
+      }
+      table.append(tbody);
+      const wrap = el("div", undefined, "table-wrap"); wrap.append(table); section.append(wrap); boards.append(section);
+    }
+    body.append(boards); details.append(body); target.append(details);
   });
 }
 export function renderMedals(target, rows) {

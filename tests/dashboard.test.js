@@ -197,14 +197,14 @@ test('Matches has latest-ten scoreboards including safe team names and no identi
  assert.equal(d.getElementById('coverage-note').textContent,'');
  assert.match(d.getElementById('matches').textContent,/<Green>/);
  assert.equal(d.querySelector('#matches green'),null);
- assert.equal(d.querySelector('tbody .scoreboard-team').textContent,'Blue');
+ assert.equal(d.querySelector('#matches .match-team h3').textContent,'Blue');
  assert.doesNotMatch(d.getElementById('matches').textContent,/Unlinked/);
  assert.ok([...d.querySelectorAll('#matches td')].some(c=>c.textContent==='0'));
  dom.window.close();
 });
 test('Arena Royale match view retains arena names, metrics and player links',async()=>{
  const {w,dom}=await mount({native:true,view:'matches',arena:true});const d=w.document;
- assert.match(d.getElementById('matches').textContent,/Outskirts.*Arena Royale/);
+ assert.match(d.getElementById('matches').textContent,/Arena Royale.*Outskirts/);
  assert.doesNotMatch(d.getElementById('matches').textContent,/Split Worlds|Placement/);
  assert.ok(d.querySelector('#matches a[href*="player.html"]'));
  dom.window.close();
@@ -372,5 +372,30 @@ test('Ranked omits the unavailable combined season and corrects its old URL',asy
  assert.deepEqual([...d.querySelectorAll('#season option')].map(o=>o.textContent),['Season 1 (before P2P)','Season 2 (before P2P)','P2P']);
  assert.equal(d.getElementById('season').value,'legacy:season_2');
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ dom.window.close();
+});
+
+
+test('match summary uses UTC, authoritative results and a single-open grouped scoreboard without medals',async()=>{
+ const {w,dom,fixtures}=await mount({native:true,view:'matches'});const d=w.document;
+ const match={...fixtures.matches.matches[0],clockStatus:'verified',endedAt:'2026-11-29T01:15:00-08:00',playerCount:7,
+ result:{scores:[{name:'Alpha',value:3},{name:'Bravo',value:1}],scoreKind:'round_wins',winner:'Alpha',endedReason:'Experience.OutcomeReason.Takedown.TeamWipe'}};
+ w.renderMatches(d.getElementById('matches'),[match,{...match,id:'second'}]);
+ assert.deepEqual([...d.querySelectorAll('.match-list-head span')].map(n=>n.textContent),['Date (UTC)','Mode','Map','Score','Winner','Ended','Players']);
+ const rows=d.querySelectorAll('#matches .match-row');
+ assert.match(rows[0].textContent,/2026-11-29 09:15 UTC/);
+ assert.deepEqual([...rows[0].children].slice(3).map(n=>n.textContent),['3 – 1','Alpha','Team wipe','7']);
+ assert.equal(rows[0].children[3].title,'Rounds won');
+ assert.equal(d.querySelectorAll('#matches details[open]').length,0);
+ rows[0].click();assert.equal(d.querySelectorAll('#matches details[open]').length,1);
+ rows[1].click();assert.equal(d.querySelectorAll('#matches details[open]').length,1);
+ assert.equal(rows[0].parentNode.open,false);
+ assert.doesNotMatch(d.getElementById('matches').textContent,/Scoreboard captured|Medals|Recorded/);
+ assert.equal(d.querySelector('#matches .match-row strong'),null);
+ const unknown={...match,result:undefined,clockStatus:'unverified',receivedAt:'2026-11-29T00:10:00+00:00'};
+ w.renderMatches(d.getElementById('matches'),[unknown]);
+ const cells=d.querySelector('.match-row').children;
+ assert.equal(cells[0].textContent,'2026-11-29 00:10 UTC');assert.match(cells[0].title,/receipt/);
+ assert.equal(cells[3].textContent,'—');assert.equal(cells[4].textContent,'—');assert.equal(cells[5].textContent,'—');
  dom.window.close();
 });

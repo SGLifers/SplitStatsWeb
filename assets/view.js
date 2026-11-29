@@ -14,12 +14,7 @@ export function playerLink(player, season = null) {
     if (season) query.set("season", season);
     label.href = "player.html?" + query;
   }
-  if (player.identityStatus !== "unlinked") return label;
-  const group = el("span", undefined, "player-identity");
-  const badge = el("span", "Unlinked", "identity-badge");
-  badge.title = "Game-name statistics; no verified Discord link.";
-  group.append(label, badge);
-  return group;
+  return label;
 }
 export function updatedAt(value) {
   return value && Number.isFinite(Date.parse(value)) ? "Updated " + new Date(value).toLocaleString() : "";
@@ -87,8 +82,7 @@ export function renderMedals(target, rows) {
   if (!rows.length) { target.append(el("p", "No recorded medals yet.", "empty")); return; }
   for (const medal of sortedMedals(rows)) {
     const details = el("details", undefined, "medal-item"), summary = el("summary", undefined, "medal-row");
-    const leader = medal.leaders[0];
-    summary.append(el("strong", medalLabel(medal.key)), el("span", (leader?.displayName || "—") + (leader?.identityStatus === "unlinked" ? " · Unlinked" : ""), "medal-leader"), el("span", number(medal.count), "medal-count"));
+    summary.append(el("strong", medalLabel(medal.key)), el("span", medal.leaders[0]?.displayName || "—", "medal-leader"), el("span", number(medal.count), "medal-count"));
     details.append(summary);
     const body = el("div", undefined, "medal-detail");
     body.append(el("p", medal.playerCount > medal.leaders.length ? `Top ${medal.leaders.length} of ${number(medal.playerCount)} players · all-time totals` : "Player totals · all time", "subtle"));

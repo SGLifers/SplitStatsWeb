@@ -69,28 +69,28 @@ test("native scoreboard renders real zero and player-page links with season cont
   dom.window.close();
 });
 
-test("unlinked players retain navigation and markers across matches rankings medals and search", async () => {
+test("public views include unlinked players without identity labels", async () => {
   const { w, dom, fixtures, player } = await mount({ unlinked: true });
   fixtures.players = { players: [player] };
   const d = w.document;
   for (const selector of ["#matches", "#rankings", "#medals"]) {
-    assert.ok(d.querySelector(selector + " .identity-badge"), selector);
+    assert.equal(d.querySelector(selector + " .identity-badge"), null, selector);
+    assert.doesNotMatch(d.querySelector(selector).textContent, /Unlinked/);
     assert.ok(d.querySelector(selector + " a[href*='player.html']"), selector);
   }
   d.getElementById("search").value = "R";
   d.getElementById("search").dispatchEvent(new w.Event("input"));
   await pause(350);
-  assert.ok(d.querySelector("#search-results .identity-badge"));
+  assert.ok(d.querySelector("#search-results a[href*='player.html']"));
+  assert.doesNotMatch(d.getElementById("search-results").textContent, /Unlinked/);
   dom.window.close();
 });
 
-test("unlinked player pages explain provisional name grouping and duplicate isolation", async () => {
+test("public player pages keep statistics without administrator identity labels", async () => {
   for (const unlinked of [true, "duplicate"]) {
     const { w, dom } = await mount({ native: true, page: "player", unlinked });
-    const notice = w.document.getElementById("identity-notice");
-    assert.equal(notice.hidden, false);
-    assert.match(notice.textContent, /Unlinked/);
-    assert.match(notice.textContent, unlinked === "duplicate" ? /duplicated.*separate/ : /Shared names.*different people/);
+    assert.equal(w.document.getElementById("identity-notice"), null);
+    assert.doesNotMatch(w.document.querySelector("main").textContent, /Unlinked/);
     assert.equal(w.document.getElementById("profile").hidden, false);
     dom.window.close();
   }

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="Splitgate leaderboards, pre-P2P top-100 archives, community stats and match scoreboards." />
     <title>Leaderboards · SplitGate Lifers</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261129-available-stats" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261129-table-search" />
   </head>
   <body class="leaderboards-page">
     <div class="shell">
@@ -34,7 +34,6 @@
               <label id="mode-filter">Gamemode<select id="mode"><option value="all">All modes</option></select></label>
               <label id="search-filter" class="search-label">Find a player<input id="search" type="search" maxlength="128" placeholder="Player name" autocomplete="off" /></label>
             </section>
-            <div id="search-results" class="search-results" aria-live="polite"></div>
             <p id="status" class="notice" role="status" aria-live="polite">Loading leaderboards…</p>
             <section class="leaderboard-panel" aria-labelledby="board-title">
               <div class="board-heading"><div><p id="board-scope" class="eyebrow">P2P community</p><h2 id="board-title">Kills</h2></div><span id="board-updated" class="subtle"></span></div>
@@ -51,6 +50,6 @@
         </div>
       </main>
     </div>
-    <script type="module" src="assets/stats.js?v=20261129-available-stats"></script>
+    <script type="module" src="assets/stats.js?v=20261129-table-search"></script>
   </body>
 </html>

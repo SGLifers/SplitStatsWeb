@@ -1,6 +1,6 @@
-import { number, medalLabel } from './model.js?v=20261129-available-stats';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-available-stats';
-import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-available-stats';
+import { number, medalLabel } from './model.js?v=20261129-table-search';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-table-search';
+import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-table-search';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -8,7 +8,7 @@ const views = ['ranked','stats','races','matches'];
 const state = {view:views.includes(query.get('view')) ? query.get('view') : 'stats', stat:query.get('stat') || 'kills',
   period:query.get('period') || 'initial', course:query.get('course') || 'abyss', races:null,
   root:null, archive:null, archiveError:null, serviceError:null, seasons:[],
-  metrics:[], modes:[], medals:[], metadataSeason:null, request:0, searchRequest:0, rows:[], cursor:null, archived:false};
+  metrics:[], modes:[], medals:[], metadataSeason:null, request:0, rows:[], cursor:null, archived:false};
 const legacy = () => state.period.startsWith('legacy:');
 const api = (path, season = state.period) => fetchStats(state.root,path,season);
 function status(text='',error=false) { $('status').textContent=text; $('status').classList.toggle('error',error); }
@@ -62,7 +62,7 @@ function controls() {
 function resetPanels() {
   for(const id of ['coming-soon','rankings-panel','medals-panel','matches-panel','more'])$(id).hidden=true;
   $('board-updated').textContent='';$('coverage-note').textContent='';$('rankings').replaceChildren();
-  $('matches').replaceChildren();$('medals').replaceChildren();$('search-results').replaceChildren();
+  $('matches').replaceChildren();$('medals').replaceChildren();
 }
 function placeholder(detail) {$('coming-soon').hidden=false;$('coming-soon-detail').textContent=detail;}
 function renderRankings() {
@@ -93,7 +93,7 @@ async function metadata(request) {
   buildMetrics();controls();return true;
 }
 async function refresh(force=false,append=false) {
-  const request=++state.request;state.searchRequest++;
+  const request=++state.request;
   if(force)state.metadataSeason=null;
   if(!append){state.rows=[];state.cursor=null;resetPanels();}
   controls();syncUrl();$('refresh').disabled=true;status();
@@ -148,7 +148,7 @@ async function refresh(force=false,append=false) {
       if(request!==state.request)return;
       $('matches-panel').hidden=false;renderMatches($('matches'),result.matches);
       $('board-updated').textContent=updatedAt(result.computedAt);
-      $('coverage-note').textContent='Latest 10 recorded community matches. Open a match for its player scoreboard.';status();return;
+      status();return;
     }
     if(item.kind==='medals') {
       $('medals-panel').hidden=false;renderMedals($('medals'),state.medals);
@@ -177,7 +177,7 @@ async function refresh(force=false,append=false) {
     if(request===state.request){status(error.message,true);if(!append)resetPanels();}
   } finally {if(request===state.request)$('refresh').disabled=false;}
 }
-function clearSearch() {clearTimeout(searchTimer);state.searchRequest++;$('search').value='';$('search-results').replaceChildren();}
+function clearSearch() {$('search').value='';}
 for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>{
   state.view=button.dataset.view;clearSearch();buildSeasons();buildMetrics();refresh();
 });
@@ -187,17 +187,8 @@ $('mode').addEventListener('change',()=>{query.delete('mode');refresh();});
 $('course').addEventListener('change',()=>{state.course=$('course').value;refresh();});
 $('refresh').addEventListener('click',()=>refresh(true));
 $('more').addEventListener('click',()=>refresh(false,true));
-let searchTimer;
 $('search').addEventListener('input',()=>{
-  clearTimeout(searchTimer);const request=++state.searchRequest,prefix=$('search').value.trim();$('search-results').replaceChildren();
   if(!$('rankings-panel').hidden)renderRankings();
-  if(!prefix||legacy()||!state.root||state.view!=='stats')return;
-  searchTimer=setTimeout(async()=>{
-    try {const result=await api('players?'+new URLSearchParams({prefix}));if(request!==state.searchRequest)return;
-      $('search-results').replaceChildren(...result.players.map(p=>playerLink(p,state.period)));
-      if(!result.players.length)$('search-results').append(el('span','No matching community players.'));
-    } catch(error){if(request===state.searchRequest)status(error.message,true);}
-  },300);
 });
 window.addEventListener('popstate',()=>{
   const p=new URLSearchParams(location.search);state.view=views.includes(p.get('view'))?p.get('view'):'stats';state.period=p.get('period')||'initial';state.stat=p.get('stat')||'kills';state.course=p.get('course')||'abyss';clearSearch();buildSeasons();buildMetrics();refresh();

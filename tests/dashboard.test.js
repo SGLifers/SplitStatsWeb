@@ -194,6 +194,7 @@ test('Matches has latest-ten scoreboards including safe team names and no identi
  assert.equal(d.querySelectorAll('#matches details').length,10);
  assert.equal(d.getElementById('rankings-panel').hidden,true);
  assert.equal(d.getElementById('medals-panel').hidden,true);
+ assert.equal(d.getElementById('coverage-note').textContent,'');
  assert.match(d.getElementById('matches').textContent,/<Green>/);
  assert.equal(d.querySelector('#matches green'),null);
  assert.equal(d.querySelector('tbody .scoreboard-team').textContent,'Blue');
@@ -215,12 +216,14 @@ test('archive remains usable without the live service',async()=>{
  assert.ok(d.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'));
  dom.window.close();
 });
-test('current player search keeps direct links and escapes names',async()=>{
- const {w,dom,fixtures,player}=await mount({native:true,xss:true});const d=w.document;
+test('player search filters the table without a duplicate result list and escapes names',async()=>{
+ const {w,dom,fixtures,calls}=await mount({native:true,xss:true});const d=w.document;
  assert.equal(d.querySelector('#rankings img'),null);
  assert.match(d.getElementById('rankings').textContent,/<img src=x/);
- fixtures.players={players:[player]};d.getElementById('search').value='R';d.getElementById('search').dispatchEvent(new w.Event('input'));await pause(350);
- assert.ok(d.querySelector('#search-results a[href*="player.html"]'));
+ d.getElementById('search').value=fixtures.leaderboards.rows[0].displayName;d.getElementById('search').dispatchEvent(new w.Event('input'));await pause();
+ assert.ok(d.querySelector('#rankings a[href*="player.html"]'));
+ assert.equal(d.querySelector('#search-results'),null);
+ assert.equal(calls.some(c=>c.includes('/players?')),false);
  dom.window.close();
 });
 test('refresh discovers newly available P2P metrics while preserving mode and statistic',async()=>{

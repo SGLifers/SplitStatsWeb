@@ -1,6 +1,6 @@
-import { number, medalLabel } from './model.js?v=20261129-races-fixed';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-races-fixed';
-import { statsCatalog, periodLabel, archivePeriodLabel, platformLabel, statDefinition, archiveBoard, filterPlayers } from './leaderboards.js?v=20261129-races-fixed';
+import { number, medalLabel } from './model.js?v=20261129-clean-leaderboards';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-clean-leaderboards';
+import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, filterPlayers } from './leaderboards.js?v=20261129-clean-leaderboards';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -23,13 +23,9 @@ function syncUrl() {
 function buildSeasons() {
   if(state.view==='matches'&&legacy())state.period='initial';
   $('season').replaceChildren();
-  const live=el('optgroup');live.label='After shutdown';
-  const seasons=state.seasons.length?state.seasons:[{id:'initial',label:'P2P'}];
-  for(const season of seasons)live.append(option(season.id,periodLabel(season)));
-  $('season').append(live);
-  const old=el('optgroup');old.label='Before P2P';
-  for(const period of ['season_2','season_1',...(state.view==='ranked'?[]:['all'])])old.append(option('legacy:'+period,archivePeriodLabel(period)));
-  if(state.view!=='matches')$('season').append(old);
+  const includesSeason0=hasSeason0(state.archive,state.view,state.view==='ranked'?'arena_ranked_points':statDefinition(state.stat).legacy);
+  if(state.view!=='matches')for(const period of ['season_1','season_2','all'])$('season').append(option('legacy:'+period,archivePeriodLabel(period,includesSeason0)));
+  $('season').append(option('initial','P2P'));
   if(![...$('season').options].some(o=>o.value===state.period))state.period=legacy()?'legacy:season_2':'initial';
   $('season').value=state.period;
 }
@@ -65,21 +61,20 @@ function resetPanels() {
 function placeholder(detail) {$('coming-soon').hidden=false;$('coming-soon-detail').textContent=detail;}
 function renderRankings() {
   $('rankings-panel').hidden=false;$('rankings').replaceChildren();
-  const racing=state.view==='races', platform=state.archived&&!racing;
+  const racing=state.view==='races';
   $('rankings-panel').querySelector('table').classList.toggle('race-table',racing);
-  $('platform-heading').hidden=!platform;$('coverage-heading').hidden=!state.coverage;
+  $('coverage-heading').hidden=!state.coverage;
   const rows=filterPlayers(state.rows,$('search').value);
   for(const row of rows) {
     const tr=el('tr'),name=el('td');name.append(state.archived?el('span',row.displayName):playerLink(row,state.period));
     tr.append(el('td',String(row.rank), 'leaderboard-rank'),name);
-    if(platform)tr.append(el('td',platformLabel(row.platform),'leaderboard-platform'));
     const value=el('td',racing?row.time:number(row.value),'leaderboard-value');
     if(state.coverage)value.append(el('span',`${row.coveredMatches}/${row.eligibleMatches} matches`,'mobile-coverage'));
     tr.append(value);
     if(state.coverage)tr.append(el('td',`${row.coveredMatches}/${row.eligibleMatches} matches`,'leaderboard-coverage'));
     $('rankings').append(tr);
   }
-  if(!rows.length) {const tr=el('tr'),td=el('td',state.rows.length?'No matching players in this leaderboard.':'No recorded results for this selection yet.','empty');td.colSpan=3+Number(platform)+Number(state.coverage);tr.append(td);$('rankings').append(tr);}
+  if(!rows.length) {const tr=el('tr'),td=el('td',state.rows.length?'No matching players in this leaderboard.':'No recorded results for this selection yet.','empty');td.colSpan=3+Number(state.coverage);tr.append(td);$('rankings').append(tr);}
   $('more').hidden=!state.cursor;
 }
 async function metadata(request) {
@@ -111,9 +106,9 @@ async function refresh(force=false,append=false) {
     }
     const item=statDefinition(state.stat);
     $('board-title').textContent=state.view==='stats'?item.label:({ranked:'Arena ranked points',races:'Races',matches:'Latest 10 matches'})[state.view];
-    $('board-scope').textContent=state.view==='races'?'All time':legacy()?`Before P2P · ${archivePeriodLabel(state.period.slice(7))}`:periodLabel(state.seasons.find(s=>s.id===state.period)||{id:state.period,label:state.period});
+    $('board-scope').textContent=state.view==='races'?'All time':legacy()?'':periodLabel(state.seasons.find(s=>s.id===state.period)||{id:state.period,label:state.period});
     $('value-heading').textContent=state.view==='ranked'?'Points':'Total';
-    $('ranking-caption').textContent=$('board-title').textContent+' · '+$('board-scope').textContent;
+    $('ranking-caption').textContent=$('board-title').textContent+' · '+$('season').selectedOptions[0].textContent;
     if(state.view==='races') {
       if(force||!state.races) {
         status('Loading race leaderboards…');
@@ -126,11 +121,10 @@ async function refresh(force=false,append=false) {
       state.course=course.id;$('course').value=course.id;syncUrl();
       state.archived=true;state.coverage=false;state.rows=course.rows;state.cursor=null;
       $('board-title').textContent=course.label;
-      $('board-scope').textContent='Races · All time · Global top 100';
+      $('board-scope').textContent='All time';
       $('value-heading').textContent='Time';
       $('ranking-caption').textContent=course.label+' all-time race leaderboard';
       $('board-updated').textContent='Snapshot '+new Date(state.races.recordedAt).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
-      $('coverage-note').textContent='Pre-P2P race snapshot · fastest times first. Original ranks and times are preserved.';
       renderRankings();status();return;
     }
     if(legacy()) {
@@ -139,9 +133,7 @@ async function refresh(force=false,append=false) {
       const board=archiveBoard(state.archive,state.view,state.period.slice(7),state.view==='ranked'?'arena_ranked_points':item.legacy);
       if(!board){placeholder(state.view==='matches'?'Pre-P2P match history is not available. Recorded P2P matches are available in Matches.':'This statistic is not included in the supplied pre-P2P top-100 archive.');return;}
       state.archived=true;state.coverage=false;state.rows=board.rows;
-      $('board-scope').textContent+=' · Global top 100';
       $('board-updated').textContent='Snapshot '+new Date(board.recordedAt).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
-      $('coverage-note').textContent='Preserved top 100 only. Original names, positions and values; not linked to Discord profiles.';
       renderRankings();return;
     }
     if(state.view==='ranked'){placeholder('Ranked leaderboards for P2P are coming soon.');return;}
@@ -188,7 +180,7 @@ for(const button of document.querySelectorAll('[data-view]'))button.addEventList
   state.view=button.dataset.view;clearSearch();buildSeasons();buildMetrics();refresh();
 });
 $('season').addEventListener('change',()=>{state.period=$('season').value;clearSearch();refresh();});
-$('metric').addEventListener('change',()=>{if(state.view==='stats')state.stat=$('metric').value;refresh();});
+$('metric').addEventListener('change',()=>{if(state.view==='stats')state.stat=$('metric').value;buildSeasons();refresh();});
 $('mode').addEventListener('change',()=>{query.delete('mode');refresh();});
 $('course').addEventListener('change',()=>{state.course=$('course').value;refresh();});
 $('refresh').addEventListener('click',()=>refresh(true));

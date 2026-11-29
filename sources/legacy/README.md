@@ -8,6 +8,10 @@ Source season labels are preserved. All time means all time in the supplied pre-
 
 ## Replacement race source (2026-11-29)
 
-`races.csv` is now an exact copy of the user-supplied `Race_Data.csv` from `Races for Dweeb (fixed)`. It replaces the initial workspace export; the earlier source remains in Git history. After matching map/rank keys and normalizing map labels and numeric metadata, all 3,000 ranks, formatted times, exact seconds, snapshot dates, confidence values and video positions agree. Twelve display names change from `@TV` to `'@TV`. The supplied apostrophe is preserved literally; no spreadsheet-escape interpretation is applied.
+`races.csv` is now an exact copy of the user-supplied `Race_Data.csv` from `Races for Dweeb (fixed)`. It replaces the initial workspace export; the earlier source remains in Git history. After matching map/rank keys and normalizing map labels and numeric metadata, all 3,000 ranks, formatted times, exact seconds, snapshot dates, confidence values and video positions agree. Twelve display names change from `@TV` to `'@TV`. The source bytes retain that apostrophe. The user subsequently confirmed it is a spreadsheet text escape, so the prepared website data displays those 12 names as `@TV`. Other names are unchanged.
 
 The new file uses uppercase display map names, bracketed Onslaught labels, `TERRA13`, a different field/row order and `video_seconds` instead of `videos_seconds`. Only map identifiers are normalized for stable website navigation. Original CSV bytes and their SHA-256 remain preserved. No P2P match data or Discord links are changed.
+
+## Leaderboard display labels
+
+The historical source period `all` remains unchanged in the CSV/JSON. Its menu label is `Season 1 - 2 (before P2P)` for the current exports. The source extraction notes say the recorded Beta/Season 0 views were empty; the supplied Stats/Ranked CSVs contain no separate `season_0` rows. This establishes export availability, rather than a claim that every statistic lacked Season 0 in the game. The menu checks Season 0 availability per selected statistic/category; a statistic with nonempty Season 0 data can display `Season 0 - 2 (before P2P)` instead. No historical totals are summed or recalculated when relabeling.

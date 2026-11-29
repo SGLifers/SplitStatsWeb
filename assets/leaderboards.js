@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel } from './model.js?v=20261129-races-fixed';
+import { medalLabel, metricLabel } from './model.js?v=20261129-clean-leaderboards';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
@@ -18,8 +18,10 @@ export const statsCatalog = [
   {key:'medals',label:'All medals',kind:'medals'},
 ];
 export const periodLabel = season => season.id === 'initial' ? 'P2P' : season.label;
-export const archivePeriodLabel = period => ({all:'All time',season_1:'Season 1',season_2:'Season 2'})[period] || period;
-export const platformLabel = platform => platform === 'steam' ? 'Steam' : 'Not recorded';
+export const archivePeriodLabel = (period, includesSeason0=false) => ({all:`Season ${includesSeason0?'0':'1'} - 2 (before P2P)`,season_1:'Season 1 (before P2P)',season_2:'Season 2 (before P2P)'})[period] || period;
+export function hasSeason0(archive, category, stat) {
+  return !!archive?.boards.some(board=>board.category===category&&board.period==='season_0'&&board.stat===stat&&board.rows.length>0);
+}
 export function statDefinition(key) {
   return statsCatalog.find(stat=>stat.key===key) || (key.startsWith('medal:') ? {key,label:medalLabel(key.slice(6)),medal:key.slice(6)} : {key,label:metricLabel(key)});
 }

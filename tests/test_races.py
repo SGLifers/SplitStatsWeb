@@ -31,13 +31,13 @@ class RaceTests(unittest.TestCase):
         with source.open(encoding='utf-8-sig',newline='') as stream:
             rows=list(csv.DictReader(stream))
         source_ids={c['label'].upper().replace(' ONSLAUGHT',' [ONSLAUGHT]').replace('TERRA 13','TERRA13'):c['id'] for c in data['courses']}
-        expected={(source_ids[r['map']],int(r['rank'])):(r['player'],r['time'],int(Decimal(r['time_seconds'])*100)) for r in rows}
+        expected={(source_ids[r['map']],int(r['rank'])):('@TV' if r['player']=="'@TV" else r['player'],r['time'],int(Decimal(r['time_seconds'])*100)) for r in rows}
         self.assertEqual(len(actual),3000)
         self.assertEqual(actual,expected)
         self.assertEqual({r['video_recorded_at'] for r in rows},{data['recordedAt']})
 
-    def test_supplied_apostrophes_are_preserved_as_display_text(self):
+    def test_confirmed_spreadsheet_escape_is_removed_from_display_text(self):
         data=json.loads((ROOT/'data/race-leaderboards.json').read_text(encoding='utf-8'))
         names=[r['displayName'] for c in data['courses'] for r in c['rows']]
-        self.assertEqual(names.count("'@TV"),12)
-        self.assertNotIn('@TV',names)
+        self.assertEqual(names.count('@TV'),12)
+        self.assertNotIn("'@TV",names)

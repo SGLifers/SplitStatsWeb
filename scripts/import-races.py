@@ -34,7 +34,8 @@ def build(path):
         if row['time'] != f'{minutes:02d}:{seconds:02d}.{hundredths:02d}':
             raise ValueError('Formatted race time disagrees with source seconds')
         boards.setdefault(course_id(row['map']), []).append({'rank':int(row['rank']),
-            'displayName':row['player'], 'time':row['time'], 'centiseconds':value})
+            'displayName':'@TV' if row['player']=="'@TV" else row['player'],
+            'time':row['time'], 'centiseconds':value})
     if set(boards) != COURSES:
         raise ValueError('Expected all 30 validated race courses')
     courses = []

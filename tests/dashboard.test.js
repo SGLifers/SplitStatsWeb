@@ -132,8 +132,8 @@ test('pre-P2P stats preserve 100 ranks, snapshot values and names without Discor
  const {w,dom}=await mount({period:'legacy:season_2',stat:'portal_flank_kills'});const d=w.document;
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.match(d.getElementById('rankings').textContent,/9,199/);
- assert.match(d.getElementById('coverage-note').textContent,/top 100 only/);
- assert.match(d.getElementById('board-scope').textContent,/Before P2P.*Season 2.*Global top 100/);
+ assert.equal(d.getElementById('coverage-note').textContent,'');
+ assert.equal(d.getElementById('board-scope').textContent,'');
  assert.equal(d.querySelectorAll('#rankings a').length,0);
  assert.equal(d.getElementById('mode-filter').hidden,true);
  const source=JSON.parse(await readFile('data/legacy-leaderboards.json','utf8')).boards.find(b=>b.category==='stats'&&b.period==='season_2'&&b.stat==='portal_flank_kills');
@@ -147,7 +147,7 @@ test('ranked archives switch seasons and P2P is Coming Soon without fabricated r
  const {w,dom,calls}=await mount({view:'ranked',period:'legacy:season_1'});const d=w.document;
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.match(d.querySelector('#rankings tr').textContent,/3,324/);
- assert.equal([...d.getElementById('season').options].some(o=>o.value==='legacy:all'),false);
+ assert.equal([...d.getElementById('season').options].some(o=>o.value==='legacy:all'),true);
  d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
  assert.equal(d.getElementById('coming-soon').hidden,false);
  assert.match(d.getElementById('coming-soon-detail').textContent,/Ranked.*P2P/);
@@ -158,7 +158,7 @@ test('ranked archives switch seasons and P2P is Coming Soon without fabricated r
 test('races are all-time with no season or gamemode controls and no season requests',async()=>{
  const {w,dom,calls}=await mount({view:'races'});const d=w.document;
  for(const id of ['season-filter','metric-filter','mode-filter'])assert.equal(d.getElementById(id).hidden,true);
- assert.match(d.getElementById('board-scope').textContent,/Races.*All time/);
+ assert.equal(d.getElementById('board-scope').textContent,'All time');
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.equal(d.querySelectorAll('#course option').length,30);
  assert.match(d.getElementById('rankings').textContent,/00:24\.83/);
@@ -240,7 +240,7 @@ test('late P2P requests cannot overwrite an archive selected afterward',async()=
  d.getElementById('metric').value='kills';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
  await release();await pause();
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
- assert.match(d.getElementById('board-scope').textContent,/Before P2P/);
+ assert.equal(d.getElementById('season').value,'legacy:season_1');
  dom.window.close();
 });
 test('archive network errors are shown as errors rather than zero results',async()=>{
@@ -288,7 +288,7 @@ test('race map switching preserves exact times, source ranks and local player se
  assert.equal(d.getElementById('value-heading').textContent,'Time');
  assert.equal(d.querySelector('#rankings tr .leaderboard-value').textContent,course.rows[0].time);
  assert.equal(d.querySelector('#rankings a'),null);
- assert.equal(d.getElementById('platform-heading').hidden,true);
+ assert.equal(d.getElementById('platform-heading'),null);
  const row=course.rows[36];d.getElementById('search').value=row.displayName;d.getElementById('search').dispatchEvent(new w.Event('input'));
  assert.ok([...d.querySelectorAll('#rankings tr')].some(tr=>tr.firstChild.textContent===String(row.rank)));
  assert.equal(new URL(w.location.href).searchParams.get('course'),'core');
@@ -313,5 +313,27 @@ test('a race load failure is an error and Refresh retries without inventing resu
  d.getElementById('refresh').click();await pause();
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.equal(d.getElementById('status').classList.contains('error'),false);
+ dom.window.close();
+});
+
+test('historical season labels are flat, Platform is removed and source summaries are absent',async()=>{
+ const {w,dom}=await mount({period:'legacy:season_2',stat:'portal_flank_kills'});const d=w.document;
+ assert.deepEqual([...d.querySelectorAll('#season option')].map(o=>o.textContent),['Season 1 (before P2P)','Season 2 (before P2P)','Season 1 - 2 (before P2P)','P2P']);
+ assert.equal(d.querySelector('#season optgroup'),null);
+ assert.equal(d.querySelector('#platform-heading'),null);
+ assert.equal(d.getElementById('board-scope').textContent,'');
+ assert.equal(d.getElementById('coverage-note').textContent,'');
+ assert.equal(d.querySelectorAll('#rankings tr:first-child td').length,3);
+ d.getElementById('season').value='legacy:all';d.getElementById('season').dispatchEvent(new w.Event('change'));
+ d.getElementById('metric').value='kills';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ assert.match(d.querySelector('#rankings tr').textContent,/231,114/);
+ dom.window.close();
+});
+test('race descriptions are removed and the spreadsheet escape is absent from displayed names',async()=>{
+ const {w,dom}=await mount({view:'races',course:'academy'});const d=w.document;
+ assert.equal(d.getElementById('coverage-note').textContent,'');
+ d.getElementById('search').value='@TV';d.getElementById('search').dispatchEvent(new w.Event('input'));
+ assert.match(d.getElementById('rankings').textContent,/@TV/);
+ assert.doesNotMatch(d.getElementById('rankings').textContent,/'@TV/);
  dom.window.close();
 });

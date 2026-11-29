@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-races-fixed";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-clean-leaderboards";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);

@@ -20,6 +20,7 @@ export const modeLabel = (value) => ({
   koth: "King of the Hill", domination: "Domination", takedown: "Takedown",
   arena_royale: "Arena Royale",
   multiteam_hotzone: "Multi-team Hotzone",
+  multiteam_domination: "Multi-team Domination",
   firecracker: "Firecracker", gungame: "Gun Game", hotzone: "Hotzone",
   teabag_confirmed: "Teabag Confirmed", splitball: "Splitball",
   deathmatch: "Deathmatch (variant unknown)", unknown: "Unknown mode",

@@ -1,5 +1,5 @@
-import { metricLabel, number } from "./model.js?v=20261128-arena";
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from "./view.js?v=20261128-arena";
+import { metricLabel, number } from "./model.js?v=20261128-teams";
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from "./view.js?v=20261128-teams";
 
 const $ = id => document.getElementById(id);
 const state = { root: null, season: null, request: 0, metadataRequest: 0, searchRequest: 0, rows: [], cursor: null };

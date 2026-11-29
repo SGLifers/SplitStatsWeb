@@ -408,6 +408,7 @@ footer {
 .scoreboard-table th:first-child, .scoreboard-table td:first-child { text-align: left; min-width: 180px; }
 .scoreboard-table th { padding-top: 14px; }
 .scoreboard-table td { font-size: .86rem; }
+.scoreboard-table .scoreboard-team { text-align: left; white-space: nowrap; }
 .player-link { overflow-wrap: anywhere; }
 .period-badge { display: inline-block; vertical-align: middle; color: var(--gold); background: #302a39; border: 1px solid #5c4b3a; border-radius: 5px; padding: 4px 8px; margin-left: 8px; font-size: .65rem; letter-spacing: .08em; text-transform: uppercase; }
 .medals-section { margin-top: 44px; }

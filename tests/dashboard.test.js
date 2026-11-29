@@ -4,9 +4,19 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
+  if (teams) {
+    for (const match of fixtures.matches.matches) {
+      match.mode = "multiteam_domination"; delete match.modeLabel;
+      match.players = [
+        {...match.players[0], team:"<Green>", teamIndex:3},
+        {...match.players[0], displayName:"Blue player", team:"Blue", teamIndex:1},
+        {...match.players[0], displayName:"Unknown team", team:null},
+      ];
+    }
+  }
   if (arena) {
     for (const match of fixtures.matches.matches) { match.mode = "arena_royale"; delete match.modeLabel; match.map = "Outskirts"; }
     fixtures.medals.medals = [{ key: "MD_Hangman_Top3", count: 1, playerCount: 1, leaders: [{ ...player, value: 1 }] }];
@@ -70,6 +80,19 @@ test("native scoreboard renders real zero and player-page links with season cont
   assert.equal(new URL(link.href).pathname, "/SplitStatsWeb/player.html");
   assert.equal(new URL(link.href).searchParams.get("season"), "initial");
   assert.ok(d.querySelector("#rankings a[href*='player.html']"));
+  dom.window.close();
+});
+
+test("team scoreboards show safe display names sorted by native team group", async () => {
+  const {w,dom} = await mount({native:true,teams:true});
+  const table = w.document.querySelector("#matches table");
+  assert.match(table.textContent,/Team/);
+  assert.match(table.textContent,/Multi-team Domination/);
+  const rows = [...table.querySelectorAll("tbody tr")];
+  assert.equal(rows[0].querySelector(".scoreboard-team").textContent,"Blue");
+  assert.equal(rows[1].querySelector(".scoreboard-team").textContent,"<Green>");
+  assert.equal(rows[2].querySelector(".scoreboard-team").textContent,"—");
+  assert.equal(table.querySelector("green"),null);
   dom.window.close();
 });
 

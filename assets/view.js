@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261128-arena";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261128-teams";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -60,19 +60,20 @@ export function renderMatches(target, values, personal = false) {
     const table = el("table", undefined, "scoreboard-table");
     table.append(el("caption", `${match.modeLabel || modeLabel(match.mode)} · ${mapLabel(match.map)}`, "sr-only"));
     const head = el("thead"), header = el("tr");
-    for (const label of ["Player", ...columns.map(metricLabel), "Medals"]) { const cell = el("th", label); cell.scope = "col"; header.append(cell); }
+    const hasTeams = players.some(p => p.team != null);
+    for (const label of ["Player", ...(hasTeams ? ["Team"] : []), ...columns.map(metricLabel), "Medals"]) { const cell = el("th", label, label === "Team" ? "scoreboard-team" : undefined); cell.scope = "col"; header.append(cell); }
     head.append(header); table.append(head);
     const tbody = el("tbody");
-    for (const player of players) {
+    for (const player of [...players].sort((a,b) => (a.teamIndex ?? 33) - (b.teamIndex ?? 33))) {
       const tr = el("tr"), name = el("td");
       name.append(playerLink(player, match.seasonId));
-      if (player.team != null) name.append(el("span", " · " + player.team, "subtle"));
       tr.append(name);
+      if (hasTeams) tr.append(el("td", player.team ?? "—", "scoreboard-team"));
       for (const key of columns) tr.append(el("td", number(player.metrics?.[key])));
       const count = player.medalsKnown === false || !player.medals ? null : Object.values(player.medals).reduce((sum, n) => sum + n, 0);
       tr.append(el("td", number(count))); tbody.append(tr);
     }
-    if (!players.length) { const row = el("tr"), cell = el("td", "No human player rows available.", "empty"); cell.colSpan = columns.length + 2; row.append(cell); tbody.append(row); }
+    if (!players.length) { const row = el("tr"), cell = el("td", "No human player rows available.", "empty"); cell.colSpan = columns.length + 2 + Number(hasTeams); row.append(cell); tbody.append(row); }
     table.append(tbody);
     const wrap = el("div", undefined, "table-wrap"); wrap.append(table); body.append(wrap); details.append(body); target.append(details);
   });

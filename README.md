@@ -28,7 +28,7 @@ Set `site-config.json` to `{"apiUrl":"https://YOUR_API_ROOT"}` after verifying t
 
 ## Tournaments
 
-The sidebar's Tournaments view opens Super Sweats KOTH at `?view=tournaments&tournament=super-sweats-koth-2026-10-04`. It preserves the event's six matches, named teams, video timestamps, Players/Teams/Matches medal breakdowns, four individual scoreboards and roster fallbacks for the other two matches. It uses an exact JSON copy of the approved source, independently of community API availability, season filters or totals. Refresh retries failed catalog/results loads. Switching views fences late requests so tournament responses cannot overwrite community Stats/Matches.
+The sidebar's Tournaments view uses a tournament dropdown to open Super Sweats KOTH at `?view=tournaments&tournament=super-sweats-koth-2026-10-04`. It preserves the event's six matches, named teams, video timestamps, Players/Teams/Matches medal breakdowns, four individual scoreboards and roster fallbacks for the other two matches. It uses an exact JSON copy of the approved source, independently of community API availability, season filters or totals. Refresh retries failed catalog/results loads. Switching views fences late requests so tournament responses cannot overwrite community Stats/Matches.
 
 `data/tournaments/catalog.json` defines event IDs, titles, data paths, descriptions and reviewed video links. Add future events to this catalog with compatible JSON data; event data remains separate from the community projections. The renderer uses text nodes for archive names and does not infer Discord identity links. The original standalone KOTH page remains active and unchanged for comparison; links to it were removed from the home page. Player-page navigation now opens the new Tournaments view.
 
@@ -47,3 +47,5 @@ The page lists observed game names beside a searchable/paginated Discord member 
 The private directory requires the SGL Discord application's Server Members intent, enabled for the deployed application. Public community statistics remain readable without sign-in. No roster, bearer token or private API result belongs in a site build or test fixture.
 
 Find a player filters the leaderboard table directly, retaining original source ranks and player-page links. It does not render a separate result list beneath the filters. The Matches view opens directly into its latest-ten match list without an introductory description.
+
+Leaderboard refresh timestamps sit next to the Refresh button. Redundant period labels above board titles are omitted. Community/player match columns are Mode, Map, Score, Winner, Ended, Players and Date (UTC); dates stay in UTC without repeating the timezone in every row. Tournament selection uses the shared filter row rather than nested sidebar entries.

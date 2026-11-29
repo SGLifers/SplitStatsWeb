@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="Splitgate leaderboards, pre-P2P top-100 archives, community stats and match scoreboards." />
     <title>Leaderboards · SplitGate Lifers</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261129-tournaments" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261129-layout-polish" />
   </head>
   <body class="leaderboards-page">
     <div class="shell">
@@ -15,7 +15,7 @@
         <nav aria-label="Main navigation"><a href="./" aria-current="page">Leaderboards</a><a href="admin.html">Admin</a><a href="https://discord.gg/sglifers">Discord</a></nav>
       </header>
       <main>
-        <div class="leaderboards-heading"><h1>Leaderboards</h1><button id="refresh" type="button">Refresh</button></div>
+        <div class="leaderboards-heading"><h1>Leaderboards</h1><div class="refresh-controls"><span id="board-updated" class="subtle"></span><button id="refresh" type="button">Refresh</button></div></div>
         <div class="leaderboards-layout">
           <aside class="leaderboard-sidebar">
             <nav aria-label="Leaderboard sections">
@@ -24,11 +24,11 @@
               <button type="button" data-view="races">Races</button>
               <button type="button" data-view="matches">Matches</button>
               <button type="button" data-view="tournaments">Tournaments</button>
-              <div id="tournament-options" class="tournament-options" hidden></div>
             </nav>
           </aside>
           <div class="leaderboard-content">
             <section id="leaderboard-filters" aria-label="Leaderboard filters" class="leaderboard-filters">
+              <label id="tournament-filter" hidden>Tournament<select id="tournament"><option value="super-sweats-koth-2026-10-04">Super Sweats KOTH</option></select></label>
               <label id="season-filter">Season<select id="season"><option value="initial">P2P</option></select></label>
               <label id="metric-filter">Statistic<select id="metric"><option value="kills">Kills</option></select></label>
               <label id="course-filter" hidden>Map<select id="course"><option value="abyss">Abyss</option></select></label>
@@ -37,7 +37,7 @@
             </section>
             <p id="status" class="notice" role="status" aria-live="polite">Loading leaderboards…</p>
             <section class="leaderboard-panel" aria-labelledby="board-title">
-              <div class="board-heading"><div><p id="board-scope" class="eyebrow">P2P community</p><h2 id="board-title">Kills</h2></div><span id="board-updated" class="subtle"></span></div>
+              <div class="board-heading"><h2 id="board-title">Kills</h2></div>
               <p id="coverage-note" class="board-coverage"></p>
               <div id="coming-soon" class="coming-soon" hidden><span class="coming-soon-line"></span><h3>Coming Soon</h3><p id="coming-soon-detail"></p></div>
               <div id="rankings-panel" class="table-wrap leaderboard-table-wrap">
@@ -45,13 +45,13 @@
               </div>
               <button id="more" type="button" hidden>More players</button>
               <div id="medals-panel" hidden><div id="medals" class="medal-list"></div></div>
-              <div id="matches-panel" hidden><div class="match-list-head" aria-hidden="true"><span>Date (UTC)</span><span>Mode</span><span>Map</span><span>Score</span><span>Winner</span><span>Ended</span><span>Players</span></div><div id="matches" class="match-list"></div></div>
+              <div id="matches-panel" hidden><div class="match-list-head" aria-hidden="true"><span>Mode</span><span>Map</span><span>Score</span><span>Winner</span><span>Ended</span><span>Players</span><span>Date (UTC)</span></div><div id="matches" class="match-list"></div></div>
               <div id="tournaments-panel" class="tournament-view" hidden></div>
             </section>
           </div>
         </div>
       </main>
     </div>
-    <script type="module" src="assets/stats.js?v=20261129-tournaments"></script>
+    <script type="module" src="assets/stats.js?v=20261129-layout-polish"></script>
   </body>
 </html>

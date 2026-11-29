@@ -1,7 +1,7 @@
-import { renderTournament } from './tournaments.js?v=20261129-tournaments';
-import { number, medalLabel } from './model.js?v=20261129-tournaments';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-tournaments';
-import { statsCatalog, periodLabel, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-tournaments';
+import { renderTournament } from './tournaments.js?v=20261129-layout-polish';
+import { number, medalLabel } from './model.js?v=20261129-layout-polish';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-layout-polish';
+import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-layout-polish';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -60,13 +60,12 @@ function controls() {
   for(const button of document.querySelectorAll('[data-view]')) {
     if(button.dataset.view===state.view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   }
-  $('leaderboard-filters').hidden=state.view==='tournaments';
-  $('tournament-options').hidden=state.view!=='tournaments';
-  $('season-filter').hidden=state.view==='races';
-  $('metric-filter').hidden=['races','matches'].includes(state.view);
+  $('tournament-filter').hidden=state.view!=='tournaments';
+  $('season-filter').hidden=['races','tournaments'].includes(state.view);
+  $('metric-filter').hidden=['races','matches','tournaments'].includes(state.view);
   $('course-filter').hidden=state.view!=='races';
   $('mode-filter').hidden=!(liveStats||state.view==='matches'&&!legacy());
-  $('search-filter').hidden=state.view==='matches';
+  $('search-filter').hidden=['matches','tournaments'].includes(state.view);
 }
 function resetPanels() {
   for(const id of ['coming-soon','rankings-panel','medals-panel','matches-panel','tournaments-panel','more'])$(id).hidden=true;
@@ -114,13 +113,8 @@ async function tournamentView(request, force) {
   }
   const event=state.tournaments.find(event=>event.id===state.tournament)||state.tournaments[0];
   state.tournament=event.id;syncUrl();
-  $('tournament-options').replaceChildren();
-  for(const entry of state.tournaments) {
-    const button=el('button',entry.title);button.type='button';button.dataset.tournament=entry.id;
-    if(entry.id===event.id)button.setAttribute('aria-current','page');
-    button.addEventListener('click',()=>{state.tournament=entry.id;refresh();});
-    $('tournament-options').append(button);
-  }
+  $('tournament').replaceChildren(...state.tournaments.map(entry=>option(entry.id,entry.title)));
+  $('tournament').value=event.id;
   if(force || !state.tournamentData[event.id]) {
     const response=await fetch(event.dataUrl,{credentials:'omit',cache:force?'reload':'no-cache'});
     if(!response.ok)throw new Error('Tournament results could not be loaded. Choose Refresh to try again.');
@@ -129,7 +123,7 @@ async function tournamentView(request, force) {
     state.tournamentData[event.id]=data;
   }
   if(request!==state.request)return;
-  $('board-title').textContent=event.title;$('board-scope').textContent='Tournament';
+  $('board-title').textContent=event.title;
   $('tournaments-panel').hidden=false;renderTournament($('tournaments-panel'),event,state.tournamentData[event.id]);status();
 }
 async function refresh(force=false,append=false) {
@@ -151,7 +145,6 @@ async function refresh(force=false,append=false) {
     if(state.view==='stats'&&legacy()){buildMetrics();buildSeasons();controls();syncUrl();}
     const item=statDefinition(state.stat);
     $('board-title').textContent=state.view==='stats'?item.label:({ranked:'Arena ranked points',races:'Races',matches:'Latest 10 matches'})[state.view];
-    $('board-scope').textContent=state.view==='races'?'All time':legacy()?'':periodLabel(state.seasons.find(s=>s.id===state.period)||{id:state.period,label:state.period});
     $('value-heading').textContent=state.view==='ranked'?'Points':'Total';
     $('ranking-caption').textContent=$('board-title').textContent+' · '+$('season').selectedOptions[0].textContent;
     if(state.view==='races') {
@@ -166,7 +159,6 @@ async function refresh(force=false,append=false) {
       state.course=course.id;$('course').value=course.id;syncUrl();
       state.archived=true;state.rows=course.rows;state.cursor=null;
       $('board-title').textContent=course.label;
-      $('board-scope').textContent='All time';
       $('value-heading').textContent='Time';
       $('ranking-caption').textContent=course.label+' all-time race leaderboard';
       renderRankings();status();return;
@@ -222,6 +214,7 @@ function clearSearch() {$('search').value='';}
 for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>{
   state.view=button.dataset.view;clearSearch();buildSeasons();buildMetrics();refresh();
 });
+$('tournament').addEventListener('change',()=>{state.tournament=$('tournament').value;refresh();});
 $('season').addEventListener('change',()=>{state.period=$('season').value;clearSearch();buildMetrics();buildSeasons();refresh();});
 $('metric').addEventListener('change',()=>{if(state.view==='stats')state.stat=$('metric').value;buildSeasons();refresh();});
 $('mode').addEventListener('change',()=>{query.delete('mode');refresh();});

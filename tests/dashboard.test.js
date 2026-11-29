@@ -136,7 +136,7 @@ test('pre-P2P stats preserve 100 ranks, snapshot values and names without Discor
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.match(d.getElementById('rankings').textContent,/9,199/);
  assert.equal(d.getElementById('coverage-note').textContent,'');
- assert.equal(d.getElementById('board-scope').textContent,'');
+ assert.equal(d.getElementById('board-scope'),null);
  assert.equal(d.querySelectorAll('#rankings a').length,0);
  assert.equal(d.getElementById('mode-filter').hidden,true);
  const source=JSON.parse(await readFile('data/legacy-leaderboards.json','utf8')).boards.find(b=>b.category==='stats'&&b.period==='season_2'&&b.stat==='portal_flank_kills');
@@ -161,7 +161,7 @@ test('ranked archives switch seasons and P2P is Coming Soon without fabricated r
 test('races are all-time with no season or gamemode controls and no season requests',async()=>{
  const {w,dom,calls}=await mount({view:'races'});const d=w.document;
  for(const id of ['season-filter','metric-filter','mode-filter'])assert.equal(d.getElementById(id).hidden,true);
- assert.equal(d.getElementById('board-scope').textContent,'All time');
+ assert.equal(d.getElementById('board-scope'),null);
  assert.equal(d.querySelectorAll('#rankings tr').length,100);
  assert.equal(d.querySelectorAll('#course option').length,30);
  assert.match(d.getElementById('rankings').textContent,/00:24\.83/);
@@ -329,7 +329,7 @@ test('historical season labels are flat, Platform is removed and source summarie
  assert.deepEqual([...d.querySelectorAll('#season option')].map(o=>o.textContent),['Season 1 (before P2P)','Season 2 (before P2P)','Season 1 - 2 (before P2P)','P2P']);
  assert.equal(d.querySelector('#season optgroup'),null);
  assert.equal(d.querySelector('#platform-heading'),null);
- assert.equal(d.getElementById('board-scope').textContent,'');
+ assert.equal(d.getElementById('board-scope'),null);
  assert.equal(d.getElementById('coverage-note').textContent,'');
  assert.equal(d.querySelectorAll('#rankings tr:first-child td').length,3);
  d.getElementById('season').value='legacy:all';d.getElementById('season').dispatchEvent(new w.Event('change'));
@@ -385,12 +385,15 @@ test('match summary uses UTC, authoritative results and a single-open grouped sc
  const match={...fixtures.matches.matches[0],clockStatus:'verified',endedAt:'2026-11-29T01:15:00-08:00',playerCount:7,
  result:{scores:[{name:'Alpha',value:3},{name:'Bravo',value:1}],scoreKind:'round_wins',winner:'Alpha',endedReason:'Experience.OutcomeReason.Takedown.TeamWipe'}};
  w.renderMatches(d.getElementById('matches'),[match,{...match,id:'second'}]);
- assert.deepEqual([...d.querySelectorAll('.match-list-head span')].map(n=>n.textContent),['Date (UTC)','Mode','Map','Score','Winner','Ended','Players']);
+ assert.deepEqual([...d.querySelectorAll('.match-list-head span')].map(n=>n.textContent),['Mode','Map','Score','Winner','Ended','Players','Date (UTC)']);
  assert.equal(w.updatedAt('2026-11-29T01:15:00-08:00'),'Updated 2026-11-29 09:15 UTC');
  const rows=d.querySelectorAll('#matches .match-row');
- assert.match(rows[0].textContent,/2026-11-29 09:15 UTC/);
- assert.deepEqual([...rows[0].children].slice(3).map(n=>n.textContent),['3 – 1','Alpha','Team wipe','7']);
- assert.equal(rows[0].children[3].title,'Rounds won');
+ assert.equal(rows[0].children[6].textContent,'2026-11-29 09:15');
+ assert.doesNotMatch(rows[0].textContent,/UTC/);
+ assert.equal(d.getElementById('board-updated').parentNode,d.getElementById('refresh').parentNode);
+ assert.equal(d.querySelector('.board-heading #board-updated'),null);
+ assert.deepEqual([...rows[0].children].slice(2,6).map(n=>n.textContent),['3 – 1','Alpha','Team wipe','7']);
+ assert.equal(rows[0].children[2].title,'Rounds won');
  assert.equal(d.querySelectorAll('#matches details[open]').length,0);
  rows[0].click();assert.equal(d.querySelectorAll('#matches details[open]').length,1);
  rows[1].click();assert.equal(d.querySelectorAll('#matches details[open]').length,1);
@@ -400,8 +403,8 @@ test('match summary uses UTC, authoritative results and a single-open grouped sc
  const unknown={...match,result:undefined,clockStatus:'unverified',receivedAt:'2026-11-29T00:10:00+00:00'};
  w.renderMatches(d.getElementById('matches'),[unknown]);
  const cells=d.querySelector('.match-row').children;
- assert.equal(cells[0].textContent,'2026-11-29 00:10 UTC');assert.match(cells[0].title,/receipt/);
- assert.equal(cells[3].textContent,'—');assert.equal(cells[4].textContent,'—');assert.equal(cells[5].textContent,'—');
+ assert.equal(cells[6].textContent,'2026-11-29 00:10');assert.match(cells[6].title,/receipt/);
+ assert.equal(cells[2].textContent,'—');assert.equal(cells[3].textContent,'—');assert.equal(cells[4].textContent,'—');
  dom.window.close();
 });
 
@@ -410,10 +413,13 @@ test('Tournaments preserves all six KOTH matches, videos, four scoreboards and t
  const {w,dom}=await mount({view:'tournaments',configured:false});const d=w.document;
  const data=JSON.parse(await readFile('data/tournaments/super-sweats-koth-2026-10-04.json','utf8'));
  assert.equal(d.getElementById('tournaments-panel').hidden,false);
- assert.equal(d.getElementById('leaderboard-filters').hidden,true);
+ assert.equal(d.getElementById('leaderboard-filters').hidden,false);
+ assert.equal(d.getElementById('tournament-filter').hidden,false);
+ for(const id of ['season-filter','metric-filter','mode-filter','search-filter','course-filter'])assert.equal(d.getElementById(id).hidden,true);
  assert.equal(d.querySelector('[data-view="tournaments"]').getAttribute('aria-current'),'page');
- assert.equal(d.querySelector('[data-tournament]').textContent,'Super Sweats KOTH');
- assert.equal(d.querySelectorAll('[data-tournament]').length,1);
+ assert.equal(d.getElementById('tournament').selectedOptions[0].textContent,'Super Sweats KOTH');
+ assert.equal(d.getElementById('tournament').options.length,1);
+ assert.equal(d.querySelector('.leaderboard-sidebar select, .leaderboard-sidebar [data-tournament]'),null);
  assert.equal(d.getElementById('board-title').textContent,'Super Sweats KOTH');
  assert.equal(d.querySelectorAll('.event-match').length,6);
  assert.equal(d.querySelectorAll('.event-team tbody tr').length,32);
@@ -455,7 +461,7 @@ test('tournament medals preserve archive totals in Players, Teams and Matches br
 test('leaving Tournaments restores unchanged community Stats and Matches controls',async()=>{
  const {w,dom}=await mount({native:true,view:'tournaments'});const d=w.document;
  d.querySelector('[data-view="stats"]').click();await pause();
- assert.equal(d.getElementById('leaderboard-filters').hidden,false);assert.equal(d.getElementById('tournament-options').hidden,true);
+ assert.equal(d.getElementById('leaderboard-filters').hidden,false);assert.equal(d.getElementById('tournament-filter').hidden,true);
  assert.equal(d.getElementById('season').value,'initial');assert.match(d.getElementById('rankings').textContent,/Rénée/);
  d.querySelector('[data-view="matches"]').click();await pause();
  assert.equal(d.getElementById('tournaments-panel').hidden,true);assert.equal(d.getElementById('matches-panel').hidden,false);

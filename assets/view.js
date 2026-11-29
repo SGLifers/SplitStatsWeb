@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-tournaments";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot } from "./model.js?v=20261129-layout-polish";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -38,7 +38,7 @@ export async function fetchStats(root, path, season = null) {
 export function matchDate(match) {
   const verified = match.clockStatus === "verified" && match.endedAt;
   const date = verified ? match.endedAt : match.receivedAt;
-  return date && Number.isFinite(Date.parse(date)) ? new Date(date).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "—";
+  return date && Number.isFinite(Date.parse(date)) ? new Date(date).toISOString().replace("T", " ").slice(0, 16) : "—";
 }
 export function finishLabel(reason) {
   return ({ "Experience.OutcomeReason.ScoreLimitReached": "Score limit", "Experience.OutcomeReason.Timeout.Normal": "Timeout",
@@ -57,12 +57,12 @@ export function renderMatches(target, values, personal = false) {
     const players = match.players || (match.metrics ? [{ displayName: match.displayName, playerId: match.playerId, metrics: match.metrics, team: match.team, teamIndex: match.teamIndex }] : []);
     const result = match.result || {};
     const score = result.scores?.length ? result.scores.map(s => number(s.value)).join(" – ") : "—";
-    const cells = [matchDate(match), match.modeLabel || modeLabel(match.mode), mapLabel(match.map), score,
-      result.draw ? "Draw" : result.winner || "—", finishLabel(result.endedReason), number(match.playerCount ?? (personal ? null : players.length))];
-    const labels = ["Date (UTC)", "Mode", "Map", "Score", "Winner", "Ended", "Players"];
+    const cells = [match.modeLabel || modeLabel(match.mode), mapLabel(match.map), score,
+      result.draw ? "Draw" : result.winner || "—", finishLabel(result.endedReason), number(match.playerCount ?? (personal ? null : players.length)), matchDate(match)];
+    const labels = ["Mode", "Map", "Score", "Winner", "Ended", "Players", "Date (UTC)"];
     cells.forEach((text, i) => { const cell = el("span", text); cell.dataset.label = labels[i]; summary.append(cell); });
-    summary.children[0].title = match.clockStatus === "verified" && match.endedAt ? "Verified match end time (UTC)" : "Game timestamp is unverified; server receipt time (UTC) is shown.";
-    summary.children[3].title = result.scoreKind === "round_wins" ? "Rounds won" : (result.scores || []).map(s => `${s.name || "Team"}: ${number(s.value)}`).join(" · ");
+    summary.children[6].title = match.clockStatus === "verified" && match.endedAt ? "Verified match end time (UTC)" : "Game timestamp is unverified; server receipt time (UTC) is shown.";
+    summary.children[2].title = result.scoreKind === "round_wins" ? "Rounds won" : (result.scores || []).map(s => `${s.name || "Team"}: ${number(s.value)}`).join(" · ");
     details.append(summary);
     const body = el("div", undefined, "match-detail");
     const columns = ["experience.xp", "combat.kills", "combat.damage", "combat.deaths"];

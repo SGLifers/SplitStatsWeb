@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import * as model from "../assets/model.js";
+import * as leaderboards from "../assets/leaderboards.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if (teams) {
@@ -31,9 +32,10 @@ async function mount({ configured = true, native = false, page = "index", id, se
   }
   const query = new URLSearchParams({ id: id ?? player.playerId });
   if (season) query.set("season", season);
-  const dom = new JSDOM(await readFile(page + ".html", "utf8"), { url: "https://example.test/SplitStatsWeb/" + (page === "player" ? "player.html?" + query : ""), runScripts: "outside-only" });
+  if (page === "index") { query.set("view",view);query.set("period",period);query.set("stat",stat); }
+  const dom = new JSDOM(await readFile(page + ".html", "utf8"), { url: "https://example.test/SplitStatsWeb/" + (page === "player" ? "player.html?" + query : "?" + query), runScripts: "outside-only" });
   const w = dom.window;
-  Object.assign(w, model);
+  Object.assign(w, model, leaderboards);
   w.AbortSignal = globalThis.AbortSignal;
   if (matches) fixtures.matches.matches = Array.from({ length: matches }, (_, i) => ({ ...fixtures.matches.matches[0], id: String(i), sortTime: `2026-11-${String(i + 1).padStart(2, "0")}` }));
   if (xss) {
@@ -42,10 +44,11 @@ async function mount({ configured = true, native = false, page = "index", id, se
     if (fixtures.medals.medals[0]) fixtures.medals.medals[0].leaders[0].displayName = "<img src=x onerror=alert(1)>";
   }
   const calls = [];
+  const legacy = JSON.parse(await readFile("data/legacy-leaderboards.json", "utf8"));
   w.fetch = async input => {
     const raw = String(input); calls.push(raw);
-    const key = raw === "site-config.json" ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
-    let value = fixtures[key];
+    const key = raw === "site-config.json" || raw === "data/legacy-leaderboards.json" ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
+    let value = key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : fixtures[key];
     if (key === "site-config.json" && !configured) value = { apiUrl: "" };
     return { ok: !!value, status: value ? 200 : 404, json: async () => structuredClone(value) };
   };
@@ -56,75 +59,6 @@ async function mount({ configured = true, native = false, page = "index", id, se
   return { w, dom, calls, fixtures, player };
 }
 
-test("community shows expandable latest ten matches before all-time individual medals", async () => {
-  const { w, dom, calls } = await mount({ matches: 12 });
-  const d = w.document;
-  assert.equal(d.querySelectorAll("#matches details").length, 10);
-  assert.equal(d.querySelector("#matches details").open, true);
-  assert.ok(d.getElementById("matches").compareDocumentPosition(d.getElementById("medals")) & w.Node.DOCUMENT_POSITION_FOLLOWING);
-  assert.ok(d.querySelector("#matches table"));
-  assert.ok(d.querySelector("#medals .medal-count"));
-  assert.equal(d.querySelectorAll("#medals select, #medals button").length, 0);
-  assert.equal(d.getElementById("player-panel"), null);
-  assert.ok(calls.some(c => c.endsWith("/medals")));
-  assert.ok(calls.filter(c => c.includes("/medals")).every(c => !new URL(c).search));
-  dom.window.close();
-});
-
-test("native scoreboard renders real zero and player-page links with season context", async () => {
-  const { w, dom } = await mount({ native: true });
-  const d = w.document;
-  assert.ok([...d.querySelectorAll("#matches td")].some(cell => cell.textContent === "0"));
-  assert.match(d.getElementById("matches").textContent, /XP|Kills|Damage|Deaths/);
-  const link = d.querySelector("#matches a");
-  assert.equal(new URL(link.href).pathname, "/SplitStatsWeb/player.html");
-  assert.equal(new URL(link.href).searchParams.get("season"), "initial");
-  assert.ok(d.querySelector("#rankings a[href*='player.html']"));
-  dom.window.close();
-});
-
-test("team scoreboards show safe display names sorted by native team group", async () => {
-  const {w,dom} = await mount({native:true,teams:true});
-  const table = w.document.querySelector("#matches table");
-  assert.match(table.textContent,/Team/);
-  assert.match(table.textContent,/Multi-team Domination/);
-  const rows = [...table.querySelectorAll("tbody tr")];
-  assert.equal(rows[0].querySelector(".scoreboard-team").textContent,"Blue");
-  assert.equal(rows[1].querySelector(".scoreboard-team").textContent,"<Green>");
-  assert.equal(rows[2].querySelector(".scoreboard-team").textContent,"—");
-  assert.equal(table.querySelector("green"),null);
-  dom.window.close();
-});
-
-test("Arena Royale shows the resolved arena and scoreboard columns without inventing placement", async () => {
-  const { w, dom } = await mount({ native: true, arena: true });
-  const text = w.document.getElementById("matches").textContent;
-  assert.match(text, /Outskirts/);
-  assert.match(text, /Arena Royale/);
-  assert.match(text, /XP.*Kills.*Damage.*Deaths/);
-  assert.doesNotMatch(text, /Split Worlds|Placement|Unlinked/);
-  assert.match(w.document.getElementById("medals").textContent, /Top 3 \(Arena Royale\)/);
-  assert.ok(w.document.querySelector("#matches a[href*='player.html']"));
-  dom.window.close();
-});
-
-test("public views include unlinked players without identity labels", async () => {
-  const { w, dom, fixtures, player } = await mount({ unlinked: true });
-  fixtures.players = { players: [player] };
-  const d = w.document;
-  for (const selector of ["#matches", "#rankings", "#medals"]) {
-    assert.equal(d.querySelector(selector + " .identity-badge"), null, selector);
-    assert.doesNotMatch(d.querySelector(selector).textContent, /Unlinked/);
-    assert.ok(d.querySelector(selector + " a[href*='player.html']"), selector);
-  }
-  d.getElementById("search").value = "R";
-  d.getElementById("search").dispatchEvent(new w.Event("input"));
-  await pause(350);
-  assert.ok(d.querySelector("#search-results a[href*='player.html']"));
-  assert.doesNotMatch(d.getElementById("search-results").textContent, /Unlinked/);
-  dom.window.close();
-});
-
 test("public player pages keep statistics without administrator identity labels", async () => {
   for (const unlinked of [true, "duplicate"]) {
     const { w, dom } = await mount({ native: true, page: "player", unlinked });
@@ -133,41 +67,6 @@ test("public player pages keep statistics without administrator identity labels"
     assert.equal(w.document.getElementById("profile").hidden, false);
     dom.window.close();
   }
-});
-
-test("missing scoreboard values stay unknown and names are never interpreted as markup", async () => {
-  const { w, dom } = await mount({ xss: true });
-  assert.equal(w.document.querySelectorAll("#matches img, #rankings img, #medals img").length, 0);
-  assert.match(w.document.getElementById("matches").textContent, /<img src=x/);
-  assert.ok([...w.document.querySelectorAll("#matches td")].some(c => c.textContent === "—"));
-  dom.window.close();
-});
-
-test("mode changes keep medals all-time and refresh discovers new metrics without losing filters", async () => {
-  const { w, dom, fixtures, calls } = await mount();
-  const d = w.document, mode = fixtures.modes.modes[0].id;
-  d.getElementById("mode").value = mode;
-  d.getElementById("mode").dispatchEvent(new w.Event("change"));
-  await pause();
-  fixtures.metrics.metrics.find(m => m.key === "combat.kills").available = true;
-  fixtures.modes.modes.push({ id: "season#initial~tdm~unknown", mode: "tdm" });
-  d.getElementById("refresh").click(); await pause();
-  assert.equal(d.getElementById("mode").value, mode);
-  assert.equal([...d.getElementById("metric").options].find(o => o.value === "combat.kills").disabled, false);
-  assert.ok([...d.getElementById("mode").options].some(o => o.value === "season#initial~tdm~unknown"));
-  assert.ok(calls.filter(c => c.includes("/medals")).every(c => !new URL(c).search));
-  assert.ok(calls.some(c => c.includes("/matches?") && new URL(c).searchParams.get("mode") === mode));
-  dom.window.close();
-});
-
-test("player search returns a direct page link", async () => {
-  const { w, dom, fixtures } = await mount();
-  const player = Object.values(fixtures).find(v => v.playerId && v.totals);
-  fixtures.players = { players: [{ playerId: player.playerId, displayName: player.displayName }] };
-  const input = w.document.getElementById("search"); input.value = player.displayName; input.dispatchEvent(new w.Event("input"));
-  await pause(350);
-  assert.equal(new URL(w.document.querySelector("#search-results a").href).searchParams.get("id"), player.playerId);
-  dom.window.close();
 });
 
 test("dedicated player page loads from a direct URL with totals, ten-match history and all-time medals", async () => {
@@ -197,26 +96,6 @@ test("invalid player ID makes no requests and unknown player shows a clear error
   missing.dom.window.close();
 });
 
-test("unconfigured community preserves the tournament link without API calls", async () => {
-  const { w, dom, calls } = await mount({ configured: false });
-  assert.deepEqual(calls, ["site-config.json"]);
-  assert.equal(w.document.getElementById("refresh").disabled, true);
-  assert.ok(w.document.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'));
-  dom.window.close();
-});
-
-test("season changes keep the medal counts independent of the selected season", async () => {
-  const { w, dom, calls } = await mount();
-  const d = w.document, before = d.getElementById("medals").textContent;
-  const option = d.createElement("option"); option.value = "next"; option.textContent = "Next season";
-  d.getElementById("season").append(option); d.getElementById("season").value = "next";
-  d.getElementById("season").dispatchEvent(new w.Event("change")); await pause();
-  assert.equal(d.getElementById("medals").textContent, before);
-  assert.ok(calls.some(c => c.includes("/matches?") && new URL(c).searchParams.get("season") === "next"));
-  assert.ok(calls.filter(c => c.includes("/medals")).every(c => !new URL(c).search));
-  dom.window.close();
-});
-
 test("a player with no matches in a season still has their name and all-time medals", async () => {
   const { w, dom, fixtures, player } = await mount({ page: "player", native: true });
   const d = w.document;
@@ -235,4 +114,162 @@ test("a player with no matches in a season still has their name and all-time med
   assert.match(d.getElementById("status").textContent, /No recorded matches for this period/);
   assert.equal(d.getElementById("profile").hidden, true);
   dom.window.close();
+});
+
+test('leaderboards use Ranked, Stats, Races and Matches navigation with P2P naming', async()=>{
+ const {w,dom}=await mount({native:true});const d=w.document;
+ assert.equal(d.querySelector('h1').textContent,'Leaderboards');
+ assert.deepEqual([...d.querySelectorAll('[data-view]')].map(n=>n.textContent),['Ranked','Stats','Races','Matches']);
+ assert.equal(d.querySelector('[data-view="stats"]').getAttribute('aria-current'),'page');
+ assert.equal(d.getElementById('season').selectedOptions[0].textContent,'P2P');
+ assert.equal(d.getElementById('rankings-panel').hidden,false);
+ assert.match(d.getElementById('rankings').textContent,/Rénée/);
+ assert.ok(d.querySelector('#rankings a[href*="player.html"]'));
+ dom.window.close();
+});
+test('pre-P2P stats preserve 100 ranks, snapshot values and names without Discord links',async()=>{
+ const {w,dom}=await mount({period:'legacy:season_2',stat:'portal_flank_kills'});const d=w.document;
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.match(d.getElementById('rankings').textContent,/9,199/);
+ assert.match(d.getElementById('coverage-note').textContent,/top 100 only/);
+ assert.match(d.getElementById('board-scope').textContent,/Before P2P.*Season 2.*Global top 100/);
+ assert.equal(d.querySelectorAll('#rankings a').length,0);
+ assert.equal(d.getElementById('mode-filter').hidden,true);
+ const source=JSON.parse(await readFile('data/legacy-leaderboards.json','utf8')).boards.find(b=>b.category==='stats'&&b.period==='season_2'&&b.stat==='portal_flank_kills');
+ const row=source.rows.find(r=>r.displayName.toLowerCase().includes('cowchaser'));
+ d.getElementById('search').value='cowchaser';d.getElementById('search').dispatchEvent(new w.Event('input'));
+ assert.equal(d.querySelector('#rankings td').textContent,String(row.rank));
+ assert.equal(d.querySelectorAll('#rankings tr').length,1);
+ dom.window.close();
+});
+test('ranked archives switch seasons and P2P is Coming Soon without fabricated ratings',async()=>{
+ const {w,dom,calls}=await mount({view:'ranked',period:'legacy:season_1'});const d=w.document;
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.match(d.querySelector('#rankings tr').textContent,/3,324/);
+ assert.equal([...d.getElementById('season').options].some(o=>o.value==='legacy:all'),false);
+ d.getElementById('season').value='initial';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('coming-soon').hidden,false);
+ assert.match(d.getElementById('coming-soon-detail').textContent,/Ranked.*P2P/);
+ assert.equal(d.getElementById('rankings-panel').hidden,true);
+ assert.equal(calls.some(c=>c.includes('/leaderboards')),false);
+ dom.window.close();
+});
+test('races are all-time with no season or gamemode controls and no season requests',async()=>{
+ const {w,dom,calls}=await mount({view:'races'});const d=w.document;
+ for(const id of ['season-filter','metric-filter','mode-filter'])assert.equal(d.getElementById(id).hidden,true);
+ assert.equal(d.getElementById('board-scope').textContent,'All time');
+ assert.equal(d.getElementById('coming-soon').hidden,false);
+ assert.equal(new URL(w.location.href).searchParams.has('period'),false);
+ assert.equal(calls.some(c=>c.includes('/leaderboards')||c.includes('/metrics')),false);
+ dom.window.close();
+});
+test('missing stats show Coming Soon while available zero values remain real zero',async()=>{
+ const {w,dom}=await mount({native:true,stat:'royale_wins'});const d=w.document;
+ assert.equal(d.getElementById('coming-soon').hidden,false);
+ d.getElementById('metric').value='deaths';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('coming-soon').hidden,true);
+ assert.ok(d.querySelector('#rankings a'));
+ d.getElementById('season').value='legacy:season_2';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('coming-soon').hidden,false);
+ assert.match(d.getElementById('coming-soon-detail').textContent,/not included/);
+ dom.window.close();
+});
+test('medals live under Stats with all-time totals and no hidden season filtering',async()=>{
+ const {w,dom,calls}=await mount({stat:'medals'});const d=w.document;
+ assert.equal(d.getElementById('medals-panel').hidden,false);
+ assert.equal(d.getElementById('matches-panel').hidden,true);
+ assert.match(d.getElementById('coverage-note').textContent,/all recorded P2P/);
+ assert.equal(d.getElementById('mode-filter').hidden,true);
+ assert.ok(d.querySelector('#medals .medal-count'));
+ assert.ok(calls.filter(c=>c.includes('/medals')).every(c=>!new URL(c).search));
+ dom.window.close();
+});
+test('Matches has latest-ten scoreboards including safe team names and no identity labels',async()=>{
+ const {w,dom}=await mount({native:true,view:'matches',matches:12,teams:true,unlinked:true});const d=w.document;
+ assert.equal(d.querySelectorAll('#matches details').length,10);
+ assert.equal(d.getElementById('rankings-panel').hidden,true);
+ assert.equal(d.getElementById('medals-panel').hidden,true);
+ assert.match(d.getElementById('matches').textContent,/<Green>/);
+ assert.equal(d.querySelector('#matches green'),null);
+ assert.equal(d.querySelector('tbody .scoreboard-team').textContent,'Blue');
+ assert.doesNotMatch(d.getElementById('matches').textContent,/Unlinked/);
+ assert.ok([...d.querySelectorAll('#matches td')].some(c=>c.textContent==='0'));
+ dom.window.close();
+});
+test('Arena Royale match view retains arena names, metrics and player links',async()=>{
+ const {w,dom}=await mount({native:true,view:'matches',arena:true});const d=w.document;
+ assert.match(d.getElementById('matches').textContent,/Outskirts.*Arena Royale/);
+ assert.doesNotMatch(d.getElementById('matches').textContent,/Split Worlds|Placement/);
+ assert.ok(d.querySelector('#matches a[href*="player.html"]'));
+ dom.window.close();
+});
+test('archive remains usable without the live service',async()=>{
+ const {w,dom,calls}=await mount({configured:false,period:'legacy:all'});const d=w.document;
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.deepEqual(calls.sort(),['data/legacy-leaderboards.json','site-config.json']);
+ assert.ok(d.querySelector('a[href="tournaments/super-sweats-koth-2026-10-04/"]'));
+ dom.window.close();
+});
+test('current player search keeps direct links and escapes names',async()=>{
+ const {w,dom,fixtures,player}=await mount({native:true,xss:true});const d=w.document;
+ assert.equal(d.querySelector('#rankings img'),null);
+ assert.match(d.getElementById('rankings').textContent,/<img src=x/);
+ fixtures.players={players:[player]};d.getElementById('search').value='R';d.getElementById('search').dispatchEvent(new w.Event('input'));await pause(350);
+ assert.ok(d.querySelector('#search-results a[href*="player.html"]'));
+ dom.window.close();
+});
+test('refresh discovers newly available P2P metrics while preserving mode and statistic',async()=>{
+ const {w,dom,fixtures}=await mount({native:true});const d=w.document;
+ const mode=fixtures.modes.modes[0].id;d.getElementById('mode').value=mode;d.getElementById('mode').dispatchEvent(new w.Event('change'));await pause();
+ fixtures.modes.modes.push({id:'season#initial~tdm~unknown',mode:'tdm'});
+ d.getElementById('refresh').click();await pause();
+ assert.equal(d.getElementById('mode').value,mode);
+ assert.equal(d.getElementById('metric').value,'kills');
+ assert.ok([...d.getElementById('mode').options].some(o=>o.value==='season#initial~tdm~unknown'));
+ dom.window.close();
+});
+test('late P2P requests cannot overwrite an archive selected afterward',async()=>{
+ const {w,dom}=await mount({native:true});const d=w.document;const original=w.fetch;let release;
+ w.fetch=input=>String(input).includes('/leaderboards?')?new Promise(resolve=>{release=async()=>resolve(await original(input));}):original(input);
+ d.getElementById('metric').value='deaths';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ d.getElementById('season').value='legacy:season_1';d.getElementById('season').dispatchEvent(new w.Event('change'));
+ d.getElementById('metric').value='kills';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ await release();await pause();
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.match(d.getElementById('board-scope').textContent,/Before P2P/);
+ dom.window.close();
+});
+test('archive network errors are shown as errors rather than zero results',async()=>{
+ const {w,dom}=await mount({period:'legacy:season_2',archiveFail:true});const d=w.document;
+ assert.match(d.getElementById('status').textContent,/archive could not be loaded/);
+ assert.equal(d.getElementById('status').classList.contains('error'),true);
+ assert.equal(d.querySelectorAll('#rankings tr').length,0);
+ dom.window.close();
+});
+
+test('Matches opens recorded P2P history when leaving a historical stat board',async()=>{
+ const {w,dom}=await mount({native:true,period:'legacy:season_2'});const d=w.document;
+ d.querySelector('[data-view="matches"]').click();await pause();
+ assert.equal(d.getElementById('season').value,'initial');
+ assert.equal([...d.getElementById('season').options].some(o=>o.value.startsWith('legacy:')),false);
+ assert.equal(d.getElementById('matches-panel').hidden,false);
+ dom.window.close();
+});
+test('Total medals requests all-time community totals without season or mode filtering',async()=>{
+ const {w,dom,calls}=await mount({native:true,stat:'medals.total'});const d=w.document;
+ const url=new URL(calls.find(c=>c.includes('/leaderboards?')));
+ assert.equal(url.searchParams.has('season'),false);
+ assert.equal(url.searchParams.get('mode'),'all');
+ assert.equal(d.getElementById('mode-filter').hidden,true);
+ assert.match(d.getElementById('coverage-note').textContent,/Independent of season/);
+ dom.window.close();
+});
+test('Refresh retries a failed archive load',async()=>{
+ const {w,dom}=await mount({period:'legacy:season_2',archiveFail:true});const d=w.document;
+ const original=w.fetch,data=JSON.parse(await readFile('data/legacy-leaderboards.json','utf8'));
+ w.fetch=input=>String(input)==='data/legacy-leaderboards.json'?Promise.resolve({ok:true,json:async()=>data}):original(input);
+ d.getElementById('refresh').click();await pause();
+ assert.equal(d.querySelectorAll('#rankings tr').length,100);
+ assert.equal(d.getElementById('status').classList.contains('error'),false);
+ dom.window.close();
 });

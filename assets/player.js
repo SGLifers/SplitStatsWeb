@@ -1,5 +1,5 @@
-import { metricLabel, number, knownTotal } from "./model.js?v=20261128-teams";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261128-teams";
+import { metricLabel, number, knownTotal } from "./model.js?v=20261129-leaderboards";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-leaderboards";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -55,12 +55,12 @@ $("period").addEventListener("change", () => {
   refresh();
 });
 async function initialize() {
-  if (!/^[a-zA-Z0-9_-]{1,96}$/.test(playerId || "")) { status("Choose a player from the community leaderboards.", true); $("refresh").disabled = true; return; }
+  if (!/^[a-zA-Z0-9_-]{1,96}$/.test(playerId || "")) { status("Choose a player from the leaderboards.", true); $("refresh").disabled = true; return; }
   try {
     root = await loadService();
     if (!root) { status("Community stats are not connected yet."); $("refresh").disabled = true; return; }
     const result = await fetchStats(root, "seasons");
-    for (const season of result.seasons) { const option = el("option", season.label); option.value = season.id; $("period").append(option); }
+    for (const season of result.seasons) { const option = el("option", season.id === "initial" ? "P2P" : season.label); option.value = season.id; $("period").append(option); }
     const selected = query.get("season");
     if (result.seasons.some(s => s.id === selected)) $("period").value = selected;
     await refresh();

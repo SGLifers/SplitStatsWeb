@@ -1,4 +1,4 @@
-import { serviceRoot, gameLogName, steamDisplayName, matchOnlyName } from "./model.js?v=20261129-admin-views";
+import { serviceRoot, gameLogName, steamDisplayName, matchOnlyName } from "./model.js?v=20261129-memory-labels";
 
 const $ = (id) => document.getElementById(id);
 let root,

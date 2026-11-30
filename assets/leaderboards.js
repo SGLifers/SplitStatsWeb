@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-admin-views';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-memory-labels';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},

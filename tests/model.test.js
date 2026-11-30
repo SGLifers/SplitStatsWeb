@@ -10,14 +10,14 @@ import {
 } from "../assets/model.js";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
-test("friendly map and mode names preserve variant uncertainty", () => {
+test("friendly map and base mode names omit variant detail", () => {
   assert.equal(mapLabel("/MAP_Ozone_Night/Ozone_Night_Main"), "Ozone Night");
   assert.equal(mapLabel("/MAP_Core/Core_Main"), "Core");
   assert.equal(mapLabel("/MAP_Hammerhead/Hammerhead_Main?listen"), "Hammerhead");
   assert.equal(mapLabel("/MAP_Stadium/StadiumV2_Main"), "Stadium V2");
   assert.equal(mapLabel("/MAP_Simulation/SimulationAnomaly/SimulationAnomaly_Main"), "Simulation Anomaly");
   assert.equal(mapLabel("Custom_Map_Main"), "Custom_Map_Main");
-  assert.equal(modeLabel("deathmatch"), "Deathmatch (variant unknown)");
+  assert.equal(modeLabel("deathmatch"), "Deathmatch");
   assert.equal(modeLabel("koth"), "King of the Hill");
   assert.equal(modeLabel("multiteam_hotzone"), "Multi-team Hotzone");
   assert.equal(mapLabel("/MAP_Fracture/MultiTeam_Fracture"), "Fracture");

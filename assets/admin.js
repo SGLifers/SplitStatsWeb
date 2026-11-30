@@ -1,4 +1,4 @@
-import { serviceRoot, gameLogName, steamDisplayName, matchOnlyName } from "./model.js?v=20261129-round-results";
+import { serviceRoot, gameLogName, steamDisplayName, matchOnlyName } from "./model.js?v=20261129-round-order";
 
 const $ = (id) => document.getElementById(id);
 let root,

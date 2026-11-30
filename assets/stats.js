@@ -1,8 +1,8 @@
-import { rankedDefinitions, loadRanked } from './ranked.js?v=20261129-round-results';
-import { renderTournament } from './tournaments.js?v=20261129-round-results';
-import { number, medalLabel } from './model.js?v=20261129-round-results';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-round-results';
-import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-round-results';
+import { rankedDefinitions, loadRanked } from './ranked.js?v=20261129-round-order';
+import { renderTournament } from './tournaments.js?v=20261129-round-order';
+import { number, medalLabel } from './model.js?v=20261129-round-order';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261129-round-order';
+import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261129-round-order';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

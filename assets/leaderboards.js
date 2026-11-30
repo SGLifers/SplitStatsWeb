@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-round-results';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-round-order';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},

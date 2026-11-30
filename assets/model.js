@@ -9,6 +9,7 @@ export const metricLabel = (key) =>
     "objective.captures": "Captures",
     "objective.hill_time": "Hill time (seconds)",
     "scoreboard.score": "Score",
+    "royale.wins": "Royale wins",
   })[key] || key;
 export function number(value) {
   return typeof value === "number" && Number.isFinite(value)

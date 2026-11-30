@@ -1,8 +1,8 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-round-order';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-royale-wins';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
-  {key:'royale_wins',label:'Royale wins',legacy:'royale_wins'},
+  {key:'royale_wins',label:'Royale wins',legacy:'royale_wins',live:'royale.wins'},
   {key:'mvps',label:'MVPs',legacy:'mvps'},
   {key:'portal_flank_kills',label:'Portal flank kills',legacy:'portal_flank_kills',medal:'MD_PortalFlankKill'},
   {key:'portal_kills',label:'Portal kills',legacy:'portal_kills'},

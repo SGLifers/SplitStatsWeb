@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261129-round-order";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261129-royale-wins";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -66,7 +66,7 @@ export function renderMatches(target, values, personal = false) {
     details.append(summary);
     const body = el("div", undefined, "match-detail");
     const columns = ["experience.xp", "combat.kills", "combat.damage", "combat.deaths"];
-    for (const key of ["objective.captures", "objective.hill_time", "scoreboard.score"])
+    for (const key of ["objective.captures", "objective.hill_time", "scoreboard.score", "royale.wins"])
       if (players.some(p => p.metrics?.[key] != null)) columns.push(key);
     const groups = new Map();
     for (const player of [...players].sort((a,b) => (a.teamIndex ?? 33) - (b.teamIndex ?? 33))) {

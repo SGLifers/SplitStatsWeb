@@ -6,9 +6,25 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
+  if (royaleWins) {
+    fixtures.metrics.metrics.push({key:'royale.wins',label:'Royale wins',unit:'count',available:true});
+    fixtures.leaderboards.metric='royale.wins';
+    for(const row of fixtures.leaderboards.rows)row.value=row.playerId===player.playerId?1:0;
+    for(const value of Object.values(fixtures)) {
+      if(value.totals?.totals) {
+        value.totals.totals['royale.wins']=value.playerId===player.playerId?1:0;
+        value.totals.coverage['royale.wins']=1;
+      }
+      for(const match of value.matches||[]) {
+        match.mode='arena_royale';match.modeLabel='Arena Royale';
+        if(match.metrics)match.metrics['royale.wins']=match.displayName===player.displayName?1:0;
+        for(const row of match.players||[])row.metrics['royale.wins']=row.playerId===player.playerId?1:0;
+      }
+    }
+  }
   if (teams) {
     for (const match of fixtures.matches.matches) {
       match.mode = "multiteam_domination"; delete match.modeLabel;
@@ -184,6 +200,23 @@ test('missing stats show Coming Soon while available zero values remain real zer
  assert.equal(d.getElementById('coming-soon').hidden,true);
  assert.equal(d.getElementById('metric').value,'kills');
  assert.equal([...d.getElementById('metric').options].some(o=>o.value==='deaths'),false);
+ dom.window.close();
+});
+
+test('Royale wins uses live P2P totals and retains the historical leaderboard',async()=>{
+ const {w,dom,calls}=await mount({native:true,royaleWins:true,stat:'royale_wins'});const d=w.document;
+ assert.equal(d.getElementById('coming-soon').hidden,true);
+ assert.ok(calls.some(url=>url.includes('metric=royale.wins')));
+ assert.match(d.getElementById('rankings').textContent,/Rénée/);
+ assert.equal(leaderboards.statDefinition('royale_wins').legacy,'royale_wins');
+ dom.window.close();
+});
+
+test('Royale wins appears in player totals and available match scoreboards',async()=>{
+ const {w,dom}=await mount({native:true,page:'player',royaleWins:true});const d=w.document;
+ const card=[...d.querySelectorAll('.total-card')].find(e=>e.querySelector('.total-label').textContent==='Royale wins');
+ assert.ok(card);assert.equal(card.querySelector('.total-value').textContent,'1');
+ assert.match(d.getElementById('player-matches').textContent,/Royale wins/);
  dom.window.close();
 });
 test('medals live under Stats with all-time totals and no hidden season filtering',async()=>{

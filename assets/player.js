@@ -1,6 +1,6 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261129-memory-labels';
-import { metricLabel, number, knownTotal, matchOnlyName } from "./model.js?v=20261129-memory-labels";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-memory-labels";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261129-round-results';
+import { metricLabel, number, knownTotal, matchOnlyName } from "./model.js?v=20261129-round-results";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-round-results";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

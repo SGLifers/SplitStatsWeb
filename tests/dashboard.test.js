@@ -413,6 +413,23 @@ test('match summary uses UTC, authoritative results and a single-open grouped sc
 });
 
 
+test('multi-round matches display each round separately from the overall series result',async()=>{
+ const {w,dom,fixtures}=await mount({native:true,view:'matches'});const d=w.document;
+ const match={...fixtures.matches.matches[0],mode:'takedown_classic',modeLabel:'Takedown Classic',result:{
+  winner:'Alpha',scoreKind:'round_wins',scores:[{name:'Alpha',value:3},{name:'Bravo',value:0}],
+  rounds:[[7,4],[8,2],[12,6]].map((points,i)=>({ordinal:i+1,winner:'Alpha',draw:false,
+    endedReason:'Experience.OutcomeReason.Takedown.TeamWipe',scores:points.map((value,j)=>({name:j?'Bravo':'Alpha',value}))}))}};
+ w.renderMatches(d.getElementById('matches'),[match]);
+ assert.equal(d.querySelector('.match-row').children[2].textContent,'3 – 0');
+ assert.deepEqual([...d.querySelectorAll('.match-rounds tbody tr')].map(tr=>[...tr.children].map(c=>c.textContent)),
+  [['1','Alpha','7 – 4','Team wipe'],['2','Alpha','8 – 2','Team wipe'],['3','Alpha','12 – 6','Team wipe']]);
+ assert.match(d.querySelector('.match-rounds tbody tr td:nth-child(3)').title,/Alpha: 7/);
+ match.result.rounds[0].winner='<img src=x onerror=alert(1)>';
+ w.renderMatches(d.getElementById('matches'),[match]);assert.equal(d.querySelector('.match-rounds img'),null);
+ delete match.result.rounds;w.renderMatches(d.getElementById('matches'),[match]);assert.equal(d.querySelector('.match-rounds'),null);
+ dom.window.close();
+});
+
 test('Tournaments preserves all six KOTH matches, videos, four scoreboards and two roster fallbacks independently of the stats service', async()=>{
  const {w,dom}=await mount({view:'tournaments',configured:false});const d=w.document;
  const data=JSON.parse(await readFile('data/tournaments/super-sweats-koth-2026-10-04.json','utf8'));

@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261129-memory-labels";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261129-round-results";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -65,6 +65,19 @@ export function renderMatches(target, values, personal = false) {
     summary.children[2].title = result.scoreKind === "round_wins" ? "Rounds won" : (result.scores || []).map(s => `${s.name || "Team"}: ${number(s.value)}`).join(" · ");
     details.append(summary);
     const body = el("div", undefined, "match-detail");
+    if (result.rounds?.length > 1) {
+      const section=el("section",undefined,"match-rounds");section.append(el("h3","Rounds"));
+      const table=el("table",undefined,"scoreboard-table");table.append(el("caption","Individual round results","sr-only"));
+      const head=el("thead"),header=el("tr");
+      for(const label of ["Round","Winner","Round points","Ended"]) {const th=el("th",label);th.scope="col";header.append(th);}
+      head.append(header);table.append(head);const tbody=el("tbody");
+      for(const round of result.rounds) {
+        const tr=el("tr"),score=el("td",round.scores?.length?round.scores.map(s=>number(s.value)).join(" – "):"—");
+        score.title=(round.scores||[]).map(s=>`${s.name||"Team"}: ${number(s.value)}`).join(" · ");
+        tr.append(el("td",String(round.ordinal)),el("td",round.draw?"Draw":round.winner||"—"),score,el("td",finishLabel(round.endedReason)));tbody.append(tr);
+      }
+      table.append(tbody);const wrap=el("div",undefined,"table-wrap");wrap.append(table);section.append(wrap);body.append(section);
+    }
     const columns = ["experience.xp", "combat.kills", "combat.damage", "combat.deaths"];
     for (const key of ["objective.captures", "objective.hill_time", "scoreboard.score"])
       if (players.some(p => p.metrics?.[key] != null)) columns.push(key);

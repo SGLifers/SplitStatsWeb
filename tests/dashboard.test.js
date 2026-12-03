@@ -6,9 +6,26 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
+  if(counters) {
+    const metrics=Object.fromEntries(['combat.assists','combat.shots_fired','combat.hits','combat.precision_hits','combat.reloads','portals.fired','portals.placed'].map((key,i)=>[key,i]));
+    for(const key of Object.keys(metrics))fixtures.metrics.metrics.push({key,label:model.metricLabel(key),unit:'count',available:true});
+    for(const value of Object.values(fixtures)) {
+      if(value.totals?.totals) {
+        Object.assign(value.totals.totals,metrics);
+        for(const key of Object.keys(metrics))value.totals.coverage[key]=1;
+      }
+      for(const match of value.matches||[]) {
+        if(match.metrics)Object.assign(match.metrics,metrics);
+        if(match.players?.length) {
+          const missing=structuredClone(match.players[0]);missing.displayName='Missing counters';
+          Object.assign(match.players[0].metrics,metrics);match.players.push(missing);
+        }
+      }
+    }
+  }
   if (royaleWins) {
     fixtures.metrics.metrics.push({key:'royale.wins',label:'Royale wins',unit:'count',available:true});
     fixtures.leaderboards.metric='royale.wins';
@@ -624,4 +641,25 @@ test('placeholder match rows stay visible without links and are absent from rank
  d.querySelector('[data-view="ranked"]').click();await pause();
  d.getElementById('search').value='Ace 1';d.getElementById('search').dispatchEvent(new w.Event('input'));
  assert.doesNotMatch(d.getElementById('rankings').textContent,/Ace 1/);dom.window.close();
+});
+
+test('native counters appear in P2P rankings, profile totals and match scoreboards with missing distinct from zero',async()=>{
+ const keys=['assists','shots_fired','hits','precision_hits','reloads','portals_fired','portals_placed'];
+ for(const stat of keys) {
+  const {w,dom,calls}=await mount({native:true,counters:true,stat});
+  assert.equal(w.document.getElementById('coming-soon').hidden,true);
+  assert.ok(calls.some(url=>url.includes('metric='+leaderboards.statDefinition(stat).live)));
+  assert.equal(leaderboards.statDefinition(stat).legacy,undefined);
+  dom.window.close();
+ }
+ const {w,dom}=await mount({native:true,counters:true,page:'player'});const d=w.document;
+ const card=[...d.querySelectorAll('.total-card')].find(e=>e.querySelector('.total-label').textContent==='Assists');
+ assert.equal(card.querySelector('.total-value').textContent,'0');
+ const board=d.querySelector('#player-matches .scoreboard-table');
+ assert.ok(board);assert.match(board.textContent,/Shots fired/);assert.match(board.textContent,/Precision hits/);
+ assert.match(board.textContent,/Portals fired/);assert.match(board.textContent,/Portals placed/);
+ dom.window.close();
+ const matchView=await mount({native:true,counters:true,view:'matches'});
+ assert.match(matchView.w.document.getElementById('matches').textContent,/—/);
+ matchView.dom.window.close();
 });

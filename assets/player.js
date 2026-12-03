@@ -1,6 +1,6 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261129-royale-wins';
-import { metricLabel, number, knownTotal, matchOnlyName } from "./model.js?v=20261129-royale-wins";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261129-royale-wins";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261202-native-counters';
+import { metricLabel, number, knownTotal, matchOnlyName } from "./model.js?v=20261202-native-counters";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261202-native-counters";
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -36,7 +36,8 @@ async function refresh() {
     $("totals-title").textContent = season ? $("period").selectedOptions[0].textContent + " totals" : "All-time totals";
     $("updated").textContent = updatedAt(profile.computedAt);
     $("player-totals").replaceChildren();
-    for (const key of ["matches", "royale.wins", "medals.total", "combat.kills", "combat.deaths", "combat.damage", "experience.xp"]) {
+    for (const key of ["matches", "royale.wins", "medals.total", "combat.kills", "combat.assists", "combat.deaths", "combat.damage", "experience.xp",
+      "combat.shots_fired", "combat.hits", "combat.precision_hits", "combat.reloads", "portals.fired", "portals.placed"]) {
       const item = el("div", undefined, "total-card");
       const covered = profile.totals?.coverage?.[key] || 0;
       item.append(el("div", metricLabel(key), "total-label"), el("div", number(knownTotal(profile, key)), "total-value"), el("div", covered ? `${number(covered)} covered ${covered === 1 ? "match" : "matches"}` : "Not collected yet", "total-coverage"));

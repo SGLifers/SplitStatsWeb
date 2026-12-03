@@ -1,7 +1,14 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261129-royale-wins';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261202-native-counters';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
+  {key:'assists',label:'Assists',live:'combat.assists'},
+  {key:'shots_fired',label:'Shots fired',live:'combat.shots_fired'},
+  {key:'hits',label:'Hits',live:'combat.hits'},
+  {key:'precision_hits',label:'Precision hits',live:'combat.precision_hits'},
+  {key:'reloads',label:'Reloads',live:'combat.reloads'},
+  {key:'portals_fired',label:'Portals fired',live:'portals.fired'},
+  {key:'portals_placed',label:'Portals placed',live:'portals.placed'},
   {key:'royale_wins',label:'Royale wins',legacy:'royale_wins',live:'royale.wins'},
   {key:'mvps',label:'MVPs',legacy:'mvps'},
   {key:'portal_flank_kills',label:'Portal flank kills',legacy:'portal_flank_kills',medal:'MD_PortalFlankKill'},

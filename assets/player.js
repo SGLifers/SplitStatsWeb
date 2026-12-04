@@ -1,8 +1,8 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-portal-ratio';
-import { number, matchOnlyName } from "./model.js?v=20261204-portal-ratio";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-portal-ratio";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-player-matchups';
+import { number, matchOnlyName } from "./model.js?v=20261204-player-matchups";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-player-matchups";
 
-import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP } from './player-view.js?v=20261204-portal-ratio';
+import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP, renderPlayerRelationships } from './player-view.js?v=20261204-player-matchups';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -49,6 +49,7 @@ async function refresh() {
     $("updated").textContent=updatedAt(profile.computedAt);
     renderPlayerOverview($("player-totals"),$("player-extra-stats"),view,playlist);
     renderPlayerPerformance($("player-ratios"),view,playlist);
+    renderPlayerRelationships($("player-relationships"),view.relationships,season,playlist);
     renderMatches($("player-matches"),matches,true);
     renderPlayerXP($("player-xp-chart"),$("xp-average-label"),matches,openRecentMatch);
     $("profile").hidden = false;

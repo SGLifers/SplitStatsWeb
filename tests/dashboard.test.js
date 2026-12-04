@@ -6,10 +6,11 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, calculated = false, ratios = null, segments = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, calculated = false, ratios = null, relationships = null, segments = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if(ratios)for(const value of Object.values(fixtures))if(value.totals?.totals)value.ratios=structuredClone(ratios);
+  if(relationships)for(const value of Object.values(fixtures))if(value.totals?.totals)value.relationships=structuredClone(relationships);
   if(segments)for(const value of Object.values(fixtures))if(value.totals?.totals)value.segments=structuredClone(segments);
   if(calculated) {
     for(const item of leaderboards.calculatedStats)fixtures.metrics.metrics.push({key:item.live,label:item.label,unit:item.unit,available:true});
@@ -761,5 +762,29 @@ test('player performance includes verified win rate and portal accuracy',async()
  const {w,dom}=await mount({native:true,page:'player',ratios:{winRate:{numerator:2,denominator:4,coveredMatches:4},portalAccuracy:{numerator:8,denominator:10,coveredMatches:1}}});
  assert.equal(w.document.querySelector('[data-ratio="winRate"] .ratio-value').textContent,'50.0%');
  assert.equal(w.document.querySelector('[data-ratio="portalAccuracy"] .ratio-value').textContent,'80.0%');
+ dom.window.close();
+});
+
+
+test('player matchups show distinct count/rate leaders, samples, ties and safe scoped profile links',async()=>{
+ const peer=(id,name,count,matches,tiedCount=0)=>({playerId:id,displayName:name,count,matches,percentage:100*count/matches,tiedCount});
+ const relationships={minimumMatches:10,coveredMatches:35,enemy:{byCount:peer('enemy','Frequent opponent',18,30,1),byPercentage:peer('tough','Tough opponent',9,10)},victim:{byCount:peer('victim','<img src=x onerror=alert(1)>',7,12),byPercentage:null},handHolder:{byCount:peer('friend','Team mate',20,35),byPercentage:peer('partner','Winning partner',10,12)}};
+ const {w,dom}=await mount({native:true,page:'player',season:'initial',relationships});const d=w.document;
+ const target=d.getElementById('player-relationships');assert.equal(target.querySelectorAll('.relationship-card').length,3);
+ assert.match(target.textContent,/18 losses/);assert.match(target.textContent,/60.0% · 30 matches against/);assert.match(target.textContent,/90.0%/);
+ assert.match(target.textContent,/1 other tied/);assert.match(target.textContent,/Needs 10 qualifying matches/);assert.equal(target.querySelector('img'),null);
+ assert.equal(new URL(target.querySelector('a').href).searchParams.get('season'),'initial');
+ w.renderPlayerRelationships(target,relationships,'initial','arena');assert.equal(new URL(target.querySelector('a').href).searchParams.get('playlist'),'arena');
+ w.renderPlayerRelationships(target,undefined);assert.match(target.textContent,/not available yet/);
+ dom.window.close();
+});
+
+test('player matchups follow the selected full-history playlist and period',async()=>{
+ const empty={minimumMatches:10,enemy:{byCount:null,byPercentage:null},victim:{byCount:null,byPercentage:null},handHolder:{byCount:null,byPercentage:null}};
+ const segment={totals:{totals:{},coverage:{},medals:{}},ratios:{},recent:[],matchCount:1,relationships:{...empty,enemy:{byCount:{playerId:'royalePeer',displayName:'Royale rival',count:2,matches:3,percentage:200/3},byPercentage:null}}};
+ const {w,dom}=await mount({native:true,page:'player',relationships:empty,segments:{arena_royale:segment},playlist:'arena_royale'});const d=w.document;
+ assert.match(d.getElementById('player-relationships').textContent,/Royale rival/);
+ d.querySelector('[data-playlist="global"]').click();await pause();assert.doesNotMatch(d.getElementById('player-relationships').textContent,/Royale rival/);
+ assert.match(d.getElementById('player-relationships').textContent,/No qualifying losses/);
  dom.window.close();
 });

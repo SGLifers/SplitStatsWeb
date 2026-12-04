@@ -74,6 +74,19 @@
 .player-page .medal-tools input { font-size:.8rem; }
 .player-page .profile-medals-table { font-size:.83rem; }
 .player-page footer { margin-top:35px; }
+.relationships-panel { margin-top:20px; }
+.relationship-note { color:#a8b0cd; font-size:.72rem; margin:0 0 16px; }
+.relationship-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.relationship-card { min-width:0; border:1px solid #3c3b59; border-radius:10px; background:#11182b88; padding:16px; }
+.relationship-card h3 { font-size:.83rem; margin:0 0 14px; }
+.relationship-result { display:grid; gap:7px; padding-top:14px; border-top:1px solid #34374f; }
+.relationship-result+.relationship-result { margin-top:18px; }
+.relationship-result h4 { color:#929ebc; font-size:.6rem; text-transform:uppercase; margin:0 0 3px; letter-spacing:.07em; }
+.relationship-result .player-link { font-size:.95rem; overflow-wrap:anywhere; }
+.relationship-value { font-size:1.13rem; font-weight:650; }
+.relationship-sample,.relationship-tie,.relationship-empty { font-size:.7rem; color:#aab3ce; line-height:1.5; margin:0; }
+.relationship-tie { color:#91d5e0; }
+@media(max-width:740px) { .relationship-grid { grid-template-columns:1fr; } .relationship-card { padding:15px; } }
 @media(min-width:1500px) { .game-dashboard { grid-template-columns:minmax(0,1fr) 300px; } .performance-gauge { width:225px; height:225px; } }
 @media(max-width:1170px) { .player-layout { grid-template-columns:150px minmax(0,1fr); gap:18px; }.game-dashboard { grid-template-columns:minmax(0,1fr) 235px; gap:15px; }.game-panel { padding:18px; }.performance-panel { padding:18px 10px; }.performance-gauge { width:195px; height:195px; }.stat-grid { gap:5px; }.game-stat .total-value { font-size:1.3rem; }.game-stat .total-label { font-size:.52rem; } }
 @media(max-width:980px) { .player-layout { grid-template-columns:1fr; }.profile-sidebar { position:static; display:flex; align-items:center; gap:12px; }.profile-sidebar button { width:auto; flex:1; text-align:center; }.profile-jump-links { display:flex; padding:0 8px; }.player-page .shell { padding-inline:20px; }.game-dashboard { grid-template-columns:minmax(0,1fr) 250px; }.game-stat .total-value { font-size:1.45rem; } }

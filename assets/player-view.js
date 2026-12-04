@@ -1,9 +1,43 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-portal-ratio';
-import {el} from './view.js?v=20261204-portal-ratio';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-player-matchups';
+import {el, playerLink} from './view.js?v=20261204-player-matchups';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
   return total===null||!coverage?null:total/coverage;
+}
+
+export function renderPlayerRelationships(target,summary,season=null,playlist='global') {
+  target.replaceChildren();
+  if(!summary){target.append(el('p','Player matchups are not available yet.','empty'));return;}
+  const minimum=summary.minimumMatches||10;
+  target.append(el('p',`Percentage leaders need at least ${number(minimum)} qualifying matches with one player.`,'relationship-note'));
+  const grid=el('div',undefined,'relationship-grid');
+  for(const[key,title,verb,meeting,definition]of [
+    ['enemy','#1 Enemy','losses','against','The opponent you lose to most often.'],
+    ['victim','#1 Victim','wins','against','The opponent you beat most often.'],
+    ['handHolder','#1 Hand Holder','wins together','alongside','The teammate you win alongside most often.'],
+  ]) {
+    const card=el('article',undefined,'relationship-card'),heading=el('h3',title);heading.title=definition;card.append(heading);
+    for(const[variant,label]of [['byCount','By count'],['byPercentage','By percentage']]) {
+      const section=el('section',undefined,'relationship-result');section.setAttribute('aria-label',`${title} ${label.toLowerCase()}`);section.append(el('h4',label));
+      const person=summary[key]?.[variant];
+      if(!person) section.append(el('p',variant==='byPercentage'?`Needs ${number(minimum)} qualifying matches with one player.`:`No qualifying ${verb} yet.`,'relationship-empty'));
+      else {
+        const link=playerLink(person,season);
+        if(playlist!=='global'&&link.tagName==='A')link.href+='&playlist='+encodeURIComponent(playlist);
+        const percent=typeof person.percentage==='number'&&Number.isFinite(person.percentage)?person.percentage.toFixed(1)+'%':'—';
+        const noun=person.count===1?({losses:'loss',wins:'win','wins together':'win together'}[verb]):verb;
+        const meetings=`${number(person.matches)} ${person.matches===1?'match':'matches'} ${meeting}`;
+        section.append(link,el('strong',variant==='byCount'?`${number(person.count)} ${noun}`:percent,'relationship-value'),
+          el('span',variant==='byCount'?`${percent} · ${meetings}`:`${number(person.count)} ${noun} · ${meetings}`,'relationship-sample'));
+        section.title=key==='handHolder'?'Wins together ÷ matches played together.':'Qualifying '+verb+' ÷ matches played against this player.';
+        if(person.tiedCount>0)section.append(el('span',`${number(person.tiedCount)} ${person.tiedCount===1?'other':'others'} tied`,'relationship-tie'));
+      }
+      card.append(section);
+    }
+    grid.append(card);
+  }
+  target.append(grid);
 }
 function medal(profile,key) {
   return profile?.totals?.coverage?.['medals.total']>0?profile.totals.medals?.[key]||0:null;

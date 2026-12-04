@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="SplitGate Lifers player statistics, recent matches and all-time medals." />
     <title>Player stats · SplitStats</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261204-portal-ratio" />
-    <link rel="stylesheet" href="assets/player.css?v=20261204-portal-ratio" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261204-player-matchups" />
+    <link rel="stylesheet" href="assets/player.css?v=20261204-player-matchups" />
   </head>
   <body class="player-page">
     <div class="shell">
@@ -33,6 +33,7 @@
                 <aside class="game-panel performance-panel" aria-labelledby="performance-title"><p class="panel-kicker">Performance</p><h2 id="performance-title">Charts</h2><div id="player-ratios" aria-label="Performance ratios"></div></aside>
               </div>
               <div id="player-extra-stats"></div>
+              <section class="game-panel relationships-panel" aria-labelledby="relationships-title"><h2 id="relationships-title">Player matchups</h2><div id="player-relationships"></div></section>
             </div>
             <section id="match-history" class="game-panel" aria-labelledby="matches-title"><h2 id="matches-title">Latest 10 matches</h2><div class="match-list-head" aria-hidden="true"><span>Mode</span><span>Map</span><span>Score</span><span>Winner</span><span>Ended</span><span>Players</span><span>Date (UTC)</span></div><div id="player-matches" class="match-list"></div></section>
             <section id="medals-section" class="game-panel" aria-labelledby="medals-title"><div class="medals-heading"><h2 id="medals-title">Medals <span class="period-badge">All time</span></h2></div><div id="player-medals"></div></section>
@@ -42,6 +43,6 @@
       </main>
       <footer>SplitGate Lifers · Stats cover recorded community play. Missing values are shown as —.</footer>
     </div>
-    <script type="module" src="assets/player.js?v=20261204-portal-ratio"></script>
+    <script type="module" src="assets/player.js?v=20261204-player-matchups"></script>
   </body>
 </html>

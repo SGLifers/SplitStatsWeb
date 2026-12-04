@@ -6,11 +6,15 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, ratios = null, segments = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, calculated = false, ratios = null, segments = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if(ratios)for(const value of Object.values(fixtures))if(value.totals?.totals)value.ratios=structuredClone(ratios);
   if(segments)for(const value of Object.values(fixtures))if(value.totals?.totals)value.segments=structuredClone(segments);
+  if(calculated) {
+    for(const item of leaderboards.calculatedStats)fixtures.metrics.metrics.push({key:item.live,label:item.label,unit:item.unit,available:item.key!=='portalsPlacedEntered'});
+    fixtures.leaderboards.rows=[{playerId:player.playerId,displayName:player.displayName,rank:1,value:66.6666666667,numerator:2,denominator:3,coveredMatches:3}];
+  }
   if(counters) {
     const metrics=Object.fromEntries(['combat.assists','combat.shots_fired','combat.hits','combat.precision_hits','combat.reloads','portals.fired','portals.placed'].map((key,i)=>[key,i]));
     for(const key of Object.keys(metrics))fixtures.metrics.metrics.push({key,label:model.metricLabel(key),unit:'count',available:true});
@@ -722,4 +726,37 @@ test('XP chart distinguishes missing from zero, averages known XP and opens its 
  assert.deepEqual([...d.querySelectorAll('.xp-value')].map(n=>n.textContent),['—','0','100']);
  d.querySelector('.xp-column').click();assert.deepEqual(clicked,['old']);
  assert.equal(d.querySelector('.xp-average').style.bottom,'87px');dom.window.close();
+});
+
+test('calculated leaderboards group all profile formulas separately from raw stats and preserve filters',async()=>{
+ const {w,dom,calls}=await mount({native:true,calculated:true,stat:'winRate'});const d=w.document;
+ assert.deepEqual([...d.querySelectorAll('#metric optgroup')].map(n=>n.label),['Raw Stats','Calculated Stats','Medals']);
+ const keys=[...d.querySelector('#metric optgroup[label="Calculated Stats"]').children].map(n=>n.value);
+ for(const key of ['kdr','kda','winRate','shotAccuracy','headshotAccuracy','portalsPlacedEntered','avgKills','avgDeaths','avgAssists','avgDamage','avgXP'])assert.ok(keys.includes(key));
+ assert.equal(d.getElementById('value-heading').textContent,'Percent');assert.match(d.getElementById('rankings').textContent,/66.7%/);
+ assert.match(d.querySelector('#rankings .leaderboard-value').title,/2 \/ 3.*3 matched matches/);
+ assert.ok(calls.some(url=>url.includes('metric=calculated.winRate')&&url.includes('season=initial')));
+ d.getElementById('metric').value='kdr';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('value-heading').textContent,'Ratio');assert.match(d.getElementById('rankings').textContent,/66.67/);
+ assert.ok(calls.some(url=>url.includes('metric=calculated.kdr')));
+ d.getElementById('metric').value='portalsPlacedEntered';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('coming-soon').hidden,false);assert.match(d.getElementById('coming-soon-detail').textContent,/entry collection.*not been verified/);
+ d.getElementById('season').value='legacy:season_2';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.querySelector('#metric optgroup[label="Calculated Stats"]'),null);assert.equal(d.getElementById('metric').value,'kills');
+ dom.window.close();
+});
+
+test('calculated formatting distinguishes true zero, infinity and unavailable without rounding ranks',()=>{
+ const definition=leaderboards.statDefinition('kdr');
+ assert.equal(leaderboards.calculatedValue({value:0},definition),'0.00');
+ assert.equal(leaderboards.calculatedValue({value:null,valueKind:'infinity'},definition),'∞');
+ assert.equal(leaderboards.calculatedValue({value:null},definition),'—');
+ assert.equal(leaderboards.calculatedValue({value:0},leaderboards.statDefinition('winRate')),'0.0%');
+});
+
+test('player performance includes verified win rate and leaves unverified portal entries unknown',async()=>{
+ const {w,dom}=await mount({native:true,page:'player',ratios:{winRate:{numerator:2,denominator:4,coveredMatches:4}}});
+ assert.equal(w.document.querySelector('[data-ratio="winRate"] .ratio-value').textContent,'50.0%');
+ assert.equal(w.document.querySelector('[data-ratio="portalsPlacedEntered"] .ratio-value').textContent,'—');
+ dom.window.close();
 });

@@ -1,8 +1,8 @@
-import { rankedDefinitions, loadRanked } from './ranked.js?v=20261204-game-profiles';
-import { renderTournament } from './tournaments.js?v=20261204-game-profiles';
-import { number, medalLabel } from './model.js?v=20261204-game-profiles';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261204-game-profiles';
-import { statsCatalog, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261204-game-profiles';
+import { rankedDefinitions, loadRanked } from './ranked.js?v=20261204-calculated-stats';
+import { renderTournament } from './tournaments.js?v=20261204-calculated-stats';
+import { number, medalLabel } from './model.js?v=20261204-calculated-stats';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261204-calculated-stats';
+import { statsCatalog, calculatedValue, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261204-calculated-stats';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -50,13 +50,18 @@ function buildMetrics() {
   }
   if(legacy()) {
     const available=historicalStats(state.archive,state.period.slice(7));
-    for(const item of available)$('metric').append(option(item.key,item.label));
+    const raw=el('optgroup');raw.label='Raw Stats';
+    for(const item of available)raw.append(option(item.key,item.label));
+    $('metric').append(raw);
     if(!available.some(item=>item.key===state.stat))state.stat=available.find(item=>item.key==='kills')?.key||available[0]?.key||'kills';
     $('metric').value=state.stat;return;
   }
-  const stats=el('optgroup');stats.label='Stats';
-  for(const item of statsCatalog.filter(s=>s.kind!=='medals'))stats.append(option(item.key,item.label));
+  const stats=el('optgroup');stats.label='Raw Stats';
+  for(const item of statsCatalog.filter(s=>s.kind!=='medals'&&s.kind!=='calculated'))stats.append(option(item.key,item.label));
   $('metric').append(stats);
+  const calculated=el('optgroup');calculated.label='Calculated Stats';
+  for(const item of statsCatalog.filter(s=>s.kind==='calculated'))calculated.append(option(item.key,item.label));
+  $('metric').append(calculated);
   const medals=el('optgroup');medals.label='Medals';medals.append(option('medals','All medals'));
   for(const medal of [...state.medals].sort((a,b)=>medalLabel(a.key).localeCompare(medalLabel(b.key))))medals.append(option('medal:'+medal.key,medalLabel(medal.key)));
   if(state.stat.startsWith('medal:')&&![...medals.children].some(o=>o.value===state.stat))medals.append(option(state.stat,statDefinition(state.stat).label));
@@ -90,7 +95,9 @@ function renderRankings() {
   for(const row of rows) {
     const tr=el('tr'),name=el('td');name.append(state.archived?el('span',row.displayName):playerLink(row,state.period));
     tr.append(el('td',String(row.rank), 'leaderboard-rank'),name);
-    const value=el('td',racing?row.time:number(row.value),'leaderboard-value');
+    const definition=statDefinition(state.stat),calculated=state.view==='stats'&&!state.archived&&definition.kind==='calculated';
+    const value=el('td',racing?row.time:calculated?calculatedValue(row,definition):number(row.value),'leaderboard-value');
+    if(calculated)value.title=`${definition.formula} · ${number(row.numerator)} / ${number(row.denominator)} · ${number(row.coveredMatches)} matched matches`;
     tr.append(value);
     $('rankings').append(tr);
   }
@@ -198,6 +205,7 @@ async function refresh(force=false,append=false) {
     status('Loading '+(state.view==='matches'?'matches':'stats')+'…');
     if(!await metadata(request))return;
     syncUrl();
+    if(item.kind==='calculated')$('value-heading').textContent=item.unit==='percent'?'Percent':item.unit==='average'?'Average':'Ratio';
     if(state.view==='matches') {
       const result=await api('matches?'+new URLSearchParams({mode:$('mode').value}));
       if(request!==state.request)return;
@@ -217,7 +225,7 @@ async function refresh(force=false,append=false) {
       renderRankings();status();return;
     }
     if(!item.live||item.kind!=='medal_total'&&!state.metrics.some(m=>m.key===item.live&&m.available)) {
-      placeholder('This statistic is not collected in P2P community matches yet.');status();return;
+      placeholder(item.pending||'This statistic is not collected in P2P community matches yet.');status();return;
     }
     if(item.modeOnly&&$('mode').value==='all') {placeholder('Choose a gamemode to view this objective statistic.');status();return;}
     const params=new URLSearchParams({mode:item.kind==='medal_total'?'all':$('mode').value,metric:item.live});

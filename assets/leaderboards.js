@@ -1,4 +1,24 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-game-profiles';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-calculated-stats';
+
+export const calculatedStats = [
+  {key:'kdr',label:'KDR',formula:'Kills ÷ deaths'},
+  {key:'kda',label:'KDA',formula:'(Kills + assists) ÷ deaths'},
+  {key:'winRate',label:'Win rate',formula:'Wins ÷ matches with a verified player result',unit:'percent'},
+  {key:'shotAccuracy',label:'Shot accuracy',formula:'Hits ÷ shots fired',unit:'percent'},
+  {key:'headshotAccuracy',label:'Headshot accuracy',formula:'Precision hits ÷ shots fired',unit:'percent'},
+  {key:'portalsPlacedEntered',label:'Portals placed / entered',formula:'Portals placed ÷ portals entered',pending:'Portal entry collection has not been verified yet.'},
+  {key:'avgKills',label:'Average kills',formula:'Kills ÷ matches with recorded kills',unit:'average'},
+  {key:'avgDeaths',label:'Average deaths',formula:'Deaths ÷ matches with recorded deaths',unit:'average'},
+  {key:'avgAssists',label:'Average assists',formula:'Assists ÷ matches with recorded assists',unit:'average'},
+  {key:'avgDamage',label:'Average damage',formula:'Damage ÷ matches with recorded damage',unit:'average'},
+  {key:'avgXP',label:'Average XP',formula:'XP ÷ matches with recorded XP',unit:'average'},
+].map(item=>({...item,unit:item.unit||'ratio',live:'calculated.'+item.key,kind:'calculated'}));
+
+export function calculatedValue(row,item) {
+  if(row.valueKind==='infinity')return '∞';
+  if(!Number.isFinite(row.value))return '—';
+  return new Intl.NumberFormat('en-US',{minimumFractionDigits:item.unit==='percent'?1:2,maximumFractionDigits:item.unit==='percent'?1:2}).format(row.value)+(item.unit==='percent'?'%':'');
+}
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
@@ -20,9 +40,10 @@ export const statsCatalog = [
   {key:'xp',label:'XP',live:'experience.xp'},
   {key:'matches',label:'Recorded matches',live:'matches'},
   {key:'captures',label:'Captures',live:'objective.captures',modeOnly:true},
-  {key:'hill_time',label:'Hill time (unit unverified)',live:'objective.hill_time',modeOnly:true},
+  {key:'hill_time',label:'Hill time (seconds)',live:'objective.hill_time',modeOnly:true},
   {key:'medals.total',label:'Total medals',live:'medals.total',kind:'medal_total'},
   {key:'medals',label:'All medals',kind:'medals'},
+  ...calculatedStats,
 ];
 export const periodLabel = season => season.id === 'initial' ? 'P2P' : season.label;
 export const archivePeriodLabel = (period, includesSeason0=false) => ({all:`Season ${includesSeason0?'0':'1'} - 2 (before P2P)`,season_1:'Season 1 (before P2P)',season_2:'Season 2 (before P2P)'})[period] || period;

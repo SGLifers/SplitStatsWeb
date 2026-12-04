@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-game-profiles';
-import {el} from './view.js?v=20261204-game-profiles';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-calculated-stats';
+import {el} from './view.js?v=20261204-calculated-stats';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
@@ -24,7 +24,7 @@ export function renderPlayerOverview(target,extra,profile,playlist) {
   target.replaceChildren();extra.replaceChildren();
   const primary=el('div',undefined,'overview-primary stat-grid');
   metric(primary,profile,'combat.kills','Kills');metric(primary,profile,'combat.assists','Assists');metric(primary,profile,'combat.deaths','Deaths');
-  if(playlist==='arena')stat(primary,'Wins',null,'General match wins are not collected yet');
+  if(playlist==='arena')stat(primary,'Wins',profile.ratios?.winRate?.coveredMatches>0?profile.ratios.winRate.numerator:null,'Wins from matches with a verified player result');
   else metric(primary,profile,'royale.wins',playlist==='arena_royale'?'Wins':'Royale wins');
   stat(primary,'Avg. damage',average(profile,'combat.damage'),'Damage per match with recorded damage');
   stat(primary,'Killstreak medals',medalSum(profile,/^MD_Killstreak_\d+$/i),'Native killstreak medal awards');
@@ -97,6 +97,13 @@ export function renderPlayerPerformance(target,profile,playlist) {
     }
     footer.append(mix);
   }
+  const efficiency=el('div',undefined,'performance-efficiency');
+  for(const[key,label,percentage,formula]of [['winRate','Win rate',true,'Wins ÷ matches with a verified player result; draws count as non-wins'],['portalsPlacedEntered','Portals placed / entered',false,'Portals placed ÷ portals entered; entry collection is not verified yet']]) {
+    const item=el('div');item.dataset.ratio=key;
+    item.append(el('strong',ratioValue(profile.ratios?.[key],percentage),'ratio-value'),el('span',label,'ratio-label'));item.title=formula;
+    efficiency.append(item);
+  }
+  footer.append(efficiency);
   target.append(footer);
 }
 export function renderPlayerXP(target,summary,matches,onMatch) {

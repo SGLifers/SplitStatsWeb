@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-portal-accuracy';
-import {el} from './view.js?v=20261204-portal-accuracy';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-portal-ratio';
+import {el} from './view.js?v=20261204-portal-ratio';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
@@ -98,7 +98,7 @@ export function renderPlayerPerformance(target,profile,playlist) {
     footer.append(mix);
   }
   const efficiency=el('div',undefined,'performance-efficiency');
-  for(const[key,label,percentage,formula]of [['winRate','Win rate',true,'Wins ÷ matches with a verified player result; draws count as non-wins'],['portalAccuracy','Portal accuracy',true,'Portals placed ÷ portals fired']]) {
+  for(const[key,label,percentage,formula]of [['winRate','Win rate',true,'Wins ÷ matches with a verified player result; draws count as non-wins'],['portalAccuracy','Portal accuracy',true,'Portals fired ÷ portals placed']]) {
     const item=el('div');item.dataset.ratio=key;
     item.append(el('strong',ratioValue(profile.ratios?.[key],percentage),'ratio-value'),el('span',label,'ratio-label'));item.title=formula;
     efficiency.append(item);

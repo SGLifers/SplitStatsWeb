@@ -753,6 +753,8 @@ test('calculated formatting distinguishes true zero, infinity and unavailable wi
  assert.equal(leaderboards.calculatedValue({value:null,valueKind:'infinity'},definition),'∞');
  assert.equal(leaderboards.calculatedValue({value:null},definition),'—');
  assert.equal(leaderboards.calculatedValue({value:0},leaderboards.statDefinition('winRate')),'0.0%');
+ assert.equal(leaderboards.calculatedValue({value:150},leaderboards.statDefinition('portalAccuracy')),'150.0%');
+ assert.equal(leaderboards.statDefinition('portalAccuracy').formula,'Portals fired ÷ portals placed');
 });
 
 test('player performance includes verified win rate and portal accuracy',async()=>{

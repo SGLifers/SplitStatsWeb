@@ -6,10 +6,11 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, ratios = null, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, ratios = null, segments = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if(ratios)for(const value of Object.values(fixtures))if(value.totals?.totals)value.ratios=structuredClone(ratios);
+  if(segments)for(const value of Object.values(fixtures))if(value.totals?.totals)value.segments=structuredClone(segments);
   if(counters) {
     const metrics=Object.fromEntries(['combat.assists','combat.shots_fired','combat.hits','combat.precision_hits','combat.reloads','portals.fired','portals.placed'].map((key,i)=>[key,i]));
     for(const key of Object.keys(metrics))fixtures.metrics.metrics.push({key,label:model.metricLabel(key),unit:'count',available:true});
@@ -67,6 +68,7 @@ async function mount({ configured = true, native = false, page = "index", id, se
   }
   const query = new URLSearchParams({ id: id ?? player.playerId });
   if (season) query.set("season", season);
+  if(page==='player'&&playlist!=='global')query.set('playlist',playlist);
   if (page === "index") { query.set("view",view);query.set("period",period);query.set("stat",stat);query.set("course",course); }
   const dom = new JSDOM(await readFile(page + ".html", "utf8"), { url: "https://example.test/SplitStatsWeb/" + (page === "player" ? "player.html?" + query : "?" + query), runScripts: "outside-only" });
   const w = dom.window;
@@ -94,6 +96,7 @@ async function mount({ configured = true, native = false, page = "index", id, se
   const moduleCode = async file => (await readFile(file, "utf8")).replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "");
   w.eval(await moduleCode("assets/view.js"));
   w.eval(await moduleCode("assets/ranked.js"));
+  if(page === "player")w.eval(await moduleCode("assets/player-view.js"));
   if(page === "index")w.eval(await moduleCode("assets/tournaments.js"));
   w.eval(await moduleCode(page === "player" ? "assets/player.js" : "assets/stats.js"));
   await pause();
@@ -115,14 +118,15 @@ test("dedicated player page loads from a direct URL with totals, ten-match histo
   const d = w.document;
   assert.equal(d.getElementById("player-name").textContent, player.displayName);
   assert.equal(d.getElementById("profile").hidden, false);
-  assert.match(d.getElementById("player-totals").textContent, /XP1,200/);
-  assert.match(d.getElementById("player-totals").textContent, /Deaths0/);
+  const stat=label=>[...d.querySelectorAll('#profile .total-card')].find(e=>e.querySelector('.total-label').textContent===label).querySelector('.total-value').textContent;
+  assert.equal(stat('XP'),'1,200');
+  assert.equal(stat('Deaths'),'0');
   assert.equal(d.querySelectorAll("#player-matches details").length, 1);
   assert.ok(calls.some(c => c.endsWith("/players/" + player.playerId)));
   assert.ok(calls.some(c => c.endsWith("/players/" + player.playerId + "?season=initial")));
   d.getElementById("period").value = "all"; d.getElementById("period").dispatchEvent(new w.Event("change")); await pause();
   assert.equal(new URL(w.location.href).searchParams.has("season"), false);
-  assert.equal(d.getElementById("totals-title").textContent, "All-time totals");
+  assert.equal(d.getElementById("totals-title").textContent, "Overview");
   dom.window.close();
 });
 
@@ -671,7 +675,7 @@ test('player ratios show independently matched full-history inputs and the refre
  for(const [key,value]of Object.entries({kdr:'3.00',kda:'3.00',shotAccuracy:'40.0%',headshotAccuracy:'20.0%'}))assert.equal(d.querySelector(`[data-ratio="${key}"] .ratio-value`).textContent,value);
  assert.match(d.querySelector('[data-ratio="kda"]').textContent,/1 matched match/);
  assert.equal(d.getElementById('updated').parentNode,d.getElementById('refresh').parentNode);
- assert.deepEqual([...d.querySelectorAll('.profile-stat-group h3')].map(n=>n.textContent),['Combat','Weapons & portals','Activity']);
+ assert.deepEqual([...d.querySelectorAll('.profile-stat-group h3')].map(n=>n.textContent),['Weapons & portals','Match averages & activity']);
  dom.window.close();
  const missing=await mount({native:true,page:'player'});
  assert.ok([...missing.w.document.querySelectorAll('.ratio-value')].every(n=>n.textContent==='—'));
@@ -691,4 +695,31 @@ test('personal medals are an accessible searchable sortable table with safe labe
  assert.equal(target.querySelectorAll('tbody tr').length,1);assert.match(target.querySelector('tbody').textContent,/First Blood5/);
  search.value='no match';search.dispatchEvent(new w.Event('input'));assert.equal(target.querySelector('.empty').hidden,false);
  dom.window.close();
+});
+
+test('game-style playlist navigation uses scoped full-history totals, medals and recent matches',async()=>{
+ const segment=(name,kills,xp)=>({totals:{totals:{'matches':1,'combat.kills':kills,'combat.deaths':1,'royale.wins':0,'medals.total':2},coverage:{matches:1,'combat.kills':1,'combat.deaths':1,'royale.wins':1,'medals.total':1},medals:{MD_Hangman_Top3:2}},ratios:{kdr:{numerator:kills,denominator:1,coveredMatches:1}},matchCount:1,recent:[{id:name,mode:name,map:'Abyss',sortTime:'2026-12-01',metrics:{'experience.xp':xp}}]});
+ const segments={arena:segment('tdm',8,100),arena_royale:segment('arena_royale',2,2000)};
+ const {w,dom}=await mount({native:true,page:'player',segments,playlist:'arena_royale'});const d=w.document;
+ const stat=label=>[...d.querySelectorAll('#player-totals .total-card')].find(e=>e.querySelector('.total-label').textContent===label).querySelector('.total-value').textContent;
+ assert.equal(d.querySelector('[data-playlist="arena_royale"]').getAttribute('aria-pressed'),'true');
+ assert.equal(stat('Kills'),'2');assert.equal(stat('Wins'),'0');assert.equal(stat('Top 3'),'2');assert.match(d.getElementById('player-matches').textContent,/Arena Royale/);
+ assert.match(d.getElementById('player-medals').textContent,/Top 3/);
+ d.querySelector('[data-playlist="arena"]').click();await pause();
+ assert.equal(stat('Kills'),'8');assert.equal(stat('Wins'),'—');assert.equal(new URL(w.location.href).searchParams.get('playlist'),'arena');
+ assert.match(d.getElementById('xp-average-label').textContent,/100 XP/);
+ assert.equal(d.querySelectorAll('.performance-ring').length,2);
+ d.querySelector('[data-playlist="global"]').click();await pause();assert.equal(new URL(w.location.href).searchParams.has('playlist'),false);
+ dom.window.close();
+});
+
+test('XP chart distinguishes missing from zero, averages known XP and opens its match',async()=>{
+ const {w,dom}=await mount({native:true,page:'player'});const d=w.document,clicked=[];
+ const matches=[{id:'new',mode:'tdm',map:'Core',metrics:{'experience.xp':100}},{id:'middle',mode:'tdm',map:'Core',metrics:{'experience.xp':0}},{id:'old',mode:'tdm',map:'Core',metrics:{}}];
+ w.renderPlayerXP(d.getElementById('player-xp-chart'),d.getElementById('xp-average-label'),matches,id=>clicked.push(id));
+ assert.equal(d.querySelectorAll('.xp-column').length,3);assert.equal(d.querySelectorAll('.xp-unknown').length,1);
+ assert.equal(d.getElementById('xp-average-label').textContent,'Average 50 XP');
+ assert.deepEqual([...d.querySelectorAll('.xp-value')].map(n=>n.textContent),['—','0','100']);
+ d.querySelector('.xp-column').click();assert.deepEqual(clicked,['old']);
+ assert.equal(d.querySelector('.xp-average').style.bottom,'87px');dom.window.close();
 });

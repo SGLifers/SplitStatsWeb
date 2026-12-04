@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-player-profiles';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-game-profiles';
 
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},

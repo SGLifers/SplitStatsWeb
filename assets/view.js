@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261204-player-profiles";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261204-game-profiles";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -50,6 +50,7 @@ export function renderMatches(target, values, personal = false) {
   if (!values.length) { target.append(el("p", "No recent matches.", "empty")); return; }
   recentMatches(values).forEach(match => {
     const details = el("details", undefined, "match-item");
+    details.dataset.matchId=match.id;
     const summary = el("summary", undefined, "match-row");
     summary.addEventListener("click", () => {
       for (const other of target.querySelectorAll("details[open]")) if (other !== details) other.open = false;

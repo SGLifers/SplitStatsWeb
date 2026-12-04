@@ -1,11 +1,22 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-player-profiles';
-import { metricLabel, number, knownTotal, matchOnlyName, ratioValue } from "./model.js?v=20261204-player-profiles";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-player-profiles";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-game-profiles';
+import { number, matchOnlyName } from "./model.js?v=20261204-game-profiles";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-game-profiles";
+
+import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP } from './player-view.js?v=20261204-game-profiles';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const playerId = query.get("id");
 let root, request = 0;
+let playlist = ['arena','arena_royale'].includes(query.get('playlist')) ? query.get('playlist') : 'global';
+function selectedView(profile) {
+  return playlist === 'global' ? profile : profile.segments?.[playlist] || {totals:{totals:{},coverage:{},medals:{}},ratios:{},recent:[],matchCount:0};
+}
+function updatePlaylistButtons() { document.querySelectorAll('[data-playlist]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.playlist===playlist))); }
+function openRecentMatch(id) {
+ const details=[...$('player-matches').querySelectorAll('details')], match=details.find(item=>item.dataset.matchId===id);
+ if(!match)return;for(const item of details)item.open=item===match;match.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+}
 function status(text, error = false) { $("status").textContent = text; $("status").classList.toggle("error", error); }
 async function refresh() {
   if (!root) return;
@@ -19,7 +30,7 @@ async function refresh() {
     if (current !== request) return;
     $("player-name").textContent = allTime.displayName;
     document.title = allTime.displayName + " · SplitStats";
-    renderPersonalMedals($("player-medals"), allTime.totals?.medals);
+    renderPersonalMedals($("player-medals"), selectedView(allTime).totals?.medals);
     let profile, recent;
     try {
       [profile, recent] = await Promise.all([season ? fetchStats(root, path, season) : allTime, fetchStats(root, path + "/matches", season)]);
@@ -33,44 +44,24 @@ async function refresh() {
     if (current !== request) return;
     $("player-name").textContent = profile.displayName;
     document.title = profile.displayName + " · SplitStats";
-    $("totals-title").textContent = season ? $("period").selectedOptions[0].textContent + " totals" : "All-time totals";
-    $("updated").textContent = updatedAt(profile.computedAt);
-    $("player-ratios").replaceChildren();
-    for(const [key, label, formula, percentage] of [
-      ['kdr','KDR','Kills ÷ deaths',false],
-      ['kda','KDA','(Kills + assists) ÷ deaths',false],
-      ['shotAccuracy','Shot accuracy','Hits ÷ shots fired',true],
-      ['headshotAccuracy','Headshot accuracy','Precision hits ÷ shots fired',true],
-    ]) {
-      const summary=profile.ratios?.[key], covered=summary?.coveredMatches || 0;
-      const card=el('div',undefined,'ratio-card');card.dataset.ratio=key;
-      card.append(el('div',label,'total-label'),el('div',ratioValue(summary,percentage),'ratio-value'),el('div',formula,'ratio-formula'),el('div',covered?`${number(covered)} matched ${covered===1?'match':'matches'}`:'Not collected yet','ratio-coverage'));
-      card.title='Uses only matches with every counter in this formula. Missing counters are never treated as zero.';
-      if(summary?.denominator===0&&covered) card.append(el('div',percentage?'No recorded attempts':'Zero recorded deaths','ratio-note'));
-      if(percentage&&summary?.denominator>0&&summary.numerator>summary.denominator)card.append(el('div','Native counting can differ by weapon.','ratio-note'));
-      $("player-ratios").append(card);
-    }
-    $("player-totals").replaceChildren();
-    for (const [label,keys] of [
-      ['Combat',['combat.kills','combat.assists','combat.deaths','combat.damage']],
-      ['Weapons & portals',['combat.shots_fired','combat.hits','combat.precision_hits','combat.reloads','portals.fired','portals.placed']],
-      ['Activity',['matches','royale.wins','medals.total','experience.xp']],
-    ]) {
-     const group=el('section',undefined,'profile-stat-group'), totals=el('div',undefined,'totals');group.append(el('h3',label),totals);
-     for (const key of keys) {
-      const item = el("div", undefined, "total-card");
-      const covered = profile.totals?.coverage?.[key] || 0;
-      item.append(el("div", metricLabel(key), "total-label"), el("div", number(knownTotal(profile, key)), "total-value"), el("div", covered ? `${number(covered)} covered ${covered === 1 ? "match" : "matches"}` : "Not collected yet", "total-coverage"));
-      totals.append(item);
-     }
-     $("player-totals").append(group);
-    }
-    renderMatches($("player-matches"), recent.matches, true);
+    const view=selectedView(profile), matches=playlist==='global'?recent.matches:view.recent||[];
+    $("totals-title").textContent='Overview';
+    $("updated").textContent=updatedAt(profile.computedAt);
+    renderPlayerOverview($("player-totals"),$("player-extra-stats"),view,playlist);
+    renderPlayerPerformance($("player-ratios"),view,playlist);
+    renderMatches($("player-matches"),matches,true);
+    renderPlayerXP($("player-xp-chart"),$("xp-average-label"),matches,openRecentMatch);
     $("profile").hidden = false;
     status("");
   } catch (error) { if (current === request) status(error.message, true); }
   finally { if (current === request) $("refresh").disabled = false; }
 }
+document.querySelectorAll('[data-playlist]').forEach(button=>button.addEventListener('click',()=>{
+ playlist=button.dataset.playlist;updatePlaylistButtons();
+ const url=new URL(location.href);if(playlist==='global')url.searchParams.delete('playlist');else url.searchParams.set('playlist',playlist);
+ history.replaceState(null,'',url);refresh();
+}));
+updatePlaylistButtons();
 $("refresh").addEventListener("click", refresh);
 $("period").addEventListener("change", () => {
   const url = new URL(location.href);

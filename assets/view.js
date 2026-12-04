@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261202-native-counters";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261204-player-profiles";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -129,6 +129,32 @@ export function renderMedals(target, rows) {
 export function renderPersonalMedals(target, counts) {
   target.replaceChildren();
   const rows = sortedMedals(Object.entries(counts || {}).filter(([, count]) => count > 0).map(([key, count]) => ({ key, count })));
-  if (!rows.length) target.append(el("p", "No recorded medals yet.", "empty"));
-  for (const medal of rows) { const row = el("div", undefined, "personal-medal"); row.append(el("span", medalLabel(medal.key)), el("strong", number(medal.count))); target.append(row); }
+  if (!rows.length) {target.append(el("p", "No recorded medals yet.", "empty"));return;}
+  const tools=el('div',undefined,'medal-tools'),search=el('input'),found=el('span',undefined,'subtle');
+  search.type='search';search.placeholder='Find a medal';search.setAttribute('aria-label','Find a medal');tools.append(search,found);
+  const table=el('table',undefined,'profile-medals-table'),head=el('thead'),header=el('tr'),body=el('tbody');
+  table.append(el('caption','All-time medals','sr-only'));
+  let order='count',descending=true;
+  const headings={};
+  for(const [key,label] of [['name','Medal'],['count','Count']]) {
+    const th=el('th'),button=el('button',label,'table-sort');th.scope='col';button.type='button';
+    button.addEventListener('click',()=>{descending=order===key?!descending:key==='count';order=key;draw();});
+    th.append(button);header.append(th);headings[key]=th;
+  }
+  head.append(header);table.append(head,body);
+  const wrap=el('div',undefined,'table-wrap');wrap.append(table);
+  const empty=el('p','No medals match your search.','empty');empty.hidden=true;target.append(tools,wrap,empty);
+  function draw() {
+    const query=search.value.trim().normalize('NFKC').toLocaleLowerCase();
+    const visible=rows.filter(row=>medalLabel(row.key).normalize('NFKC').toLocaleLowerCase().includes(query));
+    visible.sort((a,b)=>{
+      const compare=order==='count'?a.count-b.count:medalLabel(a.key).localeCompare(medalLabel(b.key));
+      return (descending?-compare:compare)||medalLabel(a.key).localeCompare(medalLabel(b.key));
+    });
+    for(const [key,th] of Object.entries(headings))th.setAttribute('aria-sort',key===order?(descending?'descending':'ascending'):'none');
+    body.replaceChildren();
+    for(const row of visible){const tr=el('tr');tr.append(el('td',medalLabel(row.key)),el('td',number(row.count)));body.append(tr);}
+    found.textContent=`${number(visible.length)} ${visible.length===1?'medal':'medals'}`;empty.hidden=visible.length>0;wrap.hidden=!visible.length;
+  }
+  search.addEventListener('input',draw);draw();
 }

@@ -120,3 +120,16 @@ test('match-only names have no personal links or individual search/standings ent
  assert.equal(steamDisplayName('cowchaser | DISCORD.GG/sglifers'),'cowchaser');
  assert.equal(steamDisplayName('Jogabonito-Discord.gg/sglifers'),'Jogabonito');
 });
+
+test('ratios use matched profile inputs and show zero denominators without inventing values',async()=>{
+ const {ratioValue}=await import('../assets/model.js');
+ assert.equal(ratioValue({numerator:3,denominator:2,coveredMatches:1}),'1.50');
+ assert.equal(ratioValue({numerator:3,denominator:4,coveredMatches:1},true),'75.0%');
+ assert.equal(ratioValue({numerator:0,denominator:0,coveredMatches:1}),'—');
+ assert.equal(ratioValue({numerator:3,denominator:0,coveredMatches:1}),'∞');
+ assert.equal(ratioValue({numerator:3,denominator:0,coveredMatches:1},true),'—');
+ assert.equal(ratioValue({numerator:0,denominator:5,coveredMatches:1},true),'0.0%');
+ assert.equal(ratioValue({numerator:8,denominator:2,coveredMatches:1},true),'400.0%');
+ assert.equal(ratioValue({numerator:3,denominator:2,coveredMatches:0}),'—');
+ assert.equal(ratioValue(null),'—');
+});

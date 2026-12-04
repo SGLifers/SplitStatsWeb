@@ -48,6 +48,14 @@ export function knownTotal(profile, key) {
     ? profile.totals.totals[key]
     : null;
 }
+export function ratioValue(summary, percentage = false) {
+  if (!summary || !Number.isInteger(summary.coveredMatches) || summary.coveredMatches <= 0
+      || !Number.isFinite(summary.numerator) || !Number.isFinite(summary.denominator)
+      || summary.numerator < 0 || summary.denominator < 0) return "—";
+  if (summary.denominator === 0) return !percentage && summary.numerator > 0 ? "∞" : "—";
+  const value = summary.numerator / summary.denominator * (percentage ? 100 : 1);
+  return new Intl.NumberFormat('en-US', { minimumFractionDigits: percentage ? 1 : 2, maximumFractionDigits: percentage ? 1 : 2 }).format(value) + (percentage ? '%' : '');
+}
 export function recentMatches(values) {
   return [...values]
     .sort(

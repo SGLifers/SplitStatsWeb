@@ -6,22 +6,22 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="SplitGate Lifers player statistics, recent matches and all-time medals." />
     <title>Player stats · SplitStats</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261202-native-counters" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261204-player-profiles" />
   </head>
-  <body>
+  <body class="player-page">
     <div class="shell">
       <header class="masthead"><a class="brand" href="./">SGL<span>SplitStats</span></a><nav aria-label="Main navigation"><a href="./">Leaderboards</a><a href="./?view=tournaments">Tournaments</a><a href="admin.html">Admin</a><a href="https://discord.gg/sglifers">Discord</a></nav></header>
       <main>
         <section class="intro"><a class="back-link" href="./">← Leaderboards</a><p class="eyebrow">PLAYER STATS</p><h1 id="player-name">Player stats</h1></section>
-        <section class="filters" aria-label="Player stats period"><label>Period<select id="period"><option value="all">All time</option></select></label><button id="refresh" type="button">Refresh</button></section>
+        <section class="filters" aria-label="Player stats period"><label>Period<select id="period"><option value="all">All time</option></select></label><button id="refresh" type="button">Refresh</button><span id="updated" class="profile-updated"></span></section>
         <p id="status" class="notice" role="status" aria-live="polite">Loading player stats…</p>
         <section id="ranked-profile" class="medals-section" hidden aria-labelledby="ranked-title"><div class="section-title"><h2 id="ranked-title">Ranked · P2P</h2></div><div id="player-ranked" class="totals"></div></section>
-        <section id="profile" hidden aria-labelledby="totals-title"><div class="section-title"><h2 id="totals-title">All-time totals</h2><span id="updated"></span></div><div id="player-totals" class="totals"></div></section>
+        <section id="profile" hidden aria-labelledby="totals-title"><div class="section-title"><h2 id="totals-title">All-time totals</h2></div><div id="player-ratios" class="profile-ratios" aria-label="Performance ratios"></div><div id="player-totals"></div></section>
         <section aria-labelledby="matches-title"><div class="section-title"><h2 id="matches-title">Latest 10 matches</h2></div><div class="match-list-head" aria-hidden="true"><span>Mode</span><span>Map</span><span>Score</span><span>Winner</span><span>Ended</span><span>Players</span><span>Date (UTC)</span></div><div id="player-matches" class="match-list"></div></section>
-        <section class="medals-section" aria-labelledby="medals-title"><div class="section-title"><h2 id="medals-title">Medals <span class="period-badge">All time</span></h2></div><div id="player-medals" class="personal-medals"></div></section>
+        <section class="medals-section" aria-labelledby="medals-title"><div class="section-title"><h2 id="medals-title">Medals <span class="period-badge">All time</span></h2></div><div id="player-medals"></div></section>
       </main>
       <footer>SplitGate Lifers · Stats cover recorded community play. Missing values are shown as —.</footer>
     </div>
-    <script type="module" src="assets/player.js?v=20261202-native-counters"></script>
+    <script type="module" src="assets/player.js?v=20261204-player-profiles"></script>
   </body>
 </html>

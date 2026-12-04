@@ -6,9 +6,10 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, ratios = null, teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
+  if(ratios)for(const value of Object.values(fixtures))if(value.totals?.totals)value.ratios=structuredClone(ratios);
   if(counters) {
     const metrics=Object.fromEntries(['combat.assists','combat.shots_fired','combat.hits','combat.precision_hits','combat.reloads','portals.fired','portals.placed'].map((key,i)=>[key,i]));
     for(const key of Object.keys(metrics))fixtures.metrics.metrics.push({key,label:model.metricLabel(key),unit:'count',available:true});
@@ -662,4 +663,32 @@ test('native counters appear in P2P rankings, profile totals and match scoreboar
  const matchView=await mount({native:true,counters:true,view:'matches'});
  assert.match(matchView.w.document.getElementById('matches').textContent,/—/);
  matchView.dom.window.close();
+});
+
+test('player ratios show independently matched full-history inputs and the refresh time beside its button',async()=>{
+ const ratios={kdr:{numerator:30,denominator:10,coveredMatches:12},kda:{numerator:6,denominator:2,coveredMatches:1},shotAccuracy:{numerator:2,denominator:5,coveredMatches:2},headshotAccuracy:{numerator:1,denominator:5,coveredMatches:2}};
+ const {w,dom}=await mount({native:true,page:'player',ratios});const d=w.document;
+ for(const [key,value]of Object.entries({kdr:'3.00',kda:'3.00',shotAccuracy:'40.0%',headshotAccuracy:'20.0%'}))assert.equal(d.querySelector(`[data-ratio="${key}"] .ratio-value`).textContent,value);
+ assert.match(d.querySelector('[data-ratio="kda"]').textContent,/1 matched match/);
+ assert.equal(d.getElementById('updated').parentNode,d.getElementById('refresh').parentNode);
+ assert.deepEqual([...d.querySelectorAll('.profile-stat-group h3')].map(n=>n.textContent),['Combat','Weapons & portals','Activity']);
+ dom.window.close();
+ const missing=await mount({native:true,page:'player'});
+ assert.ok([...missing.w.document.querySelectorAll('.ratio-value')].every(n=>n.textContent==='—'));
+ missing.dom.window.close();
+});
+
+test('personal medals are an accessible searchable sortable table with safe labels',async()=>{
+ const {w,dom}=await mount({native:true,page:'player'});const d=w.document;
+ const target=d.getElementById('player-medals');
+ w.renderPersonalMedals(target,{MD_FirstBlood:5,MD_RevengeKill:2,'<img src=x onerror=alert(1)>':1});
+ assert.ok(target.querySelector('table caption'));assert.equal(target.querySelectorAll('tbody tr').length,3);
+ assert.equal(target.querySelector('th:last-child').getAttribute('aria-sort'),'descending');
+ assert.equal(target.querySelector('tbody tr td:last-child').textContent,'5');
+ assert.equal(target.querySelector('img'),null);
+ target.querySelector('th:last-child button').click();assert.equal(target.querySelector('tbody tr td:last-child').textContent,'1');
+ const search=target.querySelector('input[type=search]');search.value='first';search.dispatchEvent(new w.Event('input'));
+ assert.equal(target.querySelectorAll('tbody tr').length,1);assert.match(target.querySelector('tbody').textContent,/First Blood5/);
+ search.value='no match';search.dispatchEvent(new w.Event('input'));assert.equal(target.querySelector('.empty').hidden,false);
+ dom.window.close();
 });

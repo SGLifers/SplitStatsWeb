@@ -1,4 +1,4 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261204-calculated-stats";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261204-portal-accuracy";
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);

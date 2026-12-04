@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-calculated-stats';
-import {el} from './view.js?v=20261204-calculated-stats';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-portal-accuracy';
+import {el} from './view.js?v=20261204-portal-accuracy';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
@@ -98,7 +98,7 @@ export function renderPlayerPerformance(target,profile,playlist) {
     footer.append(mix);
   }
   const efficiency=el('div',undefined,'performance-efficiency');
-  for(const[key,label,percentage,formula]of [['winRate','Win rate',true,'Wins ÷ matches with a verified player result; draws count as non-wins'],['portalsPlacedEntered','Portals placed / entered',false,'Portals placed ÷ portals entered; entry collection is not verified yet']]) {
+  for(const[key,label,percentage,formula]of [['winRate','Win rate',true,'Wins ÷ matches with a verified player result; draws count as non-wins'],['portalAccuracy','Portal accuracy',true,'Portals placed ÷ portals fired']]) {
     const item=el('div');item.dataset.ratio=key;
     item.append(el('strong',ratioValue(profile.ratios?.[key],percentage),'ratio-value'),el('span',label,'ratio-label'));item.title=formula;
     efficiency.append(item);

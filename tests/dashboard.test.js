@@ -12,7 +12,7 @@ async function mount({ configured = true, native = false, page = "index", id, se
   if(ratios)for(const value of Object.values(fixtures))if(value.totals?.totals)value.ratios=structuredClone(ratios);
   if(segments)for(const value of Object.values(fixtures))if(value.totals?.totals)value.segments=structuredClone(segments);
   if(calculated) {
-    for(const item of leaderboards.calculatedStats)fixtures.metrics.metrics.push({key:item.live,label:item.label,unit:item.unit,available:item.key!=='portalsPlacedEntered'});
+    for(const item of leaderboards.calculatedStats)fixtures.metrics.metrics.push({key:item.live,label:item.label,unit:item.unit,available:true});
     fixtures.leaderboards.rows=[{playerId:player.playerId,displayName:player.displayName,rank:1,value:66.6666666667,numerator:2,denominator:3,coveredMatches:3}];
   }
   if(counters) {
@@ -732,15 +732,16 @@ test('calculated leaderboards group all profile formulas separately from raw sta
  const {w,dom,calls}=await mount({native:true,calculated:true,stat:'winRate'});const d=w.document;
  assert.deepEqual([...d.querySelectorAll('#metric optgroup')].map(n=>n.label),['Raw Stats','Calculated Stats','Medals']);
  const keys=[...d.querySelector('#metric optgroup[label="Calculated Stats"]').children].map(n=>n.value);
- for(const key of ['kdr','kda','winRate','shotAccuracy','headshotAccuracy','portalsPlacedEntered','avgKills','avgDeaths','avgAssists','avgDamage','avgXP'])assert.ok(keys.includes(key));
+ for(const key of ['kdr','kda','winRate','shotAccuracy','headshotAccuracy','portalAccuracy','avgKills','avgDeaths','avgAssists','avgDamage','avgXP'])assert.ok(keys.includes(key));
  assert.equal(d.getElementById('value-heading').textContent,'Percent');assert.match(d.getElementById('rankings').textContent,/66.7%/);
  assert.match(d.querySelector('#rankings .leaderboard-value').title,/2 \/ 3.*3 matched matches/);
  assert.ok(calls.some(url=>url.includes('metric=calculated.winRate')&&url.includes('season=initial')));
  d.getElementById('metric').value='kdr';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
  assert.equal(d.getElementById('value-heading').textContent,'Ratio');assert.match(d.getElementById('rankings').textContent,/66.67/);
  assert.ok(calls.some(url=>url.includes('metric=calculated.kdr')));
- d.getElementById('metric').value='portalsPlacedEntered';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
- assert.equal(d.getElementById('coming-soon').hidden,false);assert.match(d.getElementById('coming-soon-detail').textContent,/entry collection.*not been verified/);
+ d.getElementById('metric').value='portalAccuracy';d.getElementById('metric').dispatchEvent(new w.Event('change'));await pause();
+ assert.equal(d.getElementById('coming-soon').hidden,true);assert.match(d.getElementById('rankings').textContent,/66.7%/);
+ assert.ok(calls.some(url=>url.includes('metric=calculated.portalAccuracy')));
  d.getElementById('season').value='legacy:season_2';d.getElementById('season').dispatchEvent(new w.Event('change'));await pause();
  assert.equal(d.querySelector('#metric optgroup[label="Calculated Stats"]'),null);assert.equal(d.getElementById('metric').value,'kills');
  dom.window.close();
@@ -754,9 +755,9 @@ test('calculated formatting distinguishes true zero, infinity and unavailable wi
  assert.equal(leaderboards.calculatedValue({value:0},leaderboards.statDefinition('winRate')),'0.0%');
 });
 
-test('player performance includes verified win rate and leaves unverified portal entries unknown',async()=>{
- const {w,dom}=await mount({native:true,page:'player',ratios:{winRate:{numerator:2,denominator:4,coveredMatches:4}}});
+test('player performance includes verified win rate and portal accuracy',async()=>{
+ const {w,dom}=await mount({native:true,page:'player',ratios:{winRate:{numerator:2,denominator:4,coveredMatches:4},portalAccuracy:{numerator:8,denominator:10,coveredMatches:1}}});
  assert.equal(w.document.querySelector('[data-ratio="winRate"] .ratio-value').textContent,'50.0%');
- assert.equal(w.document.querySelector('[data-ratio="portalsPlacedEntered"] .ratio-value').textContent,'—');
+ assert.equal(w.document.querySelector('[data-ratio="portalAccuracy"] .ratio-value').textContent,'80.0%');
  dom.window.close();
 });

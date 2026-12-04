@@ -1,8 +1,8 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-calculated-stats';
-import { number, matchOnlyName } from "./model.js?v=20261204-calculated-stats";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-calculated-stats";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-portal-accuracy';
+import { number, matchOnlyName } from "./model.js?v=20261204-portal-accuracy";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-portal-accuracy";
 
-import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP } from './player-view.js?v=20261204-calculated-stats';
+import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP } from './player-view.js?v=20261204-portal-accuracy';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

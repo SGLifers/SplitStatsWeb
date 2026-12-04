@@ -768,7 +768,7 @@ test('player performance includes verified win rate and portal accuracy',async()
 
 test('player matchups show distinct count/rate leaders, samples, ties and safe scoped profile links',async()=>{
  const peer=(id,name,count,matches,tiedCount=0)=>({playerId:id,displayName:name,count,matches,percentage:100*count/matches,tiedCount});
- const relationships={minimumMatches:10,coveredMatches:35,enemy:{byCount:peer('enemy','Frequent opponent',18,30,1),byPercentage:peer('tough','Tough opponent',9,10)},victim:{byCount:peer('victim','<img src=x onerror=alert(1)>',7,12),byPercentage:null},handHolder:{byCount:peer('friend','Team mate',20,35),byPercentage:peer('partner','Winning partner',10,12)}};
+ const relationships={minimumMatches:10,coveredMatches:35,enemy:{byCount:peer('enemy','Frequent opponent',18,30,1),byPercentage:peer('tough','Tough opponent',9,10)},victim:{byCount:peer('victim','<img src=x onerror=alert(1)>',7,9),byPercentage:null},handHolder:{byCount:peer('friend','Team mate',20,35),byPercentage:peer('partner','Winning partner',10,12)}};
  const {w,dom}=await mount({native:true,page:'player',season:'initial',relationships});const d=w.document;
  const target=d.getElementById('player-relationships');assert.equal(target.querySelectorAll('.relationship-card').length,3);
  assert.match(target.textContent,/18 losses/);assert.match(target.textContent,/60.0% · 30 matches against/);assert.match(target.textContent,/90.0%/);

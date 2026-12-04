@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-player-matchups';
-import {el, playerLink} from './view.js?v=20261204-player-matchups';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-player-matchups-v2';
+import {el, playerLink} from './view.js?v=20261204-player-matchups-v2';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
@@ -21,7 +21,7 @@ export function renderPlayerRelationships(target,summary,season=null,playlist='g
     for(const[variant,label]of [['byCount','By count'],['byPercentage','By percentage']]) {
       const section=el('section',undefined,'relationship-result');section.setAttribute('aria-label',`${title} ${label.toLowerCase()}`);section.append(el('h4',label));
       const person=summary[key]?.[variant];
-      if(!person) section.append(el('p',variant==='byPercentage'?`Needs ${number(minimum)} qualifying matches with one player.`:`No qualifying ${verb} yet.`,'relationship-empty'));
+      if(!person) section.append(el('p',variant==='byPercentage'&&summary[key]?.byCount?`Needs ${number(minimum)} qualifying matches with one player.`:`No qualifying ${verb} yet.`,'relationship-empty'));
       else {
         const link=playerLink(person,season);
         if(playlist!=='global'&&link.tagName==='A')link.href+='&playlist='+encodeURIComponent(playlist);

@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-player-matchups';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-player-matchups-v2';
 
 export const calculatedStats = [
   {key:'kdr',label:'KDR',formula:'Kills ÷ deaths'},

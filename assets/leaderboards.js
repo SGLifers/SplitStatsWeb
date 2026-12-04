@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-player-matchups-v2';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-correct-portal-accuracy';
 
 export const calculatedStats = [
   {key:'kdr',label:'KDR',formula:'Kills ÷ deaths'},
@@ -6,7 +6,7 @@ export const calculatedStats = [
   {key:'winRate',label:'Win rate',formula:'Wins ÷ matches with a verified player result',unit:'percent'},
   {key:'shotAccuracy',label:'Shot accuracy',formula:'Hits ÷ shots fired',unit:'percent'},
   {key:'headshotAccuracy',label:'Headshot accuracy',formula:'Precision hits ÷ shots fired',unit:'percent'},
-  {key:'portalAccuracy',label:'Portal accuracy',formula:'Portals fired ÷ portals placed',unit:'percent'},
+  {key:'portalAccuracy',label:'Portal accuracy',formula:'Portals placed ÷ portals fired',unit:'percent'},
   {key:'avgKills',label:'Average kills',formula:'Kills ÷ matches with recorded kills',unit:'average'},
   {key:'avgDeaths',label:'Average deaths',formula:'Deaths ÷ matches with recorded deaths',unit:'average'},
   {key:'avgAssists',label:'Average assists',formula:'Assists ÷ matches with recorded assists',unit:'average'},

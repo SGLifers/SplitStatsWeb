@@ -6,12 +6,13 @@ import * as model from "../assets/model.js";
 import * as leaderboards from "../assets/leaderboards.js";
 import { rankedDefinitions } from "../assets/ranked.js";
 const pause = (ms = 35) => new Promise(resolve => setTimeout(resolve, ms));
-async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, calculated = false, ratios = null, relationships = null, segments = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
+async function mount({ configured = true, native = false, page = "index", id, season, xss = false, matches = 0, unlinked = false, arena = false, royaleWins = false, counters = false, calculated = false, ratios = null, relationships = null, segments = null, weapons = null, playlist = 'global', teams = false, view = "stats", period = "initial", stat = "kills", archiveFail = false, raceFail = false, tournamentFail = false, rankedFail = false, course = "abyss" } = {}) {
   const fixtures = JSON.parse(await readFile(native ? "tests/fixtures/native-api.json" : "tests/fixtures/public-api.json", "utf8"));
   const player = fixtures.players?.players.find(p => p.displayName === "Rénée") || Object.values(fixtures).find(v => v.playerId && v.totals);
   if(ratios)for(const value of Object.values(fixtures))if(value.totals?.totals)value.ratios=structuredClone(ratios);
   if(relationships)for(const value of Object.values(fixtures))if(value.totals?.totals)value.relationships=structuredClone(relationships);
   if(segments)for(const value of Object.values(fixtures))if(value.totals?.totals)value.segments=structuredClone(segments);
+  if(weapons)for(const value of Object.values(fixtures))if(value.totals?.totals)value.weaponStats=structuredClone(weapons);
   if(calculated) {
     for(const item of leaderboards.calculatedStats)fixtures.metrics.metrics.push({key:item.live,label:item.label,unit:item.unit,available:true});
     fixtures.leaderboards.rows=[{playerId:player.playerId,displayName:player.displayName,rank:1,value:66.6666666667,numerator:2,denominator:3,coveredMatches:3}];
@@ -96,9 +97,14 @@ async function mount({ configured = true, native = false, page = "index", id, se
     const key = raw === "site-config.json" || raw.startsWith("data/") ? raw : decodeURIComponent(new URL(raw).pathname.replace("/v1/stats/", ""));
     let value = key === "data/p2p-ranked.json" ? (rankedFail?null:ranked) : key === "data/tournaments/catalog.json" ? catalog : key === catalog.tournaments[0].dataUrl ? (tournamentFail ? null : tournament) : key === "data/legacy-leaderboards.json" ? (archiveFail ? null : legacy) : key === "data/race-leaderboards.json" ? (raceFail ? null : races) : fixtures[key];
     if (key === "site-config.json" && !configured) value = { apiUrl: "" };
+    if(key.startsWith('players/')&&key.endsWith('/matches')&&new URL(raw).searchParams.has('playlist')){
+      const list=new URL(raw).searchParams.get('playlist');
+      if(segments?.[list])value={...value,matches:segments[list].recent||[]};
+    }
     return { ok: !!value, status: value ? 200 : 404, json: async () => structuredClone(value) };
   };
   const moduleCode = async file => (await readFile(file, "utf8")).replace(/^import[\s\S]*?;\r?\n/gm, "").replace(/^export /gm, "");
+  w.eval(await moduleCode("assets/weapons.js"));
   w.eval(await moduleCode("assets/view.js"));
   w.eval(await moduleCode("assets/ranked.js"));
   if(page === "player")w.eval(await moduleCode("assets/player-view.js"));
@@ -786,5 +792,17 @@ test('player matchups follow the selected full-history playlist and period',asyn
  assert.match(d.getElementById('player-relationships').textContent,/Royale rival/);
  d.querySelector('[data-playlist="global"]').click();await pause();assert.doesNotMatch(d.getElementById('player-relationships').textContent,/Royale rival/);
  assert.match(d.getElementById('player-relationships').textContent,/No qualifying losses/);
+ dom.window.close();
+});
+
+
+test('player weapon table follows playlist selection and uses playlist-scoped recent requests',async()=>{
+ const summary=name=>({profile:'weapon-stats-v1',rows:[{name,matches:1,counts:{shotsFired:10,hits:5},ratios:{shotAccuracy:{numerator:5,denominator:10,coveredMatches:1}}}],omittedItems:0});
+ const segment=name=>({totals:{totals:{matches:1},coverage:{matches:1},medals:{}},ratios:{},recent:[],weaponStats:summary(name)});
+ const {w,dom,calls}=await mount({native:true,page:'player',weapons:summary('Cadence'),segments:{arena:segment('Pulse'),arena_royale:segment('Blink')}});
+ const d=w.document;assert.match(d.getElementById('player-weapons').textContent,/Cadence/);
+ d.querySelector('[data-playlist="arena_royale"]').click();await pause();
+ assert.match(d.getElementById('player-weapons').textContent,/Blink/);assert.doesNotMatch(d.getElementById('player-weapons').textContent,/Cadence/);
+ assert.ok(calls.some(url=>url.includes('/matches?playlist=arena_royale')));
  dom.window.close();
 });

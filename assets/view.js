@@ -1,4 +1,5 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261204-correct-portal-accuracy";
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261212-weapon-stats";
+import { renderWeaponTable } from './weapons.js?v=20261212-weapon-stats';
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -55,7 +56,7 @@ export function renderMatches(target, values, personal = false) {
     summary.addEventListener("click", () => {
       for (const other of target.querySelectorAll("details[open]")) if (other !== details) other.open = false;
     });
-    const players = match.players || (match.metrics ? [{ displayName: match.displayName, playerId: match.playerId, metrics: match.metrics, team: match.team, teamIndex: match.teamIndex }] : []);
+    const players = match.players || (match.metrics ? [{ displayName: match.displayName, playerId: match.playerId, metrics: match.metrics, team: match.team, teamIndex: match.teamIndex, weaponStats:match.weaponStats }] : []);
     const result = match.result || {};
     const score = result.scores?.length ? result.scores.map(s => number(s.value)).join(" – ") : "—";
     const cells = [match.modeLabel || modeLabel(match.mode), mapLabel(match.map), score,
@@ -109,6 +110,10 @@ export function renderMatches(target, values, personal = false) {
       }
       table.append(tbody);const wrap=el("div",undefined,"table-wrap");wrap.append(table);section.append(wrap);body.append(section);
     }
+    const weaponPlayers=players.filter(p=>p.weaponStats?.rows?.length);
+    if(weaponPlayers.length){const panel=el('details',undefined,'match-weapons'),heading=el('summary','Weapon breakdowns'),label=el('label','Player'),select=el('select'),table=el('div');select.setAttribute('aria-label','Player weapon breakdown');
+      weaponPlayers.forEach((p,i)=>{const option=el('option',p.displayName);option.value=String(i);select.append(option);});label.append(select);panel.append(heading,label,table);
+      const show=()=>renderWeaponTable(table,weaponPlayers[Number(select.value)||0].weaponStats);select.addEventListener('change',show);show();body.append(panel);}
     details.append(body); target.append(details);
   });
 }

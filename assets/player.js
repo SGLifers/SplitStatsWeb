@@ -1,8 +1,9 @@
-import { loadRanked, rankedDefinitions } from './ranked.js?v=20261204-correct-portal-accuracy';
-import { number, matchOnlyName } from "./model.js?v=20261204-correct-portal-accuracy";
-import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261204-correct-portal-accuracy";
+import { loadRanked, rankedDefinitions } from './ranked.js?v=20261212-weapon-stats';
+import { number, matchOnlyName } from "./model.js?v=20261212-weapon-stats";
+import { el, updatedAt, loadService, fetchStats, renderMatches, renderPersonalMedals } from "./view.js?v=20261212-weapon-stats";
 
-import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP, renderPlayerRelationships } from './player-view.js?v=20261204-correct-portal-accuracy';
+import { renderPlayerOverview, renderPlayerPerformance, renderPlayerXP, renderPlayerRelationships } from './player-view.js?v=20261212-weapon-stats';
+import { renderWeaponTable } from './weapons.js?v=20261212-weapon-stats';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -33,7 +34,7 @@ async function refresh() {
     renderPersonalMedals($("player-medals"), selectedView(allTime).totals?.medals);
     let profile, recent;
     try {
-      [profile, recent] = await Promise.all([season ? fetchStats(root, path, season) : allTime, fetchStats(root, path + "/matches", season)]);
+      [profile, recent] = await Promise.all([season ? fetchStats(root, path, season) : allTime, fetchStats(root, path + "/matches"+(playlist==='global'?'':'?playlist='+playlist), season)]);
     } catch (error) {
       if (current !== request) return;
       if (!season || error.status !== 404) throw error;
@@ -44,12 +45,13 @@ async function refresh() {
     if (current !== request) return;
     $("player-name").textContent = profile.displayName;
     document.title = profile.displayName + " · SplitStats";
-    const view=selectedView(profile), matches=playlist==='global'?recent.matches:view.recent||[];
+    const view=selectedView(profile), matches=recent.matches;
     $("totals-title").textContent='Overview';
     $("updated").textContent=updatedAt(profile.computedAt);
     renderPlayerOverview($("player-totals"),$("player-extra-stats"),view,playlist);
     renderPlayerPerformance($("player-ratios"),view,playlist);
     renderPlayerRelationships($("player-relationships"),view.relationships,season,playlist);
+    renderWeaponTable($("player-weapons"),view.weaponStats);
     renderMatches($("player-matches"),matches,true);
     renderPlayerXP($("player-xp-chart"),$("xp-average-label"),matches,openRecentMatch);
     $("profile").hidden = false;

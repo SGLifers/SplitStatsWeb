@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261204-correct-portal-accuracy';
-import {el, playerLink} from './view.js?v=20261204-correct-portal-accuracy';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261212-weapon-stats';
+import {el, playerLink} from './view.js?v=20261212-weapon-stats';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];

@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#10152b" />
     <meta name="description" content="SplitGate Lifers player statistics, recent matches and all-time medals." />
     <title>Player stats · SplitStats</title>
-    <link rel="stylesheet" href="assets/stats.css?v=20261204-correct-portal-accuracy" />
-    <link rel="stylesheet" href="assets/player.css?v=20261204-correct-portal-accuracy" />
+    <link rel="stylesheet" href="assets/stats.css?v=20261212-weapon-stats" />
+    <link rel="stylesheet" href="assets/player.css?v=20261212-weapon-stats" />
   </head>
   <body class="player-page">
     <div class="shell">
@@ -19,7 +19,7 @@
             <button type="button" data-playlist="global" aria-pressed="true">Global</button>
             <button type="button" data-playlist="arena" aria-pressed="false">Arena</button>
             <button type="button" data-playlist="arena_royale" aria-pressed="false">Arena Royale</button>
-            <div class="profile-jump-links"><a href="#match-history">Matches</a><a href="#medals-section">Medals</a></div>
+            <div class="profile-jump-links"><a href="#weapons-section">Weapons</a><a href="#match-history">Matches</a><a href="#medals-section">Medals</a></div>
           </nav>
           <div class="profile-content">
             <section class="filters" aria-label="Player stats period"><label>Period<select id="period"><option value="all">All time</option></select></label><button id="refresh" type="button">Refresh</button><span id="updated" class="profile-updated"></span></section>
@@ -34,6 +34,7 @@
               </div>
               <div id="player-extra-stats"></div>
               <section class="game-panel relationships-panel" aria-labelledby="relationships-title"><h2 id="relationships-title">Player matchups</h2><div id="player-relationships"></div></section>
+              <section id="weapons-section" class="game-panel" aria-labelledby="weapons-title"><h2 id="weapons-title">Weapons</h2><div id="player-weapons"></div></section>
             </div>
             <section id="match-history" class="game-panel" aria-labelledby="matches-title"><h2 id="matches-title">Latest 10 matches</h2><div class="match-list-head" aria-hidden="true"><span>Mode</span><span>Map</span><span>Score</span><span>Winner</span><span>Ended</span><span>Players</span><span>Date (UTC)</span></div><div id="player-matches" class="match-list"></div></section>
             <section id="medals-section" class="game-panel" aria-labelledby="medals-title"><div class="medals-heading"><h2 id="medals-title">Medals <span class="period-badge">All time</span></h2></div><div id="player-medals"></div></section>
@@ -43,6 +44,6 @@
       </main>
       <footer>SplitGate Lifers · Stats cover recorded community play. Missing values are shown as —.</footer>
     </div>
-    <script type="module" src="assets/player.js?v=20261204-correct-portal-accuracy"></script>
+    <script type="module" src="assets/player.js?v=20261212-weapon-stats"></script>
   </body>
 </html>

@@ -622,3 +622,12 @@ th[aria-sort='ascending'] .table-sort::after { content: ' ↑'; }
   .refresh-controls button { grid-column: 2; grid-row: 1; }
   .refresh-controls #board-updated { grid-column: 1 / -1; grid-row: 2; justify-self: end; }
 }
+
+.weapon-tools { display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap; }
+.weapon-tools input { max-width:300px;flex:1;min-width:160px; }
+.weapon-table { border-collapse:collapse;width:100%;min-width:930px;font-size:.82rem;font-variant-numeric:tabular-nums; }
+.weapon-table th,.weapon-table td { padding:11px 12px;border-bottom:1px solid #ffffff14;text-align:right;white-space:nowrap; }
+.weapon-table th:first-child,.weapon-table td:first-child { text-align:left; }
+.weapon-table th { color:#aabbd6; }.weapon-table tbody tr:hover { background:#ffffff04; }
+.match-weapons { margin-top:18px;min-width:0; }.match-weapons>summary { cursor:pointer;color:#9bdce7;padding:9px 0; }
+.match-weapons>label { display:flex;gap:12px;align-items:center;margin:9px 0; }.match-weapons select { max-width:300px; }

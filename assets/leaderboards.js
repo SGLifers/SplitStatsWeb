@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261204-correct-portal-accuracy';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261212-weapon-stats';
 
 export const calculatedStats = [
   {key:'kdr',label:'KDR',formula:'Kills ÷ deaths'},

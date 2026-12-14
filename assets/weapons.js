@@ -1,4 +1,4 @@
-import {number} from './model.js?v=20261212-weapon-stats';
+import {number} from './model.js?v=20261213-match-stats';
 
 export function renderWeaponTable(target, summary) {
   target.replaceChildren();
@@ -7,7 +7,7 @@ export function renderWeaponTable(target, summary) {
   if(!rows.length){target.append(make('p','No weapon statistics recorded for this selection.','empty'));return;}
   const tools=make('div',undefined,'weapon-tools'),search=make('input'),found=make('span',undefined,'subtle');
   search.type='search';search.placeholder='Find a weapon';search.setAttribute('aria-label','Find a weapon');tools.append(search,found);
-  const fields=[['name','Weapon'],['matches','Matches'],['kills','Kills'],['assists','Assists'],['shotsFired','Shots fired'],['hits','Hits'],['precisionHits','Precision hits'],['reloads','Reloads'],['shotAccuracy','Shot accuracy'],['headshotAccuracy','Headshot accuracy']];
+  const fields=[['name','Weapon'],['matches','Matches'],['kills','Kills'],['assists','Assists'],['headshotKills','Headshot kills'],['shotsFired','Shots fired'],['hits','Hits'],['precisionHits','Precision hits'],['reloads','Reloads'],['shotAccuracy','Shot accuracy'],['headshotAccuracy','Headshot accuracy']];
   const table=make('table',undefined,'weapon-table'),head=make('thead'),header=make('tr'),body=make('tbody'),headings={};
   table.append(make('caption','Per-weapon statistics','sr-only'));let order='name',descending=false;
   const ratio=(row,key)=>{const r=row.ratios?.[key];return r?.coveredMatches>0&&Number.isFinite(r.numerator)&&Number.isFinite(r.denominator)&&r.denominator>0?r.numerator/r.denominator*100:null;};

@@ -1,5 +1,5 @@
-import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261212-weapon-stats";
-import { renderWeaponTable } from './weapons.js?v=20261212-weapon-stats';
+import { metricLabel, number, recentMatches, mapLabel, modeLabel, medalLabel, sortedMedals, serviceRoot, matchOnlyName } from "./model.js?v=20261213-match-stats";
+import { renderWeaponTable } from './weapons.js?v=20261213-match-stats';
 
 export function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -69,6 +69,7 @@ export function renderMatches(target, values, personal = false) {
     const body = el("div", undefined, "match-detail");
     const columns = ["experience.xp", "combat.kills", "combat.damage", "combat.deaths"];
     for (const key of ["combat.assists", "combat.shots_fired", "combat.hits", "combat.precision_hits", "combat.reloads",
+      "combat.headshot_kills", "performance.mvps", "performance.team_mvps", "performance.best_on_team", "social.teabags",
       "portals.fired", "portals.placed", "objective.captures", "objective.hill_time", "scoreboard.score", "royale.wins"])
       if (players.some(p => p.metrics?.[key] != null)) columns.push(key);
     const groups = new Map();

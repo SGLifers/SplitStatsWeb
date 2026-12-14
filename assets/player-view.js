@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261212-weapon-stats';
-import {el, playerLink} from './view.js?v=20261212-weapon-stats';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261213-match-stats';
+import {el, playerLink} from './view.js?v=20261213-match-stats';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
@@ -66,8 +66,14 @@ export function renderPlayerOverview(target,extra,profile,playlist) {
   const medals=playlist==='arena_royale'?
     [['Top 3','MD_Hangman_Top3'],['Top 5','MD_Hangman_Top5'],['Long-range medals','MD_LongDistanceKill'],['Hazard kills','MD_Hangman_HazardKill'],['Rounds survived',null],['Revives',null]]:
     [['First blood','MD_FirstBlood'],['Revenge','MD_RevengeKill'],['Ended killstreaks','MD_KillStreak_EndStreak'],['Avengers','MD_AvengerKill'],['Long-range medals','MD_LongDistanceKill'],['Headshot kills',null]];
-  for(const[label,key]of medals)stat(middle,label,key?medal(profile,key):null,key?'Native medal awards':'Not collected yet');
+  for(const[label,key]of medals) {
+    if(label==='Headshot kills')metric(middle,profile,'combat.headshot_kills',label);
+    else stat(middle,label,key?medal(profile,key):null,key?'Native medal awards':'Not collected yet');
+  }
   target.append(primary,middle);
+  const awards=el('div',undefined,'overview-secondary stat-grid');
+  for(const[key,label]of [['performance.mvps','MVPs'],['performance.team_mvps','Team MVPs'],['performance.best_on_team','Best on team'],['social.teabags','Teabags']])metric(awards,profile,key,label);
+  target.append(awards);
   const bottom=el('div',undefined,'overview-bottom');
   for(const[label,items]of [
     ['Multikills',[['Double','MD_Multikill_2'],['Triple','MD_Multikill_3'],['Quad','MD_Multikill_4']]],

@@ -1,8 +1,8 @@
-import { rankedDefinitions, loadRanked } from './ranked.js?v=20261212-weapon-stats';
-import { renderTournament } from './tournaments.js?v=20261212-weapon-stats';
-import { number, medalLabel } from './model.js?v=20261212-weapon-stats';
-import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261212-weapon-stats';
-import { statsCatalog, calculatedValue, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261212-weapon-stats';
+import { rankedDefinitions, loadRanked } from './ranked.js?v=20261213-match-stats';
+import { renderTournament } from './tournaments.js?v=20261213-match-stats';
+import { number, medalLabel } from './model.js?v=20261213-match-stats';
+import { el, playerLink, updatedAt, loadService, fetchStats, renderMatches, renderMedals } from './view.js?v=20261213-match-stats';
+import { statsCatalog, calculatedValue, archivePeriodLabel, hasSeason0, statDefinition, archiveBoard, historicalStats, filterPlayers } from './leaderboards.js?v=20261213-match-stats';
 
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);

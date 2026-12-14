@@ -10,6 +10,8 @@ export const metricLabel = (key) =>
     "combat.hits": "Hits",
     "combat.precision_hits": "Precision hits",
     "combat.reloads": "Reloads",
+    "combat.quick_swap_kills": "Quick-swap kills",
+    "combat.portal_kills": "Portal kills",
     "combat.headshot_kills": "Headshot kills",
     "performance.mvps": "MVPs",
     "performance.team_mvps": "Team MVPs",

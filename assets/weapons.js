@@ -1,4 +1,4 @@
-import {number} from './model.js?v=20261213-match-stats';
+import {number} from './model.js?v=20261213-portal-weapons';
 
 export function renderWeaponTable(target, summary) {
   target.replaceChildren();
@@ -24,7 +24,7 @@ export function renderWeaponTable(target, summary) {
     body.replaceChildren();
     for(const row of visible){const tr=make('tr');for(const[key]of fields){const v=value(row,key),cell=make('td',key==='name'?String(row.name||'Unidentified weapon'):key.endsWith('Accuracy')?(v==null?'—':v.toFixed(1)+'%'):number(v));
       if(key.endsWith('Accuracy'))cell.title=(key==='shotAccuracy'?'Hits':'Precision hits')+` ÷ shots fired · ${number(row.ratios?.[key]?.coveredMatches||0)} matches with both counters`;
-      else if(key==='kills')cell.title='Native weapon kills are currently verified for supported Gun Game matches only.';
+      else if(key==='kills')cell.title='Native weapon kills exclude assists. Reconciled against displayed kills or kills plus native assists; supported Gun Game layouts can use the native total when the kill column is absent.';
       else if(row.coverage?.[key]!=null)cell.title=`${number(row.coverage[key])} matches with this counter`;
       tr.append(cell);}body.append(tr);}
     found.textContent=`${number(visible.length)} ${visible.length===1?'weapon':'weapons'}`;empty.hidden=visible.length>0;wrap.hidden=!visible.length;

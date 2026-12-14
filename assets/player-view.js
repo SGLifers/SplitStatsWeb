@@ -1,5 +1,5 @@
-import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261213-match-stats';
-import {el, playerLink} from './view.js?v=20261213-match-stats';
+import {number, knownTotal, ratioValue, mapLabel, modeLabel} from './model.js?v=20261213-portal-weapons';
+import {el, playerLink} from './view.js?v=20261213-portal-weapons';
 
 function average(profile,key) {
   const total=knownTotal(profile,key),coverage=profile?.totals?.coverage?.[key];
@@ -72,7 +72,7 @@ export function renderPlayerOverview(target,extra,profile,playlist) {
   }
   target.append(primary,middle);
   const awards=el('div',undefined,'overview-secondary stat-grid');
-  for(const[key,label]of [['performance.mvps','MVPs'],['performance.team_mvps','Team MVPs'],['performance.best_on_team','Best on team'],['social.teabags','Teabags']])metric(awards,profile,key,label);
+  for(const[key,label]of [['performance.mvps','MVPs'],['performance.team_mvps','Team MVPs'],['performance.best_on_team','Best on team'],['social.teabags','Teabags'],['combat.quick_swap_kills','Quick-swap kills']])metric(awards,profile,key,label);
   target.append(awards);
   const bottom=el('div',undefined,'overview-bottom');
   for(const[label,items]of [
@@ -80,7 +80,10 @@ export function renderPlayerOverview(target,extra,profile,playlist) {
     ['Portal stats',[['Flank kills','MD_PortalFlankKill'],['Through portal','MD_ThroughPortalKill'],['Portal kills',null]]],
   ]) {
     const group=el('section',undefined,'overview-group'),grid=el('div',undefined,'stat-grid');
-    for(const[name,key]of items)stat(grid,name,key?medal(profile,key):null,key?'Native medal awards':'Not collected yet');
+    for(const[name,key]of items) {
+      if(name==='Portal kills')metric(grid,profile,'combat.portal_kills',name);
+      else stat(grid,name,key?medal(profile,key):null,key?'Native medal awards':'Not collected yet');
+    }
     group.append(grid,el('h3',label));bottom.append(group);
   }
   target.append(bottom);

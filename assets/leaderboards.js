@@ -1,4 +1,4 @@
-import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261213-match-stats';
+import { medalLabel, metricLabel, matchOnlyName } from './model.js?v=20261213-portal-weapons';
 
 export const calculatedStats = [
   {key:'kdr',label:'KDR',formula:'Kills ÷ deaths'},
@@ -23,6 +23,7 @@ export function calculatedValue(row,item) {
 export const statsCatalog = [
   {key:'kills',label:'Kills',legacy:'kills',live:'combat.kills'},
   {key:'assists',label:'Assists',live:'combat.assists'},
+  {key:'quick_swap_kills',label:'Quick-swap kills',live:'combat.quick_swap_kills'},
   {key:'headshot_kills',label:'Headshot kills',live:'combat.headshot_kills'},
   {key:'team_mvps',label:'Team MVPs',live:'performance.team_mvps'},
   {key:'best_on_team',label:'Best on team',live:'performance.best_on_team'},
@@ -35,7 +36,7 @@ export const statsCatalog = [
   {key:'royale_wins',label:'Royale wins',legacy:'royale_wins',live:'royale.wins'},
   {key:'mvps',label:'MVPs',legacy:'mvps',live:'performance.mvps'},
   {key:'portal_flank_kills',label:'Portal flank kills',legacy:'portal_flank_kills',medal:'MD_PortalFlankKill'},
-  {key:'portal_kills',label:'Portal kills',legacy:'portal_kills'},
+  {key:'portal_kills',label:'Portal kills',legacy:'portal_kills',live:'combat.portal_kills'},
   {key:'through_portal_kills',label:'Through-portal kills',legacy:'through_portal_kills',medal:'MD_ThroughPortalKill'},
   {key:'teabags',label:'Teabags',legacy:'teabags',live:'social.teabags'},
   {key:'deaths',label:'Deaths',live:'combat.deaths'},
